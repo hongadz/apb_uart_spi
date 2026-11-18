@@ -64,7 +64,9 @@ module spi2apb (
         .paddr(paddr), .pstrb(pstrb), .pwdata(pwdata)
     );
 
-    assign spi_miso = miso_q;
+    // Đặc tả 1.1 mục 11: MISO = 0 khi spi_cs_n = 1. cs_s trễ 2 chu kỳ do đồng bộ,
+    // nên che bằng chân cs_n thô (chỉ là cổng AND ra pad).
+    assign spi_miso = miso_q & ~spi_cs_n;
 endmodule
 
 `default_nettype wire
