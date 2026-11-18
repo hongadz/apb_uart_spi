@@ -1,0 +1,30 @@
+# Waveform
+*.vcd
+*.fst
+*.ghw
+*.wlf
+
+# Icarus Verilog
+*.vvp
+a.out
+
+# Verilator
+obj_dir/
+
+# Questa / ModelSim
+work/
+transcript
+vsim.wlf
+modelsim.ini
+
+# cocotb
+sim_build/
+results.xml
+__pycache__/
+
+# Editor / OS
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
