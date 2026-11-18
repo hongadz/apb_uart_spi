@@ -16,23 +16,39 @@ Khối UART giao tiếp qua bus APB4, viết bằng Verilog theo đặc tả APB
 ## Sơ đồ khối
 
 ```
-                 tt_um_hust_apb_uart
- ┌─────────────────────────────────────────────────────────┐
- │                                apb_uart_core            │
- │  ┌─────────┐   APB4   ┌───────────────────────────────┐ │
- │  │ spi2apb │─────────▶│ thanh ghi + pslverr + irq     │ │
- │  │ (slave) │◀─────────│   ┌─────────────┐             │ │
- │  └─────────┘          │   │uart_baud_gen│──tick──┐    │ │
- │   ▲  ▲  ▲  │          │   └─────────────┘        ▼    │ │
- │  cs sclk mosi miso    │   ┌──────────┐    ┌─────────┐ │ │
- │                       │   │ uart_tx  │    │ uart_rx │ │ │
- │                       │   └──────────┘    └─────────┘ │ │
- │                       └──────│───────────────▲────────┘ │
- └──────────────────────────────│───────────────│──────────┘
-                                tx              rx
+                         tt_um_hust_apb_uart
+ ┌──────────────────────────────────────────────────────────────────────┐
+ │ spi2apb                          apb_uart_core                       │
+ │ ┌──────────────────┐   APB4    ┌────────────────────────────────────┐│
+ │ │ sync2 ×3         │──────────▶│ apb_slave ──▶ uart_regs            ││
+ │ │ spi2apb_ctrl     │◀──────────│ (tổ hợp)  ◀── (thanh ghi, E1–E5,   ││
+ │ │ spi2apb_dp       │           │               cờ, irq, rts_n)      ││
+ │ └──────────────────┘           │     │ cfg, tx_data, start, srst    ││
+ │  ▲   ▲    ▲     │              │     ▼                              ││
+ │  cs sclk mosi  miso            │ uart_baud_gen ──tick──┬──────┐     ││
+ │                                │                       ▼      ▼     ││
+ │                                │ uart_tx (ctrl + dp)  uart_rx (ctrl ││
+ │                                │       │                 + dp) ▲    ││
+ │                                │       │   sync2 ──cts_s       │    ││
+ │                                │       │   sync2 ──rx_s ───────┘    ││
+ │                                └───────│──────▲──────▲─────────────┘│
+ └────────────────────────────────────────│──────│──────│──────────────┘
+                                          tx   cts_n    rx
 ```
 
 `apb_uart` là module có tên và cổng đúng theo đặc tả (mục 2). Nó chỉ bọc `apb_uart_core` và bỏ đi các cổng trạng thái phụ dùng cho wrapper TT.
+
+Lõi phát, lõi thu và `spi2apb` viết theo FSMD: controller (FSM) phát các lệnh `dp_*` rộng 1 chu kỳ, datapath chứa bộ đếm và thanh ghi, chỉ đổi khi có lệnh. Bộ đồng bộ `sync2` đặt riêng ở biên vào, không thuộc datapath.
+
+| Controller | Trạng thái |
+|------------|------------|
+| `uart_tx_ctrl` | IDLE → WAIT (chờ `cts_n` = 0) → START → DATA → [PAR] → STOP1 → [STOP2] → IDLE |
+| `uart_rx_ctrl` | IDLE → START (kiểm tra lại ở tick 8) → DATA → [PAR] → STOP1 → [STOP2] → IDLE; về IDLE ngay sau khi lấy mẫu stop bit cuối |
+| `spi2apb_ctrl` | Khung SPI: CMD → PAD → DATA → STAT → DONE (`cs_n` = 1 → CMD). APB master: IDLE → SETUP → ACCESS → IDLE |
+
+`apb_slave` không có FSM vì `pready` = 1 (không có wait state).
+
+Quy tắc viết RTL: không gán mặc định ở đầu khối `always`; mọi `if` có `else`; mọi `case` có `default`; mỗi `always @(*)` chỉ gán một tín hiệu; lệnh `dp_*` viết bằng `assign`.
 
 ## Cấu trúc thư mục
 
@@ -45,12 +61,20 @@ docs/       tài liệu chi tiết (register map, giao thức SPI)
 
 | File | Mô tả |
 |------|-------|
-| [rtl/uart_sync2.v](rtl/uart_sync2.v) | Đồng bộ 2 flip-flop cho đầu vào không đồng bộ |
+| [rtl/sync2.v](rtl/sync2.v) | Đồng bộ 2 flip-flop cho đầu vào không đồng bộ |
 | [rtl/uart_baud_gen.v](rtl/uart_baud_gen.v) | Bộ chia baud phân số, phát xung `tick` (16 tick/bit) |
-| [rtl/uart_tx.v](rtl/uart_tx.v) | Bộ phát, FSM IDLE → WAIT_CTS → START → DATA → PARITY → STOP |
-| [rtl/uart_rx.v](rtl/uart_rx.v) | Bộ thu, lấy mẫu tại tick 8, kiểm tra mọi stop bit |
-| [rtl/apb_uart_core.v](rtl/apb_uart_core.v) | Giao tiếp APB4, thanh ghi, `pslverr`, `irq`, soft reset |
+| [rtl/uart_tx_ctrl.v](rtl/uart_tx_ctrl.v) | Controller bộ phát |
+| [rtl/uart_tx_dp.v](rtl/uart_tx_dp.v) | Datapath bộ phát: đếm tick, đếm bit, thanh ghi dịch, parity, `tx`, `tx_done` |
+| [rtl/uart_tx.v](rtl/uart_tx.v) | Bộ phát = controller + datapath |
+| [rtl/uart_rx_ctrl.v](rtl/uart_rx_ctrl.v) | Controller bộ thu |
+| [rtl/uart_rx_dp.v](rtl/uart_rx_dp.v) | Datapath bộ thu: đếm tick, đếm bit, parity, dữ liệu, cờ lỗi |
+| [rtl/uart_rx.v](rtl/uart_rx.v) | Bộ thu = controller + datapath; lấy mẫu tại tick 8, kiểm tra mọi stop bit |
+| [rtl/apb_slave.v](rtl/apb_slave.v) | Giao tiếp APB4: xung đọc/ghi, `pready`, `pslverr`, `prdata` |
+| [rtl/uart_regs.v](rtl/uart_regs.v) | 7 thanh ghi, giải mã địa chỉ, E1–E5, cờ RX, soft reset, `irq`, `rts_n` |
+| [rtl/apb_uart_core.v](rtl/apb_uart_core.v) | Nối `apb_slave`, `uart_regs`, `sync2`, baud, TX, RX |
 | [rtl/apb_uart.v](rtl/apb_uart.v) | Top-level theo đặc tả |
+| [rtl/spi2apb_ctrl.v](rtl/spi2apb_ctrl.v) | Controller cầu SPI → APB: FSM khung SPI và FSM APB master |
+| [rtl/spi2apb_dp.v](rtl/spi2apb_dp.v) | Datapath cầu SPI → APB: phát hiện sườn SCLK, thanh ghi dịch, thanh ghi APB |
 | [rtl/spi2apb.v](rtl/spi2apb.v) | SPI mode 0 slave, khung 56 bit → một giao dịch APB |
 | [rtl/tt_um_hust_apb_uart.v](rtl/tt_um_hust_apb_uart.v) | Wrapper Tiny Tapeout |
 
@@ -114,6 +138,7 @@ Testbench và Makefile mô phỏng chưa có.
 - `soft_rst` đưa **mọi** thanh ghi (kể cả TXDATA, RXDATA, các cờ STAT) về giá trị reset.
 - `start_tx` khi `CFG.tx_dis = 1` bị bỏ qua, `tx_done` giữ 1.
 - Đọc RXDATA cùng chu kỳ với lúc một ký tự mới hoàn tất: ký tự mới được nhận, không báo overrun.
+- Bộ thu lấy mẫu mọi stop bit (stop thứ nhất của khung 2 stop đếm đủ 16 tick) và về IDLE ngay sau khi lấy mẫu stop bit cuối, để không lỡ start bit của khung kế khi bên phát nhanh hơn (đặc tả 1.1 mục 6.2).
 
 ## License
 

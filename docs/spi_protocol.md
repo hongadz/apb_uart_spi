@@ -4,7 +4,8 @@ Module `spi2apb` là một SPI slave chạy mode 0 (CPOL = 0, CPHA = 0). Mỗi k
 
 - `cs_n`, `sclk` và `mosi` đều đi qua 2 flip-flop đồng bộ trong miền `pclk`, nên **f_SCLK ≤ f_pclk / 10**.
 - Slave lấy mẫu MOSI ở sườn lên SCLK, đổi MISO ở sườn xuống.
-- Kéo `cs_n` lên 1 thì khung bị huỷ và bộ đếm bit về 0.
+- Kéo `cs_n` lên 1 thì khung bị huỷ và bộ đếm bit về 0. MISO = 0 ngay khi `cs_n` = 1 (che bằng chân `cs_n` thô, không chờ qua bộ đồng bộ).
+- Giao dịch APB đã phát vẫn chạy hết khi `cs_n` lên: lệnh đọc đã qua bit 8 vẫn có tác dụng phụ (đọc RXDATA xoá cờ); lệnh ghi chưa tới bit 48 không có tác dụng.
 
 ## Định dạng khung
 
