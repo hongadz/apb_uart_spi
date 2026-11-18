@@ -2,6 +2,8 @@
 // Đường dẫn tính từ thư mục gốc của repo.
 rtl/sync2.v
 rtl/uart_baud_gen.v
+rtl/uart_tx_ctrl.v
+rtl/uart_tx_dp.v
 rtl/uart_tx.v
 rtl/uart_rx.v
 rtl/apb_uart_core.v
