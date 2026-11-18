@@ -12,5 +12,7 @@ rtl/apb_slave.v
 rtl/uart_regs.v
 rtl/apb_uart_core.v
 rtl/apb_uart.v
+rtl/spi2apb_ctrl.v
+rtl/spi2apb_dp.v
 rtl/spi2apb.v
 rtl/tt_um_hust_apb_uart.v
