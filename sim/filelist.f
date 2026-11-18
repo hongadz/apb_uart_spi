@@ -5,6 +5,8 @@ rtl/uart_baud_gen.v
 rtl/uart_tx_ctrl.v
 rtl/uart_tx_dp.v
 rtl/uart_tx.v
+rtl/uart_rx_ctrl.v
+rtl/uart_rx_dp.v
 rtl/uart_rx.v
 rtl/apb_uart_core.v
 rtl/apb_uart.v
