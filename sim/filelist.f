@@ -8,6 +8,8 @@ rtl/uart_tx.v
 rtl/uart_rx_ctrl.v
 rtl/uart_rx_dp.v
 rtl/uart_rx.v
+rtl/apb_slave.v
+rtl/uart_regs.v
 rtl/apb_uart_core.v
 rtl/apb_uart.v
 rtl/spi2apb.v
