@@ -25,9 +25,9 @@ module spi2apb (
     input  wire        pslverr
 );
     wire cs_s, sclk_s, mosi_s;
-    uart_sync2 #(.RST_VAL(1'b1)) u_sync_cs   (.clk(pclk), .rst_n(presetn), .d(spi_cs_n), .q(cs_s));
-    uart_sync2 #(.RST_VAL(1'b0)) u_sync_sclk (.clk(pclk), .rst_n(presetn), .d(spi_sclk), .q(sclk_s));
-    uart_sync2 #(.RST_VAL(1'b0)) u_sync_mosi (.clk(pclk), .rst_n(presetn), .d(spi_mosi), .q(mosi_s));
+    sync2 #(.RST_VAL(1'b1)) u_sync_cs   (.clk(pclk), .rst_n(presetn), .d(spi_cs_n), .q(cs_s));
+    sync2 #(.RST_VAL(1'b0)) u_sync_sclk (.clk(pclk), .rst_n(presetn), .d(spi_sclk), .q(sclk_s));
+    sync2 #(.RST_VAL(1'b0)) u_sync_mosi (.clk(pclk), .rst_n(presetn), .d(spi_mosi), .q(mosi_s));
 
     localparam [1:0] A_IDLE = 2'd0, A_SETUP = 2'd1, A_ACCESS = 2'd2;
 

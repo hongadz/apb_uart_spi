@@ -1,6 +1,6 @@
 // Danh sách file RTL, thứ tự từ module lá đến top-level.
 // Đường dẫn tính từ thư mục gốc của repo.
-rtl/uart_sync2.v
+rtl/sync2.v
 rtl/uart_baud_gen.v
 rtl/uart_tx.v
 rtl/uart_rx.v

@@ -87,8 +87,8 @@ module apb_uart_core (
 
     // ---------------- đồng bộ đầu vào ----------------
     wire rx_s, cts_s;
-    uart_sync2 #(.RST_VAL(1'b1)) u_sync_rx  (.clk(pclk), .rst_n(presetn), .d(rx),    .q(rx_s));
-    uart_sync2 #(.RST_VAL(1'b1)) u_sync_cts (.clk(pclk), .rst_n(presetn), .d(cts_n), .q(cts_s));
+    sync2 #(.RST_VAL(1'b1)) u_sync_rx  (.clk(pclk), .rst_n(presetn), .d(rx),    .q(rx_s));
+    sync2 #(.RST_VAL(1'b1)) u_sync_cts (.clk(pclk), .rst_n(presetn), .d(cts_n), .q(cts_s));
 
     // ---------------- baud_gen ----------------
     wire tick;
