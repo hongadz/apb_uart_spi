@@ -1,0 +1,71 @@
+
+14. Printing statistics.
+
+=== apb_uart ===
+
+   Number of wires:                564
+   Number of wire bits:            731
+   Number of public wires:          51
+   Number of public wire bits:     218
+   Number of ports:                 16
+   Number of port bits:             92
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                669
+     sky130_fd_sc_hd__a2111oi_0      1
+     sky130_fd_sc_hd__a211oi_1       6
+     sky130_fd_sc_hd__a21boi_0       1
+     sky130_fd_sc_hd__a21oi_1       54
+     sky130_fd_sc_hd__a222oi_1      10
+     sky130_fd_sc_hd__a22o_1        31
+     sky130_fd_sc_hd__a22oi_1       16
+     sky130_fd_sc_hd__a2bb2o_1       4
+     sky130_fd_sc_hd__a2bb2oi_1      1
+     sky130_fd_sc_hd__a31o_1         1
+     sky130_fd_sc_hd__a31oi_1       13
+     sky130_fd_sc_hd__a32o_1         2
+     sky130_fd_sc_hd__a32oi_1        1
+     sky130_fd_sc_hd__and2_0         7
+     sky130_fd_sc_hd__and3_1        17
+     sky130_fd_sc_hd__and3b_1        2
+     sky130_fd_sc_hd__clkinv_1      13
+     sky130_fd_sc_hd__conb_1        17
+     sky130_fd_sc_hd__dfrtp_1      108
+     sky130_fd_sc_hd__dfstp_2       14
+     sky130_fd_sc_hd__lpflow_inputiso1p_1      6
+     sky130_fd_sc_hd__lpflow_isobufsrc_1     16
+     sky130_fd_sc_hd__maj3_1         1
+     sky130_fd_sc_hd__mux2_1         8
+     sky130_fd_sc_hd__mux2i_1        5
+     sky130_fd_sc_hd__nand2_1       60
+     sky130_fd_sc_hd__nand2b_1      13
+     sky130_fd_sc_hd__nand3_1       15
+     sky130_fd_sc_hd__nand3b_1       1
+     sky130_fd_sc_hd__nand4_1        7
+     sky130_fd_sc_hd__nand4b_1       2
+     sky130_fd_sc_hd__nor2_1        75
+     sky130_fd_sc_hd__nor2b_1        1
+     sky130_fd_sc_hd__nor3_1        26
+     sky130_fd_sc_hd__nor3b_1        5
+     sky130_fd_sc_hd__nor4_1         9
+     sky130_fd_sc_hd__nor4b_1        1
+     sky130_fd_sc_hd__o2111ai_1      1
+     sky130_fd_sc_hd__o211ai_1       1
+     sky130_fd_sc_hd__o21a_1         3
+     sky130_fd_sc_hd__o21ai_0       37
+     sky130_fd_sc_hd__o21bai_1       1
+     sky130_fd_sc_hd__o221a_1        1
+     sky130_fd_sc_hd__o22a_1         2
+     sky130_fd_sc_hd__o22ai_1        3
+     sky130_fd_sc_hd__o311ai_0       2
+     sky130_fd_sc_hd__o31ai_1        4
+     sky130_fd_sc_hd__o41ai_1        4
+     sky130_fd_sc_hd__or3_1          6
+     sky130_fd_sc_hd__or3b_1         1
+     sky130_fd_sc_hd__xnor2_1       23
+     sky130_fd_sc_hd__xor2_1        10
+
+   Chip area for module '\apb_uart': 6297.289600
+     of which used for sequential elements: 3070.444800 (48.76%)
+
