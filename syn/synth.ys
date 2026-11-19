@@ -1,0 +1,25 @@
+# ---- 1. Đọc RTL ----
+read_verilog -sv rtl/uart_sync2.v rtl/uart_baud_gen.v
+read_verilog -sv rtl/uart_tx.v rtl/uart_rx.v
+read_verilog -sv rtl/apb_uart_core.v rtl/apb_uart.v
+
+# ---- 2. Chọn top, kiểm tra hierarchy ----
+hierarchy -check -top apb_uart
+
+# ---- 3. Tổng hợp chung (chưa gắn thư viện) ----
+synth -top apb_uart -flatten
+
+# ---- 4. Ánh xạ flip-flop sang cell DFF sky130 ----
+dfflibmap -liberty syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+# ---- 5. Ánh xạ logic tổ hợp sang cell sky130, mục tiêu trễ 40 ns ----
+abc -liberty syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib -D 40000
+
+# ---- 6. Hằng 0/1 lấy từ cell thật, dọn dẹp ----
+hilomap -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO
+setundef -zero
+opt_clean -purge
+
+# ---- 7. Thống kê và ghi netlist ----
+tee -o syn/out/stat.txt stat -liberty syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+write_verilog -noattr -noexpr syn/out/apb_uart_syn.v
