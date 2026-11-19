@@ -9,8 +9,9 @@ echo "[1/3] Bắt đầu tổng hợp bằng Yosys..."
 yosys -q -l syn/out/yosys.log -s syn/synth.ys
 
 echo "[2/3] Kiểm tra Latch..."
-if grep -E "(^|[[:space:]])Latch inferred|\$_DLATCH_" syn/out/yosys.log; then
-    echo "LỖI: Phát hiện Latch trong netlist!"
+# synth.ys đã dừng nếu có latch (select -assert-none); kiểm tra thêm trên netlist
+if grep -qE "sky130_fd_sc_hd__(dlx|dlr|dlcl)" syn/out/apb_uart_syn.v; then
+    echo "LỖI: netlist có cell latch!"
     exit 1
 fi
 echo "=> Netlist sạch latch."

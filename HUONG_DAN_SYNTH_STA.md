@@ -77,7 +77,7 @@ Máy của bạn chạy trực tiếp Ubuntu 24.04 LTS (x86_64) Native, không q
   ```bash
   ls rtl/
   ```
-  Bạn sẽ thấy: `apb_uart.v`, `apb_uart_core.v`, `uart_baud_gen.v`, `uart_rx.v`, `uart_tx.v`, `uart_sync2.v`, `spi2apb.v`, `tt_um_hust_apb_uart.v`.
+  Bạn sẽ thấy (RTL theo phong cách FSMD, `*_ctrl` = controller, `*_dp` = datapath): `apb_uart.v`, `apb_uart_core.v`, `apb_slave.v`, `uart_regs.v`, `uart_baud_gen.v`, `uart_tx.v`, `uart_tx_ctrl.v`, `uart_tx_dp.v`, `uart_rx.v`, `uart_rx_ctrl.v`, `uart_rx_dp.v`, `sync2.v`, `spi2apb.v`, `spi2apb_ctrl.v`, `spi2apb_dp.v`, `tt_um_hust_apb_uart.v`.
 
 - **Cập nhật hệ thống (nếu cần):**
   ```bash
@@ -221,8 +221,10 @@ Script này đã có sẵn trong `syn/synth.ys`:
 
 ```tcl
 # ---- 1. Đọc RTL ----
-read_verilog -sv rtl/uart_sync2.v rtl/uart_baud_gen.v
-read_verilog -sv rtl/uart_tx.v rtl/uart_rx.v
+read_verilog -sv rtl/sync2.v rtl/uart_baud_gen.v
+read_verilog -sv rtl/uart_tx_ctrl.v rtl/uart_tx_dp.v rtl/uart_tx.v
+read_verilog -sv rtl/uart_rx_ctrl.v rtl/uart_rx_dp.v rtl/uart_rx.v
+read_verilog -sv rtl/apb_slave.v rtl/uart_regs.v
 read_verilog -sv rtl/apb_uart_core.v rtl/apb_uart.v
 
 # ---- 2. Chọn top, kiểm tra hierarchy ----
@@ -269,7 +271,7 @@ yosys -l syn/out/yosys.log -s syn/synth.ys
 ### 6.4. Kiểm tra kết quả
 
 ```bash
-grep -i "latch" syn/out/yosys.log          # Bắt buộc KHÔNG có "Latch inferred" (Cổng G2)
+grep "Latch inferred" syn/out/yosys.log    # Bắt buộc KHÔNG có dòng nào (Cổng G2); "No latch inferred" là bình thường
 grep -i "warning" syn/out/yosys.log        # Rà soát warning
 cat syn/out/stat.txt                       # Xem tổng diện tích µm² và danh sách cell
 grep -c "sky130_fd_sc_hd__df" syn/out/apb_uart_syn.v   # Số lượng flip-flop
@@ -305,7 +307,7 @@ set_output_delay 8.0 -clock pclk [get_ports {pready pslverr prdata[*] tx rts_n i
 set_input_delay  8.0 -clock pclk [get_ports presetn]
 
 # ===================== Tín hiệu bất đồng bộ =====================
-# rx và cts_n được đồng bộ qua uart_sync2 (2 FF) -> set false path
+# rx và cts_n được đồng bộ qua sync2 (2 FF) -> set false path
 set_false_path -from [get_ports {rx cts_n}]
 
 # ===================== Môi trường điện =====================
@@ -317,7 +319,7 @@ set_load 0.05 [all_outputs]          ;# 0.05 pF
 
 - **`create_clock -period 40.0`:** Xác định tần số hoạt động 25 MHz (chu kỳ 40 ns) làm mốc tính timing.
 - **`set_input_delay 8.0` & `set_output_delay 8.0`:** Dành 8 ns cho trễ ngoài chip ở mỗi phía, thời gian còn lại bên trong core để tính toán là `40 - 8 - 8 = 24 ns`.
-- **`set_false_path -from {rx cts_n}`:** Các tín hiệu này đến bất đồng bộ từ bên ngoài và đã được khử metastable bằng `uart_sync2` 2 tầng DFF, không cần phân tích timing setup/hold từ chân pad vào DFF đầu tiên.
+- **`set_false_path -from {rx cts_n}`:** Các tín hiệu này đến bất đồng bộ từ bên ngoài và đã được khử metastable bằng `sync2` 2 tầng DFF, không cần phân tích timing setup/hold từ chân pad vào DFF đầu tiên.
 
 ---
 

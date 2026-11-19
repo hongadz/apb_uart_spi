@@ -1,6 +1,8 @@
 # ---- 1. Đọc RTL ----
-read_verilog -sv rtl/uart_sync2.v rtl/uart_baud_gen.v
-read_verilog -sv rtl/uart_tx.v rtl/uart_rx.v
+read_verilog -sv rtl/sync2.v rtl/uart_baud_gen.v
+read_verilog -sv rtl/uart_tx_ctrl.v rtl/uart_tx_dp.v rtl/uart_tx.v
+read_verilog -sv rtl/uart_rx_ctrl.v rtl/uart_rx_dp.v rtl/uart_rx.v
+read_verilog -sv rtl/apb_slave.v rtl/uart_regs.v
 read_verilog -sv rtl/apb_uart_core.v rtl/apb_uart.v
 
 # ---- 2. Chọn top, kiểm tra hierarchy ----
@@ -8,6 +10,9 @@ hierarchy -check -top apb_uart
 
 # ---- 3. Tổng hợp chung (chưa gắn thư viện) ----
 synth -top apb_uart -flatten
+
+# Dừng với lỗi nếu còn bất kỳ latch nào (Cổng G2)
+select -assert-none t:$dlatch t:$adlatch t:$dlatchsr t:$_DLATCH_* t:$_DLATCHSR_*
 
 # ---- 4. Ánh xạ flip-flop sang cell DFF sky130 ----
 dfflibmap -liberty syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
