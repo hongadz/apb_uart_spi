@@ -85,7 +85,7 @@ module uart_regs (
     // ---------------- pslverr E1–E5 ----------------
     wire e1 = access & ~addr_ok;
     wire e2 = wr_en & (sel_rx | sel_stat);
-    wire e3 = wr_en & ~tx_done & (sel_tx | (sel_ctrl & ctrl_start & ~ctrl_srst));
+    wire e3 = wr_en & ~tx_done & ((sel_tx & strb[0]) | (sel_ctrl & ctrl_start & ~ctrl_srst));
     wire e4 = wr_en & (~tx_done | rx_busy) & ((sel_cfg & strb[0]) | (sel_baud & baud_lanes));
     wire e5 = wr_en & sel_baud & (div_int_new == 12'd0);
 
@@ -256,18 +256,18 @@ module uart_regs (
         end
     end
 
+    // rts_n_q = 1 trong reset, tới sườn lên đầu tiên sau reset, và trong 2 chu kỳ reset mềm;
+    // ngoài các khoảng đó rts_n = rx_dis | rx_done cùng chu kỳ với STAT (đặc tả 6.4, ap_rts_eq).
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             rts_n_q <= 1'b1;
-        end else if (srst) begin
-            rts_n_q <= 1'b1;
         end else begin
-            rts_n_q <= rx_dis | rx_done;
+            rts_n_q <= srst_req | srst;
         end
     end
 
     assign irq   = irq_q;
-    assign rts_n = rts_n_q;
+    assign rts_n = rts_n_q | rx_dis | rx_done;
 
     // ---------------- đọc ----------------
     wire [7:0] stat = {overrun, frame_err, rx_dis, tx_dis, rx_busy, parity_err, rx_done, tx_done};

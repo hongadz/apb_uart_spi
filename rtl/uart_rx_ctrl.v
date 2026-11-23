@@ -121,7 +121,9 @@ module uart_rx_ctrl (
     // ---- lệnh cho datapath ----
     assign dp_srst        = srst;
     assign dp_abort       = ~srst & ~rx_en;
-    assign dp_arm         = run & (state == S_IDLE)  & tick &  rx_s;
+    // armed bật ở mọi chu kỳ pclk khi đường nghỉ = 1, không chờ tick: ghi BAUD xoá baud_gen nên tick đầu
+    // tiên tới sau div_int chu kỳ, khung phát ngay sau uart_setup vẫn phải được nhận.
+    assign dp_arm         = run & (state == S_IDLE)  &  rx_s;
     assign dp_cnt_clr     = run & (state == S_IDLE)  & tick & ~rx_s & armed;
     assign dp_accept      = run & (state == S_START) & samp & ~rx_s;
     assign dp_bit_clr     = run & (state == S_START) & bit_end;

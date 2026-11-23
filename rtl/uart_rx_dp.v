@@ -60,7 +60,8 @@ module uart_rx_dp (
         end else if (clr_all) begin
             tick_cnt <= 4'd0;
         end else if (dp_cnt_clr) begin
-            tick_cnt <= 4'd0;
+            // tick thấy sườn start là tick 1: lấy mẫu ở tick 8 tính từ sườn (đặc tả 6.2)
+            tick_cnt <= 4'd1;
         end else if (tick) begin
             tick_cnt <= tick_cnt + 4'd1;
         end else begin
@@ -121,8 +122,8 @@ module uart_rx_dp (
             busy <= 1'b0;
         end else if (dp_accept) begin
             busy <= 1'b1;               // start hợp lệ
-        end else if (dp_done) begin
-            busy <= 1'b0;
+        end else if (rx_valid) begin
+            busy <= 1'b0;               // cùng chu kỳ rx_done lên 1 trong uart_regs
         end else begin
             busy <= busy;
         end
