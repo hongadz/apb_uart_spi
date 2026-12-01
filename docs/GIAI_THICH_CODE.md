@@ -238,7 +238,8 @@ make regress SUITE=all FILES_F=files_hidden.f SEEDS="1 7"   # 20 P + 108 H, cầ
 | Bộ test | Kết quả |
 |---------|---------|
 | 20 test P × seed 1, 7, 2026 (Questa 10.7c) | **60/60 PASS**, vlog không có warning |
-| 108 test H | chưa chạy: file mã hoá cần Questa 2025.1 trở lên |
+| 39 test D của đội × seed 1, 7, 2026 ([dv/](../dv/README.md)) | **117/117 PASS** |
+| 108 test H | chưa chạy: file mã hoá cần Questa 2025.1 trở lên kèm license có tính năng kiểm chứng SV |
 
 ### Lịch sử sửa theo testbench (commit `475fccd`)
 
@@ -249,5 +250,7 @@ make regress SUITE=all FILES_F=files_hidden.f SEEDS="1 7"   # 20 P + 108 H, cầ
 | tick thấy sườn start = tick 1 | `uart_rx_dp.v` | cửa sổ thời gian `rx_done` trong `h_lib` |
 | `rx_busy` về 0 cùng chu kỳ `rx_done` lên 1 | `uart_rx_dp.v` | kiểm tra đọc STAT trong `h_lib` |
 | E3 cho TXDATA chỉ xét khi `pstrb[0] = 1` | `uart_regs.v` | SI-04 trong testplan |
+
+Sau đó test D1.03 của đội tìm thêm một lỗi: bộ đồng bộ `rx` reset về 1, nên khi presetn thả ra giữa một khung, `armed` bật nhầm và bộ thu nhận khung rác. Cách sửa: `sync2` của `rx` reset về 0 ([apb_uart_core.v](../rtl/apb_uart_core.v)).
 
 RTL cũ qua 13/20 test P. 7 test fail đều do hai chỗ sửa đầu: chỉ sửa `armed` thì qua thêm 6 test, P7.1 còn lỗi `ap_rts_eq` và qua khi sửa thêm `rts_n`. Ba chỗ sau không làm đổi kết quả test P, chúng nhắm vào các tiêu chí của test H.
