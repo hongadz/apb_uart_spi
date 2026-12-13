@@ -34,6 +34,7 @@ Mỗi phần có: **làm gì → vì sao → kiểm tra thế nào**. Phần �
 13. [Checklist nộp G4/G6](#13-checklist-nộp-g4g6)
 14. [Bài tập](#14-bài-tập)
 15. [Lỗi hay gặp trên hệ thống](#15-lỗi-hay-gặp-trên-hệ-thống)
+16. [Kết quả sau layout](#16-kết-quả-sau-layout)
 
 ---
 
@@ -554,3 +555,91 @@ chmod +x syn/run.sh
 | Yosys báo `Cannot open file syn/lib/sky130...lib` | Thư mục `syn/lib/` chưa có file thư viện | Thực hiện lệnh copy file từ `~/.volare/...` vào `syn/lib/` ở [Mục 5](#5-tổ-chức-thư-mục-syn) |
 | Yosys báo `Latch inferred for signal ...` | Khối `always @(*)` thiếu nhánh gán mặc định hoặc `else` | Thêm giá trị khởi tạo mặc định ở đầu khối `always` |
 | Bash: `$'\r': command not found` | File script bị dính ký tự xuống dòng Windows (CRLF) | Chạy lệnh `sed -i 's/\r$//' syn/run.sh` |
+
+---
+
+## 16. Kết quả sau layout
+
+Các mục 6–10 là STA **trước layout**: clock lý tưởng (skew = 0) và chưa có trễ dây. Sau khi harden wrapper `tt_um_hust_apb_uart` bằng LibreLane (sky130, ô 1×1, 25 MHz), timing được tính lại với cây clock thật và R, C ký sinh của dây (SPEF). Kết quả và file đầu ra nằm trong [pd/](pd/); bảng PPA đầy đủ ở [pd/PPA.md](pd/PPA.md).
+
+### 16.1. Trước và sau layout khác gì
+
+| | Trước layout (mục 8–10) | Sau layout |
+|---|---|---|
+| Thiết kế | `apb_uart` | `tt_um_hust_apb_uart` (`apb_uart_core` + `spi2apb` + wrapper) |
+| Netlist | `syn/out/apb_uart_syn.v` (Yosys) | `pd/out/nl/tt_um_hust_apb_uart.nl.v` (sau P&R) |
+| SDC | `syn/apb_uart.sdc`, uncertainty 0.5 ns | `pd/out/sdc/tt_um_hust_apb_uart.sdc` của Tiny Tapeout, uncertainty 0.25 ns, delay vào/ra vẫn 8 ns |
+| Clock | Lý tưởng, skew = 0 | Cây clock thật (`set_propagated_clock`), skew khoảng 0.3 ns |
+| Trễ dây | Không có | Đọc từ SPEF, 3 góc ký sinh min/nom/max |
+| Buffer | Chưa có | Thêm buffer sửa hold, slew và cây clock |
+
+Vì thiết kế và SDC khác nhau nên chỉ so sánh xu hướng, không so từng con số.
+
+### 16.2. Chạy STA sau layout bằng OpenSTA
+
+Dùng chính OpenSTA ở mục 3 và thư viện trong `syn/lib/`. Script có sẵn ở `pd/sta_post.tcl`:
+
+```tcl
+# STA sau layout, corner ss + ký sinh max
+read_liberty syn/lib/sky130_fd_sc_hd__ss_100C_1v60.lib
+read_verilog pd/out/nl/tt_um_hust_apb_uart.nl.v
+link_design  tt_um_hust_apb_uart
+read_spef    pd/out/spef/max/tt_um_hust_apb_uart.max.spef
+read_sdc     pd/out/sdc/tt_um_hust_apb_uart.sdc
+
+report_worst_slack -max
+report_worst_slack -min
+report_tns
+report_clock_skew
+report_check_types -max_slew -max_capacitance -violators
+```
+
+```bash
+cd ~/Workspace/UART_FINAL/apb_uart_spi
+sta -no_init -exit pd/sta_post.tcl
+```
+
+- Các cảnh báo `fill_*` / `tapvpwrvgnd_1 not found` là bình thường: filler và tap cell không có trong file `.lib` và không ảnh hưởng timing.
+- Corner khác: đổi file `.lib` và thư mục SPEF, ví dụ `tt_025C_1v80` với `spef/nom`, `ff_n40C_1v95` với `spef/min`.
+- `pd/out/spef/` không được commit (nằm trong `.gitignore`). Nếu thiếu, chép từ `tt_um_hust_apb_uart/runs/wokwi/final/spef/`.
+
+### 16.3. Kết quả
+
+Chạy lại bằng script trên cho số liệu khớp với báo cáo LibreLane ([pd/reports/sta_postpnr_summary.rpt](pd/reports/sta_postpnr_summary.rpt)):
+
+| Corner | Ký sinh | Setup WNS (ns) | Hold WNS (ns) | TNS | Kết quả |
+|---|---|---|---|---|---|
+| `ss_100C_1v60` | max | +22.68 | +0.90 | 0 | Đạt |
+| `tt_025C_1v80` | nom | +23.20 | +0.32 | 0 | Đạt |
+| `ff_n40C_1v95` | min | +23.39 | +0.11 | 0 | Đạt |
+
+LibreLane kiểm tra đủ 9 tổ hợp (3 corner cell × 3 góc ký sinh). Xấu nhất là setup +22.68 ns (`max_ss_100C_1v60`) và hold +0.105 ns (`min_ff_n40C_1v95`).
+
+So với trước layout (`apb_uart`, corner ss, `syn/out/sta.log`):
+
+| | Trước layout | Sau layout |
+|---|---|---|
+| Setup WNS (ss) | +19.85 ns | +22.68 ns |
+| Hold WNS (ss) | +0.21 ns | +0.90 ns |
+| Hold WNS (ff) | — | +0.105 ns |
+| Max slew | Vi phạm trên net `presetn` (slew 2.82 ns, giới hạn 1.5 ns) | 0 vi phạm |
+| Max cap | — | 0 vi phạm |
+
+Giải thích:
+- **Setup tốt hơn** dù có thêm trễ dây, vì SDC của Tiny Tapeout dùng uncertainty 0.25 ns thay cho 0.5 ns, và đường xấu nhất bây giờ là `spi_cs_n` → `spi_miso` (chỉ 1.07 ns logic), không còn là đường `paddr` → `prdata` của bus APB.
+- **Hold**: sau CTS skew khác 0 nên hold khó hơn. Trước khi sửa có 5 đường hold âm ở corner ff (−0.021 ns); resizer chèn 234 buffer delay nên hold đạt ở mọi corner.
+- **Max slew** của net reset (`presetn` trước layout, `rst_n` trong wrapper; nối tới 215 flip-flop) được sửa bằng cây buffer trong bước repair design. Ở lần chạy đầu vẫn còn khoảng 170 vi phạm slew ở corner ss; phải loại cell delay yếu khỏi danh sách buffer (`EXTRA_EXCLUDED_CELLS`) và bật `RUN_POST_GRT_DESIGN_REPAIR` (xem [pd/README.md](pd/README.md#cấu-hình-đã-chỉnh)).
+
+### 16.4. Signoff
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Setup / hold, 9 corner | Đạt |
+| Max slew / max cap | 0 / 0 |
+| Max fanout | 15, đều ở buffer lá của cây clock (fanout 11–13, giới hạn 10) |
+| DRC (Magic) | 0 lỗi |
+| LVS (Netgen) | `Circuits match uniquely` |
+| Antenna | 0 vi phạm |
+| Test cocotb RTL và gate-level (netlist sau P&R) | 4/4 PASS |
+| Công suất (tt, 25 MHz) | 0.42 mW |
+| Diện tích | Die 17 955 µm², cell 13 519 µm², mật độ 82% |
