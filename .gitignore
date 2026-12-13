@@ -28,3 +28,8 @@ __pycache__/
 *~
 .DS_Store
 Thumbs.db
+
+# Kết quả physical design cỡ lớn (có trong tt_um_hust_apb_uart/runs/wokwi/final/)
+pd/out/odb/
+pd/out/sdf/
+pd/out/spef/

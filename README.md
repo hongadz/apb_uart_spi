@@ -57,6 +57,8 @@ rtl/        mã RTL, mỗi module một file
 tb/         testbench
 sim/        Makefile và filelist.f cho mô phỏng
 docs/       tài liệu chi tiết (register map, giao thức SPI)
+syn/        tổng hợp Yosys và STA trước layout cho apb_uart
+pd/         kết quả RTL → GDS của wrapper Tiny Tapeout (sky130, 1×1)
 ```
 
 | File | Mô tả |
@@ -129,6 +131,10 @@ vlog -f sim/filelist.f
 ```
 
 Testbench và Makefile mô phỏng chưa có.
+
+## Physical design (Tiny Tapeout)
+
+`tt_um_hust_apb_uart` đã harden xong trên sky130, ô 1×1, 25 MHz: setup và hold đạt ở cả 9 corner, DRC = 0, LVS khớp, antenna = 0, test RTL và gate-level đều qua. Số liệu chi tiết, báo cáo và GDS ở [pd/README.md](pd/README.md).
 
 ## Cách hiểu đặc tả ở các điểm chưa rõ
 
