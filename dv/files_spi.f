@@ -1,0 +1,12 @@
++incdir+tb
+tb/tb_pkg.sv
+tb/uart_if.sv
+tb/uart_ext_tx.sv
+tb/uart_ext_rx.sv
+tb/scoreboard.sv
+tb/reg_model.sv
+tb/spi/tt_if.sv
+tb/spi/spi_master.sv
+tb/spi/tests_pkg_spi.sv
+tb/spi/tt_checker.sv
+tb/spi/tb_tt_top.sv

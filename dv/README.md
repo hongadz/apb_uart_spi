@@ -1,4 +1,8 @@
-# Bộ test của đội (suite `doi`)
+# Bộ test của đội
+
+Gồm ba suite: `doi` (39 test D), `plan` + `plan_p3` (test mang mã mục kiểm trong `docs/testplan.md`) và `spi` (25 test cho cầu SPI và wrapper Tiny Tapeout).
+
+## Suite `doi`
 
 39 test D1.01–D7.02, xếp theo 7 nhóm G1–G7 trong testplan. Các test dùng chung khung testbench `public-tests/` của giảng viên (ApbMaster, RegModel, UartExtTx/Rx, Scoreboard, `h_lib`). Thư mục này chỉ thêm file vào khung, không sửa file nào của khung.
 
@@ -17,11 +21,24 @@
 Chép nội dung `dv/` đè lên thư mục `public-tests/` của giảng viên (chỉ có file mới, không có file nào bị ghi đè). Đặt `rtl/` cạnh `public-tests/`, rồi chạy:
 
 ```bash
-cp -r dv/tb dv/suites dv/files_doi.f public-tests/
+cp -r dv/tb dv/suites dv/files_*.f public-tests/
 cd public-tests
 make regress SUITE=doi FILES_F=files_doi.f SEEDS="1 7 2026"
 make sim TEST=D4.09 FILES_F=files_doi.f            # chạy một test
+make regress SUITE=plan    FILES_F=files_plan.f SEEDS="1 7 2026"
+make regress SUITE=plan_p3 FILES_F=files_plan.f
+make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top SEEDS="1 7 2026"
 ```
+
+Với Questa 10.7c trên máy của đội, vopt bị lỗi back-end (vopt-1981/2064, cả với P1.1 của giảng viên). Khi đó thêm vào cuối lệnh `make`: `'VSIM_SUPP=-novopt -suppress 2685,2718,12110'`. Makefile không cần sửa.
+
+Các test `plan` và `spi` chạy ở tốc độ "danh định" (mặc định 115 200 baud) đổi được tốc độ khi chạy bằng plusarg `+BAUD_IDX=<0..9>` (chỉ số vào `BAUD_RATE` của `tb_pkg`: 7 = 230 400, 8 = 460 800, 9 = 921 600), gắn vào `VSIM_SUPP`:
+
+```bash
+make regress SUITE=plan FILES_F=files_plan.f RUNTAG=_b9 'VSIM_SUPP=-novopt -suppress 2685,2718,12110 +BAUD_IDX=9'
+```
+
+Test cố ý dùng tốc độ riêng (ERR-07 9 600, ERR-12 2 400, SPI-06/22 2 400, TX-05 đủ 10 tốc độ, …) không đổi theo `+BAUD_IDX`.
 
 | File | Vai trò |
 |------|---------|
@@ -30,14 +47,32 @@ make sim TEST=D4.09 FILES_F=files_doi.f            # chạy một test
 | `tb/doi/t_d1.sv` … `t_d7.sv` | thân test của từng nhóm |
 | `files_doi.f` | như `files.f` nhưng trỏ tới `tests_pkg_doi.sv` |
 | `suites/doi.txt` | 39 mã test |
+| `tb/tests_pkg_plan.sv`, `tb/plan/t_plan.sv` | suite `plan`: bản sao `tests_pkg_doi.sv` thêm 21 test mang mã mục kiểm (REG-04, ERR-03, …, SYS-03) |
+| `files_plan.f`, `suites/plan.txt`, `suites/plan_p3.txt` | 21 test P1–P2 (gồm TX-20, RX-20) và 2 test P3 (RX-02 ±3 %, RX-19 tốc độ cộng điểm) |
+| `tb/spi/tb_tt_top.sv` | top mới: nối `tt_um_hust_apb_uart` chỉ qua chân `ui_in`/`uo_out`/`uio_*` (hộp đen) |
+| `tb/spi/spi_master.sv`, `tt_if.sv` | master SPI mode 0, khung 56 bit, ghi lại thời điểm từng sườn SCLK; có thể huỷ khung ở bit bất kỳ |
+| `tb/spi/tt_checker.sv` | SVA: MISO = 0 khi cs_n = 1, MISO ổn định khi SCLK = 1, `uio_oe` = 0, `uo_out` không X, chân sau reset |
+| `tb/spi/tests_pkg_spi.sv`, `t_spi.sv` | 25 test SPI-01…SPI-25; kỳ vọng thanh ghi lấy từ `RegModel` của giảng viên |
+| `files_spi.f`, `suites/spi.txt` | danh sách file và mã test của suite `spi` |
 
 ## Kết quả
 
-Questa Sim-64 10.7c, RTL ở commit có file này:
+Questa Sim-64 10.7c (chạy với `-novopt`), RTL ở commit `1a6fea6`:
 
-| Suite | Seed | Kết quả |
-|-------|------|---------|
-| doi (39 test) | 1, 7, 2026 | 117/117 PASS |
-| public (20 test P) | 1, 7, 2026 | 60/60 PASS |
+| Suite | Seed | Kết quả | Số lần kiểm |
+|-------|------|---------|-------------|
+| doi (39 test) | 1, 7, 2026 | 117/117 PASS | |
+| public (20 test P) | 1, 7, 2026 | 60/60 PASS | |
+| plan (19 test) | 1, 7, 2026 | 57/57 PASS | 4 897 213 |
+| TX-20, RX-20 (độ lệch khi truyền liên tục, 115 200 … 921 600 baud) | 1, 7, 2026 | 6/6 PASS | |
+| plan_p3 (2 test) | 1 | 2/2 PASS | 201 426 |
+| spi (25 test) | 1, 7, 2026 | 75/75 PASS | 9 892 |
+| plan + plan_p3 + spi, `+BAUD_IDX` = 7, 8, 9 (230 400 / 460 800 / 921 600) | 1 | 3 × 46/46 PASS | |
+
+Bộ test của giảng viên còn 108 test H (mã hoá) chưa có kết quả ghi lại ở đây.
 
 D1.03 phát hiện lỗi bộ đồng bộ `rx` reset về 1, khiến bộ thu nhận khung rác khi presetn thả ra giữa khung. Lỗi này đã được sửa trong `rtl/apb_uart_core.v`.
+
+### Kiểm tra độ nhạy
+
+RTL hiện tại PASS mọi test mới, nên đội đã kiểm tra rằng test thật sự bắt được lỗi: cài 12 lỗi vào bản sao RTL (RTL thật không sửa), mỗi lỗi đều bị ít nhất một test FAIL với thông báo đúng chỗ sai, còn bản sao không cài lỗi thì PASS. Bảng chi tiết ở mục 7 của `docs/testplan.md`.
