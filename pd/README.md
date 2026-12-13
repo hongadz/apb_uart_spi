@@ -6,6 +6,8 @@ RTL dùng khi harden giống hệt `rtl/` của repo này.
 
 ![Layout](out/layout.png)
 
+Bảng PPA (công suất, tần số, diện tích) chi tiết ở [PPA.md](PPA.md).
+
 ## Tóm tắt signoff
 
 | Mục | Kết quả |
