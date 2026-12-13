@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // Bộ phát UART = uart_tx_ctrl (FSM) + uart_tx_dp (datapath)
 // -----------------------------------------------------------------------------
@@ -40,4 +38,3 @@ module uart_tx (
     );
 endmodule
 
-`default_nettype wire

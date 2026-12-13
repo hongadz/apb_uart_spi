@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // Bộ sinh baud phân số (datapath thuần, không FSM)
 //   Mỗi chu kỳ tick dài L = div_int + carry chu kỳ pclk,
@@ -61,4 +59,3 @@ module uart_baud_gen (
     end
 endmodule
 
-`default_nettype wire

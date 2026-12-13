@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // Wrapper Tiny Tapeout
 // -----------------------------------------------------------------------------
@@ -43,4 +41,3 @@ module tt_um_hust_apb_uart (
     wire unused_pins = &{1'b0, ui_in[7:5], uio_in, ena};
 endmodule
 
-`default_nettype wire

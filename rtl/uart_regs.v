@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // uart_regs — 7 thanh ghi, giải mã địa chỉ, pslverr E1–E5, cờ RX, irq, rts_n
 //   0x00 TXDATA  0x04 RXDATA  0x08 CFG  0x0C CTRL  0x10 STAT  0x14 BAUD  0x18 IER
@@ -291,4 +289,3 @@ module uart_regs (
     wire unused_bits = &{1'b0, wdata[31:16], strb[3:2]};
 endmodule
 
-`default_nettype wire

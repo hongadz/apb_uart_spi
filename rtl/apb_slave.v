@@ -1,4 +1,3 @@
-`default_nettype none
 
 // -----------------------------------------------------------------------------
 // apb_slave — giao tiếp APB4 không có wait state (pready = 1)
@@ -35,4 +34,4 @@ module apb_slave (
     assign prdata  = rd_en ? reg_rdata : 32'd0;
 endmodule
 
-`default_nettype wire
+

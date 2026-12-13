@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // spi2apb_ctrl — controller của cầu SPI → APB (FSMD), gồm 2 FSM:
 //   FSM khung SPI : CMD (bit 0–7) → PAD (8–15) → DATA (16–47) → STAT (48–55)
@@ -154,4 +152,3 @@ module spi2apb_ctrl (
     assign dp_apb_end = (ast == A_ACCESS) & pready;
 endmodule
 
-`default_nettype wire

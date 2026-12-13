@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // uart_tx_ctrl — controller của bộ phát (FSMD)
 //   IDLE → WAIT → START → DATA → [PAR] → STOP1 → [STOP2] → IDLE
@@ -130,4 +128,3 @@ module uart_tx_ctrl (
     assign dp_done  = run & bit_end & (((state == S_STOP1) & ~stop_bits) | (state == S_STOP2));
 endmodule
 
-`default_nettype wire

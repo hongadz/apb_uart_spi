@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // uart_rx_dp — datapath của bộ thu (FSMD)
 //   tick_cnt: đếm tick trong bit; xoá ở tick thấy sườn start,
@@ -198,4 +196,3 @@ module uart_rx_dp (
     end
 endmodule
 
-`default_nettype wire

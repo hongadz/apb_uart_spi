@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // uart_tx_dp — datapath của bộ phát (FSMD)
 //   tick_cnt: đếm 16 tick mỗi bit (chạy tự do, xoá khi bắt đầu start bit)
@@ -144,4 +142,3 @@ module uart_tx_dp (
     end
 endmodule
 
-`default_nettype wire

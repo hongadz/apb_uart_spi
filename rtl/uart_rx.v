@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // Bộ thu UART = uart_rx_ctrl (FSM) + uart_rx_dp (datapath)
 //   Lấy mẫu ở giữa mỗi bit (tick 8); kiểm tra mọi stop bit; về IDLE ngay sau
@@ -49,4 +47,3 @@ module uart_rx (
     );
 endmodule
 
-`default_nettype wire

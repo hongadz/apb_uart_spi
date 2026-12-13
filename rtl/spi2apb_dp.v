@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // spi2apb_dp — datapath của cầu SPI → APB (FSMD)
 //   Phát hiện sườn SCLK, bộ đếm bit (bão hoà 56), thanh ghi dịch MOSI/MISO,
@@ -229,4 +227,3 @@ module spi2apb_dp (
     end
 endmodule
 
-`default_nettype wire

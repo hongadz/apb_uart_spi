@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // uart_rx_ctrl — controller của bộ thu (FSMD)
 //   IDLE: nhìn rx tại mỗi tick; thấy 0 sau khi đã thấy 1 (armed) → START.
@@ -134,4 +132,3 @@ module uart_rx_ctrl (
     assign dp_done        = run & samp & (((state == S_STOP1) & ~stop_bits) | (state == S_STOP2));
 endmodule
 
-`default_nettype wire

@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // sync2 — đồng bộ 2 flip-flop cho một đầu vào không đồng bộ
 //   Đặt ngay ở biên vào; d nối thẳng từ cổng, không có logic tổ hợp phía trước.
@@ -28,4 +26,3 @@ module sync2 #(
     assign q = s2;
 endmodule
 
-`default_nettype wire

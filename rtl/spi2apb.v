@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // spi2apb — SPI mode 0 slave, MSB trước, khung 56 bit
 //   MOSI: B0 cmd = {rw, 3'b000, paddr[5:2]}, B1 = 0, B2–B5 pwdata, B6 = 0
@@ -69,4 +67,3 @@ module spi2apb (
     assign spi_miso = miso_q & ~spi_cs_n;
 endmodule
 
-`default_nettype wire

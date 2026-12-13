@@ -1,5 +1,3 @@
-`default_nettype none
-
 // -----------------------------------------------------------------------------
 // Lõi APB-UART (có thêm cổng trạng thái cho wrapper TT)
 //   apb_slave ↔ uart_regs ↔ {uart_baud_gen, uart_tx, uart_rx}
@@ -100,4 +98,3 @@ module apb_uart_core (
     assign parity_err_o = parity_err;
 endmodule
 
-`default_nettype wire
