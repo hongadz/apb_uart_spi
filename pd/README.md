@@ -1,8 +1,8 @@
 # Kết quả physical design (RTL → GDS) — `tt_um_hust_apb_uart`
 
 Kết quả harden wrapper Tiny Tapeout (`rtl/tt_um_hust_apb_uart.v` và các module con) trên sky130, ô **1×1**, clock **25 MHz** (40 ns).
-Flow chạy trong repo `tt_um_hust_apb_uart` (template `ttsky-verilog-template`, LibreLane 3.0.17) ngày 13/12/2026.
-RTL dùng khi harden giống hệt `rtl/` của repo này.
+Flow chạy trên bản sao của repo `tt_um_hust_apb_uart` (template `ttsky-verilog-template`, LibreLane 3.0.17, `tiles: "1x1"`) ngày 14/12/2026, sau khi tối ưu diện tích RTL.
+RTL dùng khi harden giống hệt `rtl/` của repo này (thêm `` `default_nettype none `` như trong `src/` của repo TT).
 
 ![Layout](out/layout.png)
 
@@ -12,10 +12,10 @@ Bảng PPA (công suất, tần số, diện tích) chi tiết ở [PPA.md](PPA.
 
 | Mục | Kết quả |
 |---|---|
-| Setup, 9 corner | Đạt. WNS = 0, slack nhỏ nhất **+22.68 ns** (max_ss_100C_1v60) |
-| Hold, 9 corner | Đạt. WNS = 0, slack nhỏ nhất **+0.105 ns** (min_ff_n40C_1v95) |
+| Setup, 9 corner | Đạt. WNS = 0, slack nhỏ nhất **+22.62 ns** (max_ss_100C_1v60) |
+| Hold, 9 corner | Đạt. WNS = 0, slack nhỏ nhất **+0.107 ns** (min_ff_n40C_1v95) |
 | Max slew / max cap | 0 / 0 |
-| Max fanout | 15, đều là `clkbuf_leaf_*` của cây clock (fanout 11–13, giới hạn 10). Không phải tiêu chí loại của Tiny Tapeout |
+| Max fanout | 1, ở gốc cây clock `clkbuf_0_clk` (fanout 16, giới hạn 10). Không phải tiêu chí loại của Tiny Tapeout |
 | DRC (Magic) | 0 lỗi |
 | LVS (Netgen) | `Circuits match uniquely` |
 | Antenna | 0 net vi phạm |
@@ -28,15 +28,15 @@ Bảng PPA (công suất, tần số, diện tích) chi tiết ở [PPA.md](PPA.
 |---|---|
 | Die | 161.00 × 111.52 µm = 17 955 µm² |
 | Core | 16 493 µm² |
-| Sau tổng hợp (Yosys) | 840 cell, 11 166 µm², 215 flip-flop |
-| Sau P&R, cell logic (không tính filler) | 1 411 cell, 13 519 µm², mật độ **82%** |
-| Buffer sửa hold | 234 |
-| Buffer sửa timing/slew | 308 |
-| Buffer/inverter cây clock | 36 / 2 |
-| Tap cell / filler | 225 / 990 |
-| Chiều dài dây | 28 107 µm |
+| Sau tổng hợp (Yosys) | 750 cell, 9 194 µm², 161 flip-flop (trước tối ưu: 840 cell, 11 166 µm², 215 flip-flop) |
+| Sau P&R, cell logic (không tính filler) | 1 244 cell, 11 676 µm², mật độ **70.8%** (trước tối ưu: 1 411 cell, 13 519 µm², 82%) |
+| Buffer sửa hold | 153 |
+| Buffer sửa timing/slew | 211 (gồm 153 buffer hold) |
+| Buffer/inverter cây clock | 58 / 0 |
+| Tap cell / filler | 225 / 1 495 |
+| Chiều dài dây | 23 147 µm |
 
-So với `syn/out/stat.txt` (6 297 µm², chỉ `apb_uart`), số ở đây lớn hơn vì có thêm cầu `spi2apb` và wrapper TT.
+Số ở đây lớn hơn `syn/out/stat.txt` (chỉ `apb_uart`) vì có thêm cầu `spi2apb` và wrapper TT. `syn/out/stat.txt` (6 297 µm²) là của RTL trước khi tối ưu, chưa chạy lại.
 
 ## Timing theo corner
 
@@ -44,18 +44,19 @@ Setup/hold slack nhỏ nhất (ns), trích từ [reports/sta_postpnr_summary.rpt
 
 | Corner | Setup | Hold | Skew (setup) |
 |---|---|---|---|
-| ss, 100 °C, 1.60 V | 22.68 | 0.88 | 0.33 |
-| tt, 25 °C, 1.80 V | 23.19 | 0.32 | 0.30 |
-| ff, −40 °C, 1.95 V | 23.38 | 0.105 | 0.28 |
+| ss, 100 °C, 1.60 V | 22.62 | 0.86 | 0.32 |
+| tt, 25 °C, 1.80 V | 23.16 | 0.31 | 0.29 |
+| ff, −40 °C, 1.95 V | 23.36 | 0.107 | 0.28 |
 
-- Đường setup xấu nhất là đường tổ hợp từ chân vào sang chân ra `ui_in[2]` (`spi_cs_n`) → `uo_out[2]` (`spi_miso`). Đường giữa hai flip-flop xấu nhất còn 29.29 ns.
-- **Trước và sau layout:** trước layout ([reports/sta_prepnr_summary.rpt](reports/sta_prepnr_summary.rpt)) có 5 vi phạm hold ở corner ff (−0.021 ns) và 281 vi phạm max slew. Sau CTS, resizer chèn 234 buffer hold và sửa slew nên không còn vi phạm.
+- Đường setup xấu nhất là đường tổ hợp từ chân vào sang chân ra `ui_in[2]` (`spi_cs_n`) → `uo_out[2]` (`spi_miso`). Đường giữa hai flip-flop xấu nhất còn 28.58 ns.
+- **Trước và sau layout:** trước layout ([reports/sta_prepnr_summary.rpt](reports/sta_prepnr_summary.rpt)) có 6 vi phạm hold ở corner ff (−0.021 ns), 260 vi phạm max slew và 1 vi phạm max cap. Sau CTS, resizer chèn 153 buffer hold và sửa slew nên không còn vi phạm.
 - Clock skew sau CTS khoảng 0.28–0.33 ns (setup), trước CTS coi là 0.
 
 ## Công suất
 
-Corner tt_025C_1v80 ([reports/power_nom_tt.rpt](reports/power_nom_tt.rpt)): tổng **0.42 mW**. Flip-flop chiếm 55%, cây clock 37%, logic tổ hợp 7%; leakage khoảng 9 nW.
-IR drop xấu nhất 31 µV.
+Corner tt_025C_1v80 ([reports/power_nom_tt.rpt](reports/power_nom_tt.rpt)): tổng **0.50 mW** (trước tối ưu 0.42 mW). Flip-flop chiếm 37%, cây clock 53%, logic tổ hợp 10%; leakage khoảng 9 nW.
+Công suất flip-flop giảm, nhưng CTS lần này dựng cây clock lớn hơn nên tổng tăng; xem [PPA.md](PPA.md).
+IR drop xấu nhất 34 µV.
 
 ## Cấu hình đã chỉnh
 
@@ -117,4 +118,4 @@ make clean
 make GATES=yes PDK_ROOT=$(ls -d ~/.ciel/ciel/sky130/versions/*/ | head -1)
 ```
 
-Chạy lại harden làm trong repo `tt_um_hust_apb_uart`, xem `HUONG_DAN_CHAY.md` ở đó.
+Chạy lại harden làm trong repo `tt_um_hust_apb_uart`, xem `HUONG_DAN_CHAY.md` ở đó. Lưu ý `info.yaml` của repo đó hiện đặt `tiles: "1x2"`; kết quả ở đây chạy với `1x1`.
