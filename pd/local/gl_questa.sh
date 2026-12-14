@@ -7,6 +7,7 @@ set -u
 PT=$(cd "$1" && pwd)
 ROOT=$(git rev-parse --show-toplevel)
 NL=${NL:-$ROOT/pd/out/nl/tt_um_hust_apb_uart.nl.v}
+NL="$(cd "$(dirname "$NL")" && pwd)/$(basename "$NL")"
 REF=${REF:-main}
 CELLS=${CELLS:-$ROOT/syn/lib}
 OUT="$ROOT/pd/local/out_gl"; rm -rf "$OUT"; mkdir -p "$OUT/rtl_ref"
