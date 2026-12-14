@@ -165,6 +165,10 @@ Số trong [../syn/out/stat.txt](../syn/out/stat.txt) (6 297 µm², chỉ `apb_u
 | Test cocotb của TT (4 test), RTL và netlist sau P&R (`pnl`, Icarus) | 4/4 PASS và 4/4 PASS |
 | Suite `spi` của đội (25 test × seed 1, 7, 2026) trên netlist sau P&R (`nl`, Questa 10.7c, cell model `FUNCTIONAL`, `UNIT_DELAY=#1`) | 75/75 PASS |
 | Lockstep netlist sau P&R so với RTL `main` (`dv/lockstep/tb_ls_tt.sv`, seed 1, 2, 3 × 1 triệu chu kỳ) | 0 sai khác, 0 chu kỳ có X ở chân ra |
+| GLS có timing (SDF, `pd/local/gl_sdf.sh`) ở corner ss / tt / ff: suite `spi` (25 test) | Không có lỗi chức năng. tt, ff: 24 PASS; ss: 0 PASS. Các test còn lại chỉ báo hai assertion `ap_miso_idle*` của `tt_checker`: hai assertion này giả định đường tổ hợp `cs_n → miso` không có delay, trong khi delay thật là 0.5–1.3 ns (xem dưới) |
+| GLS có timing: lockstep netlist + SDF so với RTL `main`, 3 corner × seed 1, 2 × 1 triệu chu kỳ | 0 sai khác, 0 chu kỳ có X, 0 vi phạm setup/hold/recovery/removal (trừ tầng đầu `sync2`, nơi vi phạm là đúng bản chất vì nhận chân vào bất đồng bộ) |
+
+Về hai assertion `ap_miso_idle` và `ap_miso_idle_at_cs_rise`: MISO = `miso_q & ~spi_cs_n` là cổng tổ hợp ra chân. Ví dụ ở SPI-14, corner tt: `cs_n` lên ở 256 619.6 ns, sườn clock ở 256 620.0 ns, MISO về 0 ở khoảng 256 620.5 ns (0.8 ns sau `cs_n`). `ap_miso_idle` lấy mẫu ở sườn clock nên thấy MISO = 1; `ap_miso_idle_at_cs_rise` chỉ cho 1 ns, không đủ ở corner ss (khoảng 1.3 ns). Đây là giới hạn của assertion viết cho mô phỏng không delay, không phải lỗi mạch.
 
 ## Hướng tối ưu tiếp
 

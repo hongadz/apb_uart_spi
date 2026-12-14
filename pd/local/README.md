@@ -10,7 +10,8 @@ Chạy lại `main` bằng cách này cho ra report và netlist trùng từng by
 | `gen_cfg.py` | sinh `src/user_config.json` và `src/config_merged.json` như `tt_tool --create-user-config` (sky130A) |
 | `run_cocotb.py` | chạy `pd/test` bằng `cocotb_tools.runner` + Icarus (image LibreLane không có `make`) |
 | `render.py` | vẽ `layout.png` từ GDS bằng KLayout |
-| `gl_questa.sh` | trên Windows: suite `spi` của đội (25 test × 3 seed) và lockstep netlist so với RTL tham chiếu, bằng Questa |
+| `gl_questa.sh` | trên Windows: suite `spi` của đội (25 test × 3 seed) và lockstep netlist so với RTL tham chiếu, bằng Questa (cell model `FUNCTIONAL`, không timing) |
+| `gl_sdf.sh` | như trên nhưng có timing: netlist + SDF từng corner (mặc định ss, tt, ff), kiểm setup/hold mọi flip-flop trừ tầng đầu `sync2` |
 
 ## Cài một lần
 
@@ -76,5 +77,14 @@ export PATH="/c/questasim64_10.7c/win64:$PATH"
 bash pd/local/gl_questa.sh <đường dẫn tới public-tests>                       # netlist pd/out/nl, so với RTL main
 NL=pd/local/out/proj/runs/wokwi/final/nl/tt_um_hust_apb_uart.nl.v REF=main bash pd/local/gl_questa.sh <public-tests>
 ```
+
+Có timing (SDF, cần chạy `run_pd.sh` trước vì SDF không lưu trong `pd/out`):
+
+```bash
+bash pd/local/gl_sdf.sh <đường dẫn tới public-tests>      # ss, tt, ff; khoảng 30 phút
+CORNERS="nom_tt_025C_1v80" SEEDS="1" bash pd/local/gl_sdf.sh <public-tests>
+```
+
+Cột `MISO_DELAY` đếm các test chỉ báo hai assertion `ap_miso_idle*` (giả định cổng `cs_n → miso` không delay, xem `pd/PPA.md`). Kết quả ở `pd/local/out_sdf/`.
 
 Dùng netlist `nl` (không có chân nguồn) vì `tb_tt_top` nối thẳng vào cổng của wrapper. Cell model `FUNCTIONAL` lấy từ `syn/lib/` (đặt `CELLS=` để dùng bản trong PDK). Kết quả ở `pd/local/out_gl/`.

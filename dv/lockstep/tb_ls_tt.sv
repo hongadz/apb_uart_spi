@@ -3,9 +3,10 @@
 // cùng kích thích ngẫu nhiên trên các chân ui_in/uio_in/rst_n; so uo_out, uio_out,
 // uio_oe ở mỗi sườn xuống clock. SPI: khung 56 bit hợp lệ, huỷ khung, SCLK nhanh hơn
 // đặc tả, sườn SCLK thừa sau bit 56, và đoạn đảo chân hỗn loạn. +SEED +CYCLES.
+// Clock 40 ns; chân vào đổi 10 ns sau sườn lên, so sánh ở sườn xuống: dùng được cho cả RTL lẫn netlist có SDF.
 module tb_ls_tt;
     bit clk = 0;
-    always #5 clk = ~clk;
+    always #20 clk = ~clk;   // 25 MHz như thiết kế
 
     logic       rst_n = 1'b0;
     logic       cs_n = 1, sclk = 0, mosi = 0, rx_drv = 1, loop = 0, cts_n = 0;
@@ -13,7 +14,9 @@ module tb_ls_tt;
     logic [7:0] uio_in = 0;
 
     wire [7:0] n_uo, n_uio, n_oe, r_uo, r_uio, r_oe;
-    wire       rx = loop ? r_uo[0] : rx_drv;
+    wire       r_tx_d;
+    assign #10 r_tx_d = r_uo[0];   // nối vòng: tx tham chiếu trễ 10 ns, không đổi đúng sườn clock
+    wire       rx = loop ? r_tx_d : rx_drv;
     wire [7:0] ui_in = {ui_hi, mosi, sclk, cs_n, cts_n, rx};
 
     tt_um_hust_apb_uart u_new (
@@ -30,9 +33,12 @@ module tb_ls_tt;
 
     `include "ls_ops.svh"
 
+    // đổi chân vào ở 1/4 chu kỳ sau sườn lên (xa sườn lên và xa lúc so sánh ở sườn xuống); n = 0 không chờ
     task automatic wait_cyc(input int n);
-        repeat (n) @(posedge clk);
-        #1;
+        if (n > 0) begin
+            repeat (n) @(posedge clk);
+            #10;
+        end
     endtask
 
     // ---------------- so sánh ----------------
@@ -159,7 +165,7 @@ module tb_ls_tt;
     initial begin : rst_gen
         rst_n = 0;
         repeat (3) @(posedge clk);
-        #2 rst_n = 1;
+        #10 rst_n = 1;
         forever begin
             wait_cyc($urandom_range(50000, 400000));
             #3 rst_n = 0; c_rst++;

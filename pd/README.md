@@ -24,6 +24,7 @@ Bảng PPA (công suất, tần số, diện tích) chi tiết ở [PPA.md](PPA.
 | Test gate-level (netlist sau P&R, cocotb + Icarus) | 4/4 PASS |
 | Suite `spi` của đội trên netlist sau P&R (Questa 10.7c, 25 test × 3 seed) | 75/75 PASS |
 | Lockstep netlist sau P&R so với RTL `main` (`dv/lockstep/tb_ls_tt.sv`, 3 seed × 1 triệu chu kỳ) | 0 sai khác, 0 chu kỳ có X ở chân ra |
+| GLS có timing (SDF) ở ss / tt / ff: suite `spi` và lockstep (`local/gl_sdf.sh`) | Không lỗi chức năng; lockstep 0 sai khác, 0 X, 0 vi phạm timing ngoài tầng đầu `sync2`. Chi tiết và giải thích hai assertion MISO ở [PPA.md](PPA.md) |
 
 ## Diện tích và số cell
 
