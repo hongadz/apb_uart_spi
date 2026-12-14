@@ -34,3 +34,6 @@ pd/out/odb/
 pd/out/sdf/
 pd/out/spef/
 dv/lockstep/out/
+pd/local/out/
+pd/local/out_gl/
+pd/local/wheels/

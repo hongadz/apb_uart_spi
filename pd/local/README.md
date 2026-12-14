@@ -1,0 +1,80 @@
+# Chạy lại physical design và mô phỏng gate-level trên Windows
+
+Các script ở đây chạy lại harden `tt_um_hust_apb_uart` bằng LibreLane 3.0.17 trong Docker, giống lệnh `./tt/tt_tool.py --harden` của template Tiny Tapeout, và chạy các mô phỏng gate-level. Không cần WSL Ubuntu hay repo `tt_um_hust_apb_uart`.
+
+Chạy lại `main` bằng cách này cho ra report và netlist trùng từng byte với bản đã lưu trong `pd/`.
+
+| File | Vai trò |
+|------|---------|
+| `run_pd.sh` | tạo dự án TT từ một commit (`rtl/`, `pd/config/`, `pd/test/`), sinh config, harden, render `layout.png`, chạy test cocotb trên RTL và netlist sau P&R |
+| `gen_cfg.py` | sinh `src/user_config.json` và `src/config_merged.json` như `tt_tool --create-user-config` (sky130A) |
+| `run_cocotb.py` | chạy `pd/test` bằng `cocotb_tools.runner` + Icarus (image LibreLane không có `make`) |
+| `render.py` | vẽ `layout.png` từ GDS bằng KLayout |
+| `gl_questa.sh` | trên Windows: suite `spi` của đội (25 test × 3 seed) và lockstep netlist so với RTL tham chiếu, bằng Questa |
+
+## Cài một lần
+
+1. **Docker Desktop** đang chạy. Kéo image (khoảng 7.5 GB):
+   ```bash
+   docker pull ghcr.io/librelane/librelane:3.0.17
+   ```
+2. **PDK sky130** (bản LibreLane 3.0.17 ghim, `8afc8346a57fe1ab7934ba5a6056ea8b43078e71`) vào volume `ttpdk`:
+   ```bash
+   MSYS_NO_PATHCONV=1 docker run --rm -v ttpdk:/pdk ghcr.io/librelane/librelane:3.0.17 \
+       ciel enable --pdk-root /pdk --pdk-family sky130 8afc8346a57fe1ab7934ba5a6056ea8b43078e71
+   ```
+   Nếu báo `CERTIFICATE_VERIFY_FAILED`: phần mềm diệt virus (máy của nhóm là **Avast Web/Mail Shield**) đang quét HTTPS nên container không tin chứng chỉ. Cách làm không cần tắt Avast: tải các gói trên Windows rồi giải nén vào volume.
+   ```bash
+   B=https://github.com/fossi-foundation/ciel-releases/releases/download/sky130-8afc8346a57fe1ab7934ba5a6056ea8b43078e71
+   mkdir -p pdkdl && for f in common sky130_fd_io sky130_fd_pr sky130_fd_pr_reram sky130_fd_sc_hd sky130_fd_sc_hvl sky130_ml_xx_hd sky130_sram_macros; do
+       curl -sL -o pdkdl/$f.tar.zst $B/$f.tar.zst; done
+   MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/pdkdl:/dl" -v ttpdk:/pdk ghcr.io/librelane/librelane:3.0.17 python3 -c "
+   import os,tarfile,glob,zstandard
+   vd='/pdk/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71'
+   for p in glob.glob('/dl/*.tar.zst'):
+       with open(p,'rb') as fh, tarfile.open(fileobj=zstandard.ZstdDecompressor().stream_reader(fh),mode='r|') as tf:
+           for m in tf:
+               if m.isfile():
+                   fp=os.path.join(vd,m.name); os.makedirs(os.path.dirname(fp),exist_ok=True)
+                   open(fp,'wb').write(tf.extractfile(m).read())"
+   MSYS_NO_PATHCONV=1 docker run --rm -v ttpdk:/pdk ghcr.io/librelane/librelane:3.0.17 \
+       ciel enable --pdk-root /pdk --pdk-family sky130 8afc8346a57fe1ab7934ba5a6056ea8b43078e71
+   ```
+3. **cocotb** cho test TT (image không có, và `pip` trong container cũng gặp lỗi chứng chỉ ở trên): tải wheel trên Windows vào `pd/local/wheels/` (đã có trong `.gitignore`):
+   ```bash
+   python -m pip download -d pd/local/wheels --only-binary=:all: --platform manylinux2014_x86_64 \
+       --python-version 3.13 cocotb==2.1.0 pytest==8.4.2
+   ```
+
+## Chạy
+
+Trong Git Bash, ở gốc repo:
+
+```bash
+REF=HEAD bash pd/local/run_pd.sh          # khoảng 2–3 phút trên máy 32 luồng
+```
+
+Kết quả ở `pd/local/out/proj/runs/wokwi/` (thư mục `final/` có `metrics.csv`, `gds`, `nl`, `pnl`, `sdf`, `spef`, …), ảnh `pd/local/out/proj/layout.png`, log test `cocotb_rtl.log`, `cocotb_gl.log`. Bảng tương ứng giữa file trong `pd/out`, `pd/reports` và bước của flow:
+
+| File trong `pd/` | Lấy từ `runs/wokwi/` |
+|---|---|
+| `out/def/*.def`, `out/nl/*.nl.v`, `out/nl/*.pnl.v` | `53-openroad-fillinsertion/` |
+| `out/gds/*.gds`, `reports/metrics.csv` | `final/gds/`, `final/metrics.csv` |
+| `out/lef/*.lef` | `61-magic-writelef/` |
+| `out/lib/<corner>/*.lib` | `56-openroad-stapostpnr/<corner>/` |
+| `out/sdc/*.sdc` | `19-openroad-tapendcapinsertion/` |
+| `reports/sta_postpnr_summary.rpt` | `56-openroad-stapostpnr/summary.rpt` |
+| `reports/setup_max_ss.rpt`, `hold_min_ff.rpt`, `checks_max_ss.rpt`, `power_nom_tt.rpt` | `56-openroad-stapostpnr/{max_ss_100C_1v60/max.rpt, min_ff_n40C_1v95/min.rpt, max_ss_100C_1v60/checks.rpt, nom_tt_025C_1v80/power.rpt}` |
+| `reports/sta_prepnr_summary.rpt` | `12-openroad-staprepnr/summary.rpt` |
+| `reports/yosys_stat.rpt` | `06-yosys-synthesis/reports/stat.rpt` |
+| `reports/drc.magic.rpt`, `lvs.netgen.rpt`, `manufacturability.rpt` | `63-magic-drc/reports/`, `67-netgen-lvs/reports/`, `73-misc-reportmanufacturability/` |
+
+Mô phỏng gate-level bằng Questa (cần thư mục `public-tests/` của giảng viên đã chép `dv/` đè lên, xem `dv/README.md`):
+
+```bash
+export PATH="/c/questasim64_10.7c/win64:$PATH"
+bash pd/local/gl_questa.sh <đường dẫn tới public-tests>                       # netlist pd/out/nl, so với RTL main
+NL=pd/local/out/proj/runs/wokwi/final/nl/tt_um_hust_apb_uart.nl.v REF=main bash pd/local/gl_questa.sh <public-tests>
+```
+
+Dùng netlist `nl` (không có chân nguồn) vì `tb_tt_top` nối thẳng vào cổng của wrapper. Cell model `FUNCTIONAL` lấy từ `syn/lib/` (đặt `CELLS=` để dùng bản trong PDK). Kết quả ở `pd/local/out_gl/`.

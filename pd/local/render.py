@@ -1,0 +1,10 @@
+import pya, glob
+lyp = glob.glob("/pdk/sky130A/libs.tech/klayout/tech/*.lyp")
+v = pya.LayoutView()
+v.load_layout("/p/gds.gds", True)
+if lyp: v.load_layer_props(lyp[0])
+v.set_config("background-color", "#000000")
+v.max_hier()
+v.zoom_fit()
+v.save_image("/p/layout.png", 1600, 1110)
+print("ok", lyp[:1])
