@@ -143,15 +143,16 @@ IDLE ─start→ WAIT ─tick & cts_s=0→ START ─bit_end→ DATA ─bit_end &
 
 | Lệnh | Khi nào | Datapath làm gì |
 |------|---------|-----------------|
-| `dp_load` | IDLE & start | `shreg ← data & mask`, `par ← ^dm`, `tx_done ← 0` |
+| `dp_load` | IDLE & start | `tx_done ← 0` |
 | `dp_start` | WAIT & tick & ~cts_s | `tick_cnt ← 0`, `tx ← 0` (start bit) |
-| `dp_first` | START & bit_end | `bit_cnt ← 0`, `tx ← shreg[0]` |
-| `dp_next` | DATA & bit_end & ~last_bit | `bit_cnt++`, dịch `shreg`, `tx ← shreg[1]` |
-| `dp_par` | DATA kết thúc, có parity | `tx ← par ^ ~parity_type` (chẵn: `par`, lẻ: `~par`) |
+| `dp_first` | START & bit_end | `bit_cnt ← 0`, `tx ← data[0]` |
+| `dp_next` | DATA & bit_end & ~last_bit | `bit_cnt++`, `tx ← data[bit_cnt + 1]` |
+| `dp_par` | DATA kết thúc, có parity | `tx ← par ^ ~parity_type` (chẵn: `par`, lẻ: `~par`), `par = ^(data & mask)` |
 | `dp_stop` | hết DATA (không parity) hoặc hết PAR | `tx ← 1` |
 | `dp_done` | `bit_end` ở stop bit cuối | `tx_done ← 1` |
 
-- `mask` che các bit cao theo `data_bits` (5–8 bit).
+- Không có thanh ghi dịch: TXDATA và CFG không đổi khi `tx_done = 0` (E3, E4 chặn lệnh ghi, soft reset huỷ khung), nên bit dữ liệu chọn thẳng từ `data[bit_cnt]` và parity tính tổ hợp.
+- `mask` che các bit cao theo `data_bits` (5–8 bit), chỉ dùng cho parity.
 - `bit_end = tick & tick_cnt == 15`: mỗi bit dài đúng 16 tick.
 - `last_bit = bit_cnt == data_bits + 4`, tức bit thứ N−1.
 - `tx` và `tx_done` lấy thẳng từ flip-flop nên không có glitch ra pad.
@@ -203,15 +204,19 @@ IDLE ─tick & rx_s=0 & armed→ START ─┬─samp & rx_s=1→ IDLE        (st
 ### 8.1 Datapath ([rtl/spi2apb_dp.v](../rtl/spi2apb_dp.v))
 - **Phát hiện sườn:** `sclk_rise = sclk_s & ~sclk_d`, `sclk_fall = ~sclk_s & sclk_d`.
 - **`bit_cnt`:** số sườn lên đã nhận, về 0 khi `cs_n = 1`.
-- **`in_sr`:** thanh ghi dịch MOSI.
-- **`out_sr`:** thanh ghi dịch MISO, nạp `prdata` khi lệnh đọc APB kết thúc.
-- **`cmd_rw`, `cmd_err`:** chốt từ byte lệnh. `cmd_err = 1` khi bit `[6:4]` ≠ 000.
+- **`sr`:** một thanh ghi dịch 32 bit dùng chung cho MOSI và MISO (dịch trái, MSB ra MISO, MOSI vào LSB):
+  - CMD: dịch byte lệnh vào; ở sườn lên thứ 8 chốt lệnh và xoá `sr`.
+  - PAD: giữ; lệnh đọc nạp `prdata` khi giao dịch APB xong.
+  - DATA: sườn xuống phát `sr[31]`, sườn lên dịch MOSI vào; sau 32 bit `sr` là dữ liệu ghi.
+  - STAT: giữ, nên `pwdata = sr` ổn định trong giao dịch ghi.
+  - Lệnh ghi hoặc lệnh lỗi: `sr = 0` sau byte lệnh nên MISO = 0 ở DATA. `sr` không có reset vì mọi bit đều được xoá hoặc ghi trước khi dùng.
+- **`cmd_rw`, `cmd_err`, `paddr[5:2]`:** chốt từ byte lệnh. `cmd_err = 1` khi bit `[6:4]` ≠ 000.
 - **`err_q`:** giữ `pslverr` của giao dịch APB để trả về ở bit 55.
-- **Thanh ghi ra bus APB:** `psel`, `penable`, `pwrite`, `paddr`, `pstrb`, `pwdata`. Lệnh ghi dùng `pstrb = 4'hF`.
+- **Bus APB:** `psel`, `penable` là flip-flop; `pwrite = cmd_rw`, `pwdata = sr`, `pstrb = 4'hF` (cầu chỉ ghi đủ 4 byte; lệnh đọc không dùng `pstrb`).
 
-### 8.2 Controller ([rtl/spi2apb_ctrl.v](../rtl/spi2apb_ctrl.v)), gồm 2 FSM
-- **FSM khung:** `CMD (bit 0–7) → PAD (8–15) → DATA (16–47) → STAT (48–55) → DONE`. Khi `cs_n = 1` thì về CMD từ bất kỳ trạng thái nào.
-- **FSM APB master:** `IDLE → SETUP → ACCESS (chờ pready) → IDLE`. `cs_n` **không** huỷ được giao dịch đã phát.
+### 8.2 Controller ([rtl/spi2apb_ctrl.v](../rtl/spi2apb_ctrl.v))
+- **Pha khung** suy ra trực tiếp từ `bit_cnt` (bão hoà 56), không có thanh ghi trạng thái riêng: `CMD (bit 0–7) → PAD (8–15) → DATA (16–47) → STAT (48–55) → DONE (56)`. Khi `cs_n = 1`, `bit_cnt` về 0 nên khung về CMD từ bất kỳ pha nào.
+- **APB master:** trạng thái chính là `{psel, penable}`: IDLE = 00, SETUP = 10, ACCESS = 11 (chờ pready). `cs_n` **không** huỷ được giao dịch đã phát.
 - **Lệnh đọc** (`req_rd`) phát ngay sau sườn lên SCLK thứ 8. Byte PAD cho slave thời gian lấy `prdata` trước khi đẩy ra ở B2–B5.
 - **Lệnh ghi** (`req_wr`) phát sau sườn lên thứ 48, khi đã nhận đủ 4 byte dữ liệu.
 - **MISO** đổi ở sườn xuống:

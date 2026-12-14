@@ -270,8 +270,9 @@ module uart_regs (
     // ---------------- đọc ----------------
     wire [7:0] stat = {overrun, frame_err, rx_dis, tx_dis, rx_busy, parity_err, rx_done, tx_done};
 
+    // apb_slave đã che prdata bằng rd_en, ở đây chỉ cần chặn địa chỉ sai
     always @(*) begin
-        if (rd_en && addr_ok) begin
+        if (addr_ok) begin
             case (idx)
                 3'd0:    rdata = {24'd0, tx_data};
                 3'd1:    rdata = {24'd0, rx_data};

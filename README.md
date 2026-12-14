@@ -11,7 +11,7 @@ Khối UART giao tiếp qua bus APB4, viết bằng Verilog theo đặc tả APB
 - Bắt tay phần cứng `cts_n` / `rts_n`
 - Ngắt `irq` có thể bật riêng cho TX xong, RX xong và lỗi
 - Soft reset qua thanh ghi CTRL
-- Một clock duy nhất (`pclk`), reset không đồng bộ, mọi khối con dùng xung cho phép `tick`
+- Một clock duy nhất (`pclk`), reset không đồng bộ (trừ thanh ghi dịch 32 bit của cầu SPI, không cần reset), mọi khối con dùng xung cho phép `tick`
 
 ## Sơ đồ khối
 
@@ -44,7 +44,7 @@ Lõi phát, lõi thu và `spi2apb` viết theo FSMD: controller (FSM) phát các
 |------------|------------|
 | `uart_tx_ctrl` | IDLE → WAIT (chờ `cts_n` = 0) → START → DATA → [PAR] → STOP1 → [STOP2] → IDLE |
 | `uart_rx_ctrl` | IDLE → START (kiểm tra lại ở tick 8) → DATA → [PAR] → STOP1 → [STOP2] → IDLE; về IDLE ngay sau khi lấy mẫu stop bit cuối |
-| `spi2apb_ctrl` | Khung SPI: CMD → PAD → DATA → STAT → DONE (`cs_n` = 1 → CMD). APB master: IDLE → SETUP → ACCESS → IDLE |
+| `spi2apb_ctrl` | Khung SPI: CMD → PAD → DATA → STAT → DONE, suy ra từ `bit_cnt` (`cs_n` = 1 → CMD). APB master: IDLE → SETUP → ACCESS → IDLE, mã bằng `{psel, penable}` |
 
 `apb_slave` không có FSM vì `pready` = 1 (không có wait state).
 
@@ -66,7 +66,7 @@ pd/         kết quả RTL → GDS của wrapper Tiny Tapeout (sky130, 1×1)
 | [rtl/sync2.v](rtl/sync2.v) | Đồng bộ 2 flip-flop cho đầu vào không đồng bộ |
 | [rtl/uart_baud_gen.v](rtl/uart_baud_gen.v) | Bộ chia baud phân số, phát xung `tick` (16 tick/bit) |
 | [rtl/uart_tx_ctrl.v](rtl/uart_tx_ctrl.v) | Controller bộ phát |
-| [rtl/uart_tx_dp.v](rtl/uart_tx_dp.v) | Datapath bộ phát: đếm tick, đếm bit, thanh ghi dịch, parity, `tx`, `tx_done` |
+| [rtl/uart_tx_dp.v](rtl/uart_tx_dp.v) | Datapath bộ phát: đếm tick, đếm bit, chọn bit từ TXDATA, parity, `tx`, `tx_done` |
 | [rtl/uart_tx.v](rtl/uart_tx.v) | Bộ phát = controller + datapath |
 | [rtl/uart_rx_ctrl.v](rtl/uart_rx_ctrl.v) | Controller bộ thu |
 | [rtl/uart_rx_dp.v](rtl/uart_rx_dp.v) | Datapath bộ thu: đếm tick, đếm bit, parity, dữ liệu, cờ lỗi |
@@ -76,7 +76,7 @@ pd/         kết quả RTL → GDS của wrapper Tiny Tapeout (sky130, 1×1)
 | [rtl/apb_uart_core.v](rtl/apb_uart_core.v) | Nối `apb_slave`, `uart_regs`, `sync2`, baud, TX, RX |
 | [rtl/apb_uart.v](rtl/apb_uart.v) | Top-level theo đặc tả |
 | [rtl/spi2apb_ctrl.v](rtl/spi2apb_ctrl.v) | Controller cầu SPI → APB: FSM khung SPI và FSM APB master |
-| [rtl/spi2apb_dp.v](rtl/spi2apb_dp.v) | Datapath cầu SPI → APB: phát hiện sườn SCLK, thanh ghi dịch, thanh ghi APB |
+| [rtl/spi2apb_dp.v](rtl/spi2apb_dp.v) | Datapath cầu SPI → APB: phát hiện sườn SCLK, một thanh ghi dịch dùng chung MOSI/MISO/pwdata, thanh ghi APB |
 | [rtl/spi2apb.v](rtl/spi2apb.v) | SPI mode 0 slave, khung 56 bit → một giao dịch APB |
 | [rtl/tt_um_hust_apb_uart.v](rtl/tt_um_hust_apb_uart.v) | Wrapper Tiny Tapeout |
 

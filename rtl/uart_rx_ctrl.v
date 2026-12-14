@@ -39,7 +39,7 @@ module uart_rx_ctrl (
                      S_STOP1 = 3'd4,
                      S_STOP2 = 3'd5;
 
-    reg [2:0] state;
+    (* fsm_encoding = "none" *) reg [2:0] state;   // mã nhị phân 3 bit, không để Yosys đổi sang one-hot
     reg [2:0] state_nx;
 
     wire run = ~srst & rx_en;

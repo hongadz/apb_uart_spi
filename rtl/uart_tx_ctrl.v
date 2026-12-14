@@ -31,7 +31,7 @@ module uart_tx_ctrl (
                      S_STOP1 = 3'd5,
                      S_STOP2 = 3'd6;
 
-    reg [2:0] state;
+    (* fsm_encoding = "none" *) reg [2:0] state;   // mã nhị phân 3 bit, không để Yosys đổi sang one-hot
     reg [2:0] state_nx;
 
     // ---- thanh ghi trạng thái ----

@@ -2,9 +2,10 @@
 // uart_tx_dp — datapath của bộ phát (FSMD)
 //   tick_cnt: đếm 16 tick mỗi bit (chạy tự do, xoá khi bắt đầu start bit)
 //   bit_cnt : chỉ số bit dữ liệu
-//   shreg   : thanh ghi dịch dữ liệu (đã che theo data_bits)
-//   par     : XOR các bit dữ liệu
 //   tx, tx_done: thanh ghi ra pad
+//   Không có thanh ghi dịch: TXDATA và CFG không đổi trong khi tx_done = 0
+//   (lệnh ghi bị E3/E4 chặn, soft reset huỷ luôn khung), nên bit dữ liệu được
+//   chọn thẳng từ data[bit_cnt] và parity tính tổ hợp từ data.
 // -----------------------------------------------------------------------------
 module uart_tx_dp (
     input  wire       clk,
@@ -28,10 +29,8 @@ module uart_tx_dp (
 );
     reg [3:0] tick_cnt;
     reg [2:0] bit_cnt;
-    reg [7:0] shreg;
-    reg       par;
 
-    // che bit cao theo số bit dữ liệu
+    // che bit cao theo số bit dữ liệu (chỉ cần cho parity)
     reg [7:0] mask;
     always @(*) begin
         case (data_bits)
@@ -41,7 +40,10 @@ module uart_tx_dp (
             default: mask = 8'hFF;
         endcase
     end
-    wire [7:0] dm = data & mask;
+    wire       par     = ^(data & mask);
+    // chỉ số bit dữ liệu kế tiếp: 0 ở bit đầu, bit_cnt + 1 ở các bit sau
+    wire [2:0] bit_nx  = dp_first ? 3'd0 : (bit_cnt + 3'd1);
+    wire       data_nx = data[bit_nx];
 
     // ---- cờ cho controller ----
     assign bit_end  = tick & (tick_cnt == 4'd15);
@@ -68,40 +70,10 @@ module uart_tx_dp (
             bit_cnt <= 3'd0;
         end else if (dp_srst) begin
             bit_cnt <= 3'd0;
-        end else if (dp_first) begin
-            bit_cnt <= 3'd0;
-        end else if (dp_next) begin
-            bit_cnt <= bit_cnt + 3'd1;
+        end else if (dp_first | dp_next) begin
+            bit_cnt <= bit_nx;
         end else begin
             bit_cnt <= bit_cnt;
-        end
-    end
-
-    // ---- thanh ghi dịch ----
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            shreg <= 8'd0;
-        end else if (dp_srst) begin
-            shreg <= 8'd0;
-        end else if (dp_load) begin
-            shreg <= dm;
-        end else if (dp_next) begin
-            shreg <= {1'b0, shreg[7:1]};
-        end else begin
-            shreg <= shreg;
-        end
-    end
-
-    // ---- parity của dữ liệu ----
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            par <= 1'b0;
-        end else if (dp_srst) begin
-            par <= 1'b0;
-        end else if (dp_load) begin
-            par <= ^dm;
-        end else begin
-            par <= par;
         end
     end
 
@@ -113,10 +85,8 @@ module uart_tx_dp (
             tx <= 1'b1;
         end else if (dp_start) begin
             tx <= 1'b0;                     // start bit
-        end else if (dp_first) begin
-            tx <= shreg[0];
-        end else if (dp_next) begin
-            tx <= shreg[1];
+        end else if (dp_first | dp_next) begin
+            tx <= data_nx;
         end else if (dp_par) begin
             tx <= par ^ ~parity_type;       // chẵn: par, lẻ: ~par
         end else if (dp_stop) begin

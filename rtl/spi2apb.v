@@ -31,17 +31,15 @@ module spi2apb (
 
     // ---------------- controller ↔ datapath ----------------
     wire       sclk_rise, sclk_fall, cmd_ok_nx, cmd_rd_nx, cmd_rw, cmd_err, miso_q;
-    wire [5:0] bit_cnt, cnt_next;
-    wire       dp_clr, dp_shift_in, dp_cmd, req_rd, req_wr, dp_penable, dp_apb_end;
+    wire [5:0] bit_cnt;
+    wire       dp_clr, dp_cnt, dp_shift, dp_cmd, req_rd, req_wr, dp_penable, dp_apb_end;
     wire       dp_miso_sh, dp_miso_ce, dp_miso_pe, dp_miso_0;
 
     spi2apb_ctrl u_ctrl (
-        .clk(pclk), .rst_n(presetn), .cs_s(cs_s),
-        .sclk_rise(sclk_rise), .sclk_fall(sclk_fall),
-        .bit_cnt(bit_cnt), .cnt_next(cnt_next),
+        .cs_s(cs_s), .sclk_rise(sclk_rise), .sclk_fall(sclk_fall), .bit_cnt(bit_cnt),
         .cmd_ok_nx(cmd_ok_nx), .cmd_rd_nx(cmd_rd_nx), .cmd_rw(cmd_rw), .cmd_err(cmd_err),
-        .pready(pready),
-        .dp_clr(dp_clr), .dp_shift_in(dp_shift_in), .dp_cmd(dp_cmd),
+        .psel(psel), .penable(penable), .pready(pready),
+        .dp_clr(dp_clr), .dp_cnt(dp_cnt), .dp_shift(dp_shift), .dp_cmd(dp_cmd),
         .req_rd(req_rd), .req_wr(req_wr), .dp_penable(dp_penable), .dp_apb_end(dp_apb_end),
         .dp_miso_sh(dp_miso_sh), .dp_miso_ce(dp_miso_ce), .dp_miso_pe(dp_miso_pe),
         .dp_miso_0(dp_miso_0)
@@ -50,12 +48,11 @@ module spi2apb (
     spi2apb_dp u_dp (
         .clk(pclk), .rst_n(presetn), .sclk_s(sclk_s), .mosi_s(mosi_s),
         .prdata(prdata), .pslverr(pslverr),
-        .dp_clr(dp_clr), .dp_shift_in(dp_shift_in), .dp_cmd(dp_cmd),
+        .dp_clr(dp_clr), .dp_cnt(dp_cnt), .dp_shift(dp_shift), .dp_cmd(dp_cmd),
         .req_rd(req_rd), .req_wr(req_wr), .dp_penable(dp_penable), .dp_apb_end(dp_apb_end),
         .dp_miso_sh(dp_miso_sh), .dp_miso_ce(dp_miso_ce), .dp_miso_pe(dp_miso_pe),
         .dp_miso_0(dp_miso_0),
-        .sclk_rise(sclk_rise), .sclk_fall(sclk_fall),
-        .bit_cnt(bit_cnt), .cnt_next(cnt_next),
+        .sclk_rise(sclk_rise), .sclk_fall(sclk_fall), .bit_cnt(bit_cnt),
         .cmd_ok_nx(cmd_ok_nx), .cmd_rd_nx(cmd_rd_nx), .cmd_rw(cmd_rw), .cmd_err(cmd_err),
         .miso_q(miso_q),
         .psel(psel), .penable(penable), .pwrite(pwrite),

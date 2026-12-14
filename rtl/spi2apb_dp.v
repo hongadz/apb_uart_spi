@@ -1,9 +1,16 @@
 // -----------------------------------------------------------------------------
 // spi2apb_dp — datapath của cầu SPI → APB (FSMD)
-//   Phát hiện sườn SCLK, bộ đếm bit (bão hoà 56), thanh ghi dịch MOSI/MISO,
-//   byte lệnh, cờ lỗi, và các thanh ghi ra bus APB.
-//   Thứ tự ưu tiên: yêu cầu APB mới thắng việc kết thúc giao dịch cũ ở
-//   psel/penable; cs_n = 1 thắng việc nạp prdata/pslverr.
+//   Phát hiện sườn SCLK, bộ đếm bit (bão hoà 56), một thanh ghi dịch 32 bit
+//   dùng chung cho MOSI vào và MISO ra, byte lệnh, cờ lỗi, thanh ghi APB.
+//
+//   Thanh ghi dịch sr (kiểu SPI cổ điển: dịch trái, MSB ra, MOSI vào LSB):
+//     CMD  : dịch byte lệnh vào; ở sườn lên thứ 8 chốt lệnh và xoá sr.
+//     PAD  : giữ. Lệnh đọc: nạp prdata khi giao dịch APB xong.
+//     DATA : sườn xuống phát sr[31] ra MISO, sườn lên dịch MOSI vào; sau 32 bit
+//            sr = dữ liệu ghi (pwdata), lệnh ghi phát APB.
+//     STAT : giữ (pwdata ổn định trong giao dịch ghi).
+//   Lệnh ghi hoặc lệnh lỗi: sr = 0 sau byte lệnh nên MISO = 0 trong pha DATA.
+//   sr không cần reset: mọi bit đều được xoá hoặc ghi trước khi được dùng.
 // -----------------------------------------------------------------------------
 module spi2apb_dp (
     input  wire        clk,
@@ -13,7 +20,8 @@ module spi2apb_dp (
     input  wire [31:0] prdata,
     input  wire        pslverr,
     input  wire        dp_clr,
-    input  wire        dp_shift_in,
+    input  wire        dp_cnt,
+    input  wire        dp_shift,
     input  wire        dp_cmd,
     input  wire        req_rd,
     input  wire        req_wr,
@@ -26,7 +34,6 @@ module spi2apb_dp (
     output wire        sclk_rise,
     output wire        sclk_fall,
     output reg  [5:0]  bit_cnt,
-    output wire [5:0]  cnt_next,
     output wire        cmd_ok_nx,
     output wire        cmd_rd_nx,
     output reg         cmd_rw,
@@ -34,23 +41,22 @@ module spi2apb_dp (
     output reg         miso_q,
     output reg         psel,
     output reg         penable,
-    output reg         pwrite,
-    output reg  [11:0] paddr,
-    output reg  [3:0]  pstrb,
-    output reg  [31:0] pwdata
+    output wire        pwrite,
+    output wire [11:0] paddr,
+    output wire [3:0]  pstrb,
+    output wire [31:0] pwdata
 );
     reg        sclk_d;
-    reg [31:0] in_sr;
-    reg [31:0] out_sr;
+    reg [31:0] sr;
+    reg [3:0]  addr_q;      // paddr[5:2]
     reg        err_q;       // pslverr của giao dịch APB trong khung
 
-    wire [31:0] in_next = {in_sr[30:0], mosi_s};
+    wire [7:0] cmd_nx = {sr[6:0], mosi_s};   // byte lệnh ở sườn lên thứ 8
 
     assign sclk_rise = sclk_s & ~sclk_d;
     assign sclk_fall = ~sclk_s & sclk_d;
-    assign cnt_next  = bit_cnt + 6'd1;
-    assign cmd_ok_nx = (in_next[6:4] == 3'b000);
-    assign cmd_rd_nx = ~in_next[7];
+    assign cmd_ok_nx = (cmd_nx[6:4] == 3'b000);
+    assign cmd_rd_nx = ~cmd_nx[7];
 
     wire req = req_rd | req_wr;
 
@@ -68,30 +74,32 @@ module spi2apb_dp (
             bit_cnt <= 6'd0;
         end else if (dp_clr) begin
             bit_cnt <= 6'd0;
-        end else if (dp_shift_in) begin
-            bit_cnt <= cnt_next;
+        end else if (dp_cnt) begin
+            bit_cnt <= bit_cnt + 6'd1;
         end else begin
             bit_cnt <= bit_cnt;
         end
     end
 
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            in_sr <= 32'd0;
-        end else if (dp_shift_in) begin
-            in_sr <= in_next;
+    // thanh ghi dịch dùng chung, không reset
+    always @(posedge clk) begin
+        if (dp_cmd) begin
+            sr <= 32'd0;
+        end else if (dp_shift) begin
+            sr <= {sr[30:0], mosi_s};
+        end else if (dp_apb_end && !pwrite) begin
+            sr <= prdata;
         end else begin
-            in_sr <= in_sr;
+            sr <= sr;
         end
     end
 
+    // byte lệnh: chỉ được dùng sau sườn lên thứ 8 của khung hiện tại, không cần xoá khi cs_n = 1
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             cmd_rw <= 1'b0;
-        end else if (dp_clr) begin
-            cmd_rw <= 1'b0;
         end else if (dp_cmd) begin
-            cmd_rw <= in_next[7];
+            cmd_rw <= cmd_nx[7];
         end else begin
             cmd_rw <= cmd_rw;
         end
@@ -100,12 +108,20 @@ module spi2apb_dp (
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             cmd_err <= 1'b0;
-        end else if (dp_clr) begin
-            cmd_err <= 1'b0;
         end else if (dp_cmd) begin
             cmd_err <= ~cmd_ok_nx;
         end else begin
             cmd_err <= cmd_err;
+        end
+    end
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            addr_q <= 4'd0;
+        end else if (dp_cmd) begin
+            addr_q <= cmd_nx[3:0];
+        end else begin
+            addr_q <= addr_q;
         end
     end
 
@@ -123,25 +139,11 @@ module spi2apb_dp (
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            out_sr <= 32'd0;
-        end else if (dp_clr) begin
-            out_sr <= 32'd0;
-        end else if (dp_miso_sh) begin
-            out_sr <= {out_sr[30:0], 1'b0};
-        end else if (dp_apb_end && !pwrite) begin
-            out_sr <= prdata;
-        end else begin
-            out_sr <= out_sr;
-        end
-    end
-
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
             miso_q <= 1'b0;
         end else if (dp_clr) begin
             miso_q <= 1'b0;
         end else if (dp_miso_sh) begin
-            miso_q <= out_sr[31];
+            miso_q <= sr[31];
         end else if (dp_miso_ce) begin
             miso_q <= cmd_err;
         end else if (dp_miso_pe) begin
@@ -153,7 +155,7 @@ module spi2apb_dp (
         end
     end
 
-    // ---------------- APB master ----------------
+    // ---------------- APB master: {psel, penable} là trạng thái ----------------
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             psel <= 1'b0;
@@ -180,50 +182,9 @@ module spi2apb_dp (
         end
     end
 
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            pwrite <= 1'b0;
-        end else if (req_rd) begin
-            pwrite <= 1'b0;
-        end else if (req_wr) begin
-            pwrite <= 1'b1;
-        end else begin
-            pwrite <= pwrite;
-        end
-    end
-
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            pstrb <= 4'd0;
-        end else if (req_rd) begin
-            pstrb <= 4'd0;
-        end else if (req_wr) begin
-            pstrb <= 4'hF;
-        end else begin
-            pstrb <= pstrb;
-        end
-    end
-
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            pwdata <= 32'd0;
-        end else if (req_rd) begin
-            pwdata <= 32'd0;
-        end else if (req_wr) begin
-            pwdata <= in_next;
-        end else begin
-            pwdata <= pwdata;
-        end
-    end
-
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            paddr <= 12'd0;
-        end else if (dp_cmd) begin
-            paddr <= {6'd0, in_next[3:0], 2'b00};
-        end else begin
-            paddr <= paddr;
-        end
-    end
+    // pwrite = byte lệnh đã chốt (chỉ có nghĩa khi psel = 1); ghi luôn đủ 4 byte
+    assign pwrite = cmd_rw;
+    assign pstrb  = 4'hF;
+    assign pwdata = sr;
+    assign paddr  = {6'd0, addr_q, 2'b00};
 endmodule
-
