@@ -17,7 +17,9 @@ module tt_um_hust_apb_uart (
     wire [31:0] pwdata, prdata;
     wire        tx, rts_n, irq, spi_miso, tx_done, rx_done, parity_err;
 
-    spi2apb u_spi2apb (
+    // uart_regs chỉ dùng pwdata[15:0] và luôn trả prdata[31:16] = 0, nên thanh
+    // ghi dịch của cầu chỉ cần 16 bit; khung SPI ở chân giữ nguyên.
+    spi2apb #(.DATA_W(16)) u_spi2apb (
         .pclk(clk), .presetn(rst_n),
         .spi_cs_n(ui_in[2]), .spi_sclk(ui_in[3]), .spi_mosi(ui_in[4]), .spi_miso(spi_miso),
         .psel(psel), .penable(penable), .pwrite(pwrite),

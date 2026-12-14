@@ -1,18 +1,26 @@
 // -----------------------------------------------------------------------------
 // spi2apb_dp — datapath của cầu SPI → APB (FSMD)
-//   Phát hiện sườn SCLK, bộ đếm bit (bão hoà 56), một thanh ghi dịch 32 bit
+//   Phát hiện sườn SCLK, bộ đếm bit (bão hoà 56), một thanh ghi dịch DATA_W bit
 //   dùng chung cho MOSI vào và MISO ra, byte lệnh, cờ lỗi, thanh ghi APB.
 //
 //   Thanh ghi dịch sr (kiểu SPI cổ điển: dịch trái, MSB ra, MOSI vào LSB):
 //     CMD  : dịch byte lệnh vào; ở sườn lên thứ 8 chốt lệnh và xoá sr.
-//     PAD  : giữ. Lệnh đọc: nạp prdata khi giao dịch APB xong.
-//     DATA : sườn xuống phát sr[31] ra MISO, sườn lên dịch MOSI vào; sau 32 bit
-//            sr = dữ liệu ghi (pwdata), lệnh ghi phát APB.
+//     PAD  : giữ. Lệnh đọc: nạp prdata[DATA_W-1:0] khi giao dịch APB xong.
+//     DATA : chỉ DATA_W bit cuối của pha (bit 48 − DATA_W … 47) dùng sr: sườn
+//            xuống phát sr[DATA_W-1] ra MISO, sườn lên dịch MOSI vào; sau đó
+//            sr = pwdata[DATA_W-1:0], lệnh ghi phát APB. Các bit DATA trước cửa
+//            sổ: MISO = 0, MOSI bỏ qua.
 //     STAT : giữ (pwdata ổn định trong giao dịch ghi).
 //   Lệnh ghi hoặc lệnh lỗi: sr = 0 sau byte lệnh nên MISO = 0 trong pha DATA.
 //   sr không cần reset: mọi bit đều được xoá hoặc ghi trước khi được dùng.
+//
+//   DATA_W = 32: cầu đầy đủ 32 bit. DATA_W < 32 chỉ đúng khi slave luôn trả
+//   prdata[31:DATA_W] = 0 và bỏ qua pwdata[31:DATA_W] (pwdata[31:DATA_W] = 0).
+//   uart_regs thoả điều kiện này với DATA_W = 16 (thanh ghi rộng nhất là BAUD).
 // -----------------------------------------------------------------------------
-module spi2apb_dp (
+module spi2apb_dp #(
+    parameter integer DATA_W = 32
+) (
     input  wire        clk,
     input  wire        rst_n,
     input  wire        sclk_s,
@@ -47,7 +55,7 @@ module spi2apb_dp (
     output wire [31:0] pwdata
 );
     reg        sclk_d;
-    reg [31:0] sr;
+    reg [DATA_W-1:0] sr;
     reg [3:0]  addr_q;      // paddr[5:2]
     reg        err_q;       // pslverr của giao dịch APB trong khung
 
@@ -84,11 +92,11 @@ module spi2apb_dp (
     // thanh ghi dịch dùng chung, không reset
     always @(posedge clk) begin
         if (dp_cmd) begin
-            sr <= 32'd0;
+            sr <= {DATA_W{1'b0}};
         end else if (dp_shift) begin
-            sr <= {sr[30:0], mosi_s};
+            sr <= {sr[DATA_W-2:0], mosi_s};
         end else if (dp_apb_end && !pwrite) begin
-            sr <= prdata;
+            sr <= prdata[DATA_W-1:0];
         end else begin
             sr <= sr;
         end
@@ -143,7 +151,7 @@ module spi2apb_dp (
         end else if (dp_clr) begin
             miso_q <= 1'b0;
         end else if (dp_miso_sh) begin
-            miso_q <= sr[31];
+            miso_q <= sr[DATA_W-1];
         end else if (dp_miso_ce) begin
             miso_q <= cmd_err;
         end else if (dp_miso_pe) begin
@@ -185,6 +193,14 @@ module spi2apb_dp (
     // pwrite = byte lệnh đã chốt (chỉ có nghĩa khi psel = 1); ghi luôn đủ 4 byte
     assign pwrite = cmd_rw;
     assign pstrb  = 4'hF;
-    assign pwdata = sr;
     assign paddr  = {6'd0, addr_q, 2'b00};
+
+    generate
+        if (DATA_W < 32) begin : g_narrow
+            assign pwdata = {{(32 - DATA_W){1'b0}}, sr};
+            wire unused_prdata = &{1'b0, prdata[31:DATA_W]};
+        end else begin : g_full
+            assign pwdata = sr;
+        end
+    endgenerate
 endmodule

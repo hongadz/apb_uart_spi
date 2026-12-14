@@ -55,6 +55,24 @@ Test cố ý dùng tốc độ riêng (ERR-07 9 600, ERR-12 2 400, SPI-06/22 2 4
 | `tb/spi/tests_pkg_spi.sv`, `t_spi.sv` | 25 test SPI-01…SPI-25; kỳ vọng thanh ghi lấy từ `RegModel` của giảng viên |
 | `files_spi.f`, `suites/spi.txt` | danh sách file và mã test của suite `spi` |
 
+## Lockstep với RTL tham chiếu
+
+`dv/lockstep/` so sánh từng chu kỳ RTL hiện tại với RTL ở một commit khác (mặc định `main`), dùng khi tối ưu RTL mà phải giữ nguyên hành vi ở chân.
+
+| File | Vai trò |
+|------|---------|
+| `tb_ls_core.sv` | `apb_uart_core` mới và cũ cạnh nhau: lệnh APB ngẫu nhiên (BAUD với `div_int` nhỏ, CFG, IER, TXDATA, CTRL start/soft_rst, đọc, địa chỉ sai), `rx` ngẫu nhiên / khung UART / nối vòng từ `tx`, `cts_n`, `presetn` giữa chừng; so mọi cổng ra |
+| `tb_ls_tt.sv` | `tt_um_hust_apb_uart` mới và cũ: khung SPI 56 bit với cùng phân bố lệnh, huỷ khung, SCLK nhanh hơn đặc tả, sườn SCLK thừa, đoạn đảo chân hỗn loạn; so `uo_out`, `uio_out`, `uio_oe` |
+| `ls_ops.svh` | bộ sinh lệnh thanh ghi dùng chung |
+| `run_lockstep.sh` | lấy RTL tham chiếu bằng `git show`, đổi tên module thành `*_ref`, biên dịch và chạy mọi seed |
+
+```bash
+bash dv/lockstep/run_lockstep.sh                                  # REF=main, 6 seed × 2 triệu chu kỳ
+REF=d17206f CYCLES=500000 SEEDS="1 2" bash dv/lockstep/run_lockstep.sh
+```
+
+Mỗi lần chạy in dòng `SUMMARY` (số sai khác, số chu kỳ có X ở chân ra, và các bộ đếm hoạt động: số lệnh APB, số khung TX/RX, lỗi parity/khung, soft reset, reset) và `LOCKSTEP_PASS`/`LOCKSTEP_FAIL`.
+
 ## Kết quả
 
 Questa Sim-64 10.7c (chạy với `-novopt`), RTL ở commit `1a6fea6`:

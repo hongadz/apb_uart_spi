@@ -4,6 +4,14 @@
 //   carry = 1 khi acc + div_frac >= 16; tại mỗi tick acc <= (acc + div_frac) mod 16.
 //   16 tick liên tiếp dài đúng 16*div_int + div_frac = 16*D chu kỳ pclk.
 //   tick là xung cho phép rộng 1 chu kỳ pclk, không phải clock.
+//
+//   Đếm lùi: ở chu kỳ thứ j (0 … L − 1) của một chu kỳ tick, cur = div_int − j.
+//   Chu kỳ cuối j = L − 1 ⇔ cur = 1 − carry, nên chỉ cần dò cur[11:1] = 0 và
+//   so cur[0] với carry, không cần bộ cộng div_int + carry − 1 và bộ so sánh >=.
+//   first = 1 ở chu kỳ đầu (sau reset, clr, tick): cur lấy thẳng div_int, nên
+//   giá trị mới ghi vào BAUD có hiệu lực ngay sau clr và rem không cần reset.
+//   div_int, div_frac chỉ đổi cùng chu kỳ với clr (ghi BAUD, soft reset), và
+//   div_int = 0 bị E5 chặn, nên L không đổi trong một chu kỳ tick.
 // -----------------------------------------------------------------------------
 module uart_baud_gen (
     input  wire        clk,
@@ -13,22 +21,26 @@ module uart_baud_gen (
     input  wire [3:0]  div_frac,
     output reg         tick
 );
-    reg  [11:0] cnt;
+    reg  [11:0] rem;       // div_int − j − 1 sau chu kỳ thứ j; không reset
+    reg         first;     // chu kỳ đầu của một chu kỳ tick
     reg  [3:0]  acc;
-    wire [4:0]  sum  = {1'b0, acc} + {1'b0, div_frac};
-    wire [12:0] last = {1'b0, div_int} + {12'd0, sum[4]} - 13'd1;   // L - 1
-    wire        hit  = ({1'b0, cnt} >= last);
+    wire [4:0]  sum   = {1'b0, acc} + {1'b0, div_frac};
+    wire        carry = sum[4];
+    wire [11:0] cur   = first ? div_int : rem;
+    wire        hit   = (cur[11:1] == 11'd0) & (cur[0] == ~carry);
 
-    // bộ đếm chu kỳ pclk trong một chu kỳ tick
+    // bộ đếm lùi chu kỳ pclk: luôn nạp cur − 1, first = 1 che giá trị khi bắt đầu chu kỳ mới
+    always @(posedge clk) begin
+        rem <= cur - 12'd1;
+    end
+
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            cnt <= 12'd0;
+            first <= 1'b1;
         end else if (clr) begin
-            cnt <= 12'd0;
-        end else if (hit) begin
-            cnt <= 12'd0;
+            first <= 1'b1;
         end else begin
-            cnt <= cnt + 12'd1;
+            first <= hit;
         end
     end
 
@@ -58,4 +70,3 @@ module uart_baud_gen (
         end
     end
 endmodule
-

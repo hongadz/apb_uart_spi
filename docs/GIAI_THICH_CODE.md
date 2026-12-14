@@ -27,7 +27,7 @@ Thứ tự biên dịch (từ lá lên top) nằm trong [sim/filelist.f](../sim/
 
 ## 2. Quy ước chung
 
-- **Một clock `pclk`, reset `presetn` không đồng bộ, mức thấp.** Mọi flip-flop viết theo mẫu `always @(posedge clk or negedge rst_n)`.
+- **Một clock `pclk`, reset `presetn` không đồng bộ, mức thấp.** Flip-flop điều khiển viết theo mẫu `always @(posedge clk or negedge rst_n)`. Một số thanh ghi dữ liệu không có reset (`always @(posedge clk)`) vì luôn được xoá hoặc ghi trước khi dùng: `sr` của `spi2apb_dp`, `rem` của `uart_baud_gen`, `data`/`perr`/`ferr`/`par_acc` của `uart_rx_dp`.
 - **`tick` là xung cho phép, không phải clock.** Nó rộng 1 chu kỳ pclk, lặp 16 lần trong mỗi bit UART. Bộ đếm trong TX và RX chỉ tăng khi `tick = 1`.
 - **Phong cách FSMD.**
   - Controller (`*_ctrl`) gồm thanh ghi `state`, khối `always @(*)` tính `state_nx`, và các lệnh `dp_*`. Các lệnh `dp_*` là `assign` tổ hợp (kiểu Mealy) và chỉ rộng 1 chu kỳ.
@@ -123,11 +123,13 @@ assign rts_n = rts_n_q | rx_dis | rx_done;
 
 [rtl/uart_baud_gen.v](../rtl/uart_baud_gen.v): `D = div_int + div_frac/16`, `baud = f_pclk / (16·D)`.
 
-- `cnt` đếm chu kỳ pclk trong một chu kỳ tick. `acc` (4 bit) cộng dồn phần lẻ `div_frac`.
-- Ở mỗi tick, `sum = acc + div_frac`. Nếu `sum ≥ 16` (carry) thì chu kỳ tick đó dài `div_int + 1`, ngược lại dài `div_int`.
+- `acc` (4 bit) cộng dồn phần lẻ `div_frac`. `sum = acc + div_frac`; nếu `sum ≥ 16` (carry) thì chu kỳ tick hiện tại dài `L = div_int + 1`, ngược lại `L = div_int`.
+- Bộ đếm lùi: ở chu kỳ thứ j (0 … L − 1) của một chu kỳ tick, `cur = div_int − j`. Chu kỳ đầu (`first = 1`, sau reset, `clr` hoặc tick) lấy thẳng `cur = div_int`; các chu kỳ sau lấy `cur = rem`, với `rem <= cur − 1` ở mỗi chu kỳ.
+- Chu kỳ cuối j = L − 1 tương đương `cur = 1 − carry`, nên `hit = (cur[11:1] == 0) & (cur[0] == ~carry)`: chỉ dò 0 trên 11 bit, không cần bộ cộng `div_int + carry − 1` và bộ so sánh `>=`. `rem` không cần reset vì `first = 1` che giá trị cũ.
+- `div_int`, `div_frac` chỉ đổi cùng chu kỳ với `clr`, và `div_int = 0` bị E5 chặn, nên `L` không đổi trong một chu kỳ tick.
 - Cứ 16 tick liên tiếp thì tổng thời gian đúng bằng `16·div_int + div_frac = 16·D` chu kỳ pclk, tức đúng 1 bit, không tích sai số.
 - Ví dụ giá trị reset `0x900D`: D = 13 + 9/16. Một bit dài 217 chu kỳ pclk, khoảng 115 200 baud ở 25 MHz.
-- `clr` (lấy từ `baud_clr`) xoá `cnt` và `acc`. Vì vậy **sau khi ghi BAUD, tick đầu tiên chỉ tới sau khoảng `div_int` chu kỳ.** Điều này ảnh hưởng tới RX (xem 7.3).
+- `clr` (lấy từ `baud_clr`) đặt `first = 1` và xoá `acc`. Vì vậy **sau khi ghi BAUD, tick đầu tiên chỉ tới sau khoảng `div_int` chu kỳ.** Điều này ảnh hưởng tới RX (xem 7.3).
 
 ## 6. Bộ phát `uart_tx`
 
@@ -166,7 +168,7 @@ IDLE ─tick & rx_s=0 & armed→ START ─┬─samp & rx_s=1→ IDLE        (st
                                     └─bit_end→ DATA ─bit_end & last_bit→ [PAR] → STOP1 ─┬─samp & 1 stop→ IDLE
                                                                                         └─bit_end→ STOP2 ─samp→ IDLE
 ```
-- `run = ~srst & rx_en`. Khi `rx_dis = 1` thì FSM về IDLE (`dp_abort`), nhưng **giữ nguyên** kết quả khung trước. Chỉ soft reset mới xoá chúng.
+- `run = ~srst & rx_en`. Khi `rx_dis = 1` thì FSM về IDLE (`dp_abort`), nhưng **giữ nguyên** kết quả khung trước (RXDATA và các cờ trong `uart_regs`). Chỉ soft reset mới xoá chúng.
 - Bộ thu về IDLE **ngay ở giữa stop bit cuối**, không đếm nửa sau. Nhờ vậy nó không lỡ start bit của khung kế khi bên phát chạy nhanh hơn một chút (đặc tả mục 6.2). Với khung 2 stop, stop bit thứ nhất vẫn đếm đủ 16 tick.
 
 ### 7.2 Datapath ([rtl/uart_rx_dp.v](../rtl/uart_rx_dp.v))
@@ -175,11 +177,11 @@ IDLE ─tick & rx_s=0 & armed→ START ─┬─samp & rx_s=1→ IDLE        (st
 |-----------|---------|
 | `tick_cnt` | đếm tick trong bit. `samp = tick & tick_cnt == 7` (giữa bit), `bit_end = tick & tick_cnt == 15` |
 | `bit_cnt` | chỉ số bit dữ liệu, `last_bit = bit_cnt == data_bits + 4` |
-| `par_acc` | XOR các bit dữ liệu đã nhận |
+| `par_acc` | XOR các bit dữ liệu đã nhận (không reset, xoá ở `dp_accept`) |
 | `armed` | đã thấy đường dây = 1 khi ở IDLE. Nếu đường dây bị giữ ở 0 thì không bắt lại start bit liên tục |
-| `data` | bit nhận được ghi thẳng vào vị trí `bit_cnt`, các bit `[7:N]` = 0 |
-| `perr` | `par_acc ^ rx_s ^ ~parity_type`: chẵn thì XOR mọi bit phải = 0, lẻ thì phải = 1 |
-| `ferr` | `ferr \| ~rx_s` ở mỗi stop bit: chỉ cần một stop bit = 0 là lỗi khung |
+| `data` | bit nhận được ghi thẳng vào vị trí `bit_cnt`, các bit `[7:N]` = 0 (không reset, xoá ở `dp_accept`) |
+| `perr` | `par_acc ^ rx_s ^ ~parity_type`: chẵn thì XOR mọi bit phải = 0, lẻ thì phải = 1 (không reset, xoá ở `dp_accept`) |
+| `ferr` | `ferr \| ~rx_s` ở mỗi stop bit: chỉ cần một stop bit = 0 là lỗi khung (không reset, xoá ở `dp_accept`) |
 | `busy` | lên 1 khi start bit hợp lệ (`dp_accept`), về 0 cùng chu kỳ `rx_valid` |
 | `rx_valid` | xung 1 chu kỳ khi khung xong, kéo `rx_done` trong `uart_regs` |
 
@@ -204,15 +206,15 @@ IDLE ─tick & rx_s=0 & armed→ START ─┬─samp & rx_s=1→ IDLE        (st
 ### 8.1 Datapath ([rtl/spi2apb_dp.v](../rtl/spi2apb_dp.v))
 - **Phát hiện sườn:** `sclk_rise = sclk_s & ~sclk_d`, `sclk_fall = ~sclk_s & sclk_d`.
 - **`bit_cnt`:** số sườn lên đã nhận, về 0 khi `cs_n = 1`.
-- **`sr`:** một thanh ghi dịch 32 bit dùng chung cho MOSI và MISO (dịch trái, MSB ra MISO, MOSI vào LSB):
+- **`sr`:** một thanh ghi dịch `DATA_W` bit dùng chung cho MOSI và MISO (dịch trái, MSB ra MISO, MOSI vào LSB). `DATA_W = 32` là cầu đầy đủ; wrapper Tiny Tapeout đặt `DATA_W = 16` vì `uart_regs` chỉ dùng `pwdata[15:0]` và luôn trả `prdata[31:16] = 0`:
   - CMD: dịch byte lệnh vào; ở sườn lên thứ 8 chốt lệnh và xoá `sr`.
-  - PAD: giữ; lệnh đọc nạp `prdata` khi giao dịch APB xong.
-  - DATA: sườn xuống phát `sr[31]`, sườn lên dịch MOSI vào; sau 32 bit `sr` là dữ liệu ghi.
+  - PAD: giữ; lệnh đọc nạp `prdata[DATA_W-1:0]` khi giao dịch APB xong.
+  - DATA: chỉ `DATA_W` bit cuối của pha (bit `48 − DATA_W` … 47) dùng `sr`: sườn xuống phát `sr[DATA_W-1]`, sườn lên dịch MOSI vào; sau đó `sr` là dữ liệu ghi. Các bit DATA trước cửa sổ đó phát MISO = 0 (đúng bằng `prdata[31:DATA_W]`) và bỏ qua MOSI.
   - STAT: giữ, nên `pwdata = sr` ổn định trong giao dịch ghi.
   - Lệnh ghi hoặc lệnh lỗi: `sr = 0` sau byte lệnh nên MISO = 0 ở DATA. `sr` không có reset vì mọi bit đều được xoá hoặc ghi trước khi dùng.
 - **`cmd_rw`, `cmd_err`, `paddr[5:2]`:** chốt từ byte lệnh. `cmd_err = 1` khi bit `[6:4]` ≠ 000.
 - **`err_q`:** giữ `pslverr` của giao dịch APB để trả về ở bit 55.
-- **Bus APB:** `psel`, `penable` là flip-flop; `pwrite = cmd_rw`, `pwdata = sr`, `pstrb = 4'hF` (cầu chỉ ghi đủ 4 byte; lệnh đọc không dùng `pstrb`).
+- **Bus APB:** `psel`, `penable` là flip-flop; `pwrite = cmd_rw`, `pwdata = sr` (mở rộng 0 lên 32 bit), `pstrb = 4'hF` (cầu chỉ ghi đủ 4 byte; lệnh đọc không dùng `pstrb`).
 
 ### 8.2 Controller ([rtl/spi2apb_ctrl.v](../rtl/spi2apb_ctrl.v))
 - **Pha khung** suy ra trực tiếp từ `bit_cnt` (bão hoà 56), không có thanh ghi trạng thái riêng: `CMD (bit 0–7) → PAD (8–15) → DATA (16–47) → STAT (48–55) → DONE (56)`. Khi `cs_n = 1`, `bit_cnt` về 0 nên khung về CMD từ bất kỳ pha nào.
