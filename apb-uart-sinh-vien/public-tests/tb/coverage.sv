@@ -11,6 +11,7 @@ package coverage_pkg;
     int irq_src  = 0;
     int delta_q  = 0;   // δ chia cho 0,25 %: −8 ... +8
 
+`ifndef NO_COVERGROUP
     covergroup cg_frame;
       cp_db:   coverpoint cfg.data_bits;
       cp_sb:   coverpoint cfg.stop_bits;
@@ -55,22 +56,46 @@ package coverage_pkg;
       cg_irq   = new;
       cfg      = mk_cfg(8);
     endfunction
+`else
+    // NO_COVERGROUP: Questa Starter (FSE) không có license svverification nên không dựng được covergroup.
+    // Thay bằng bộ đếm số lần sample theo từng giá trị; API sample_*() giữ nguyên để các test không phải sửa.
+    int n_frame[string];
+    int n_err[int];
+    int n_irq[int];
+
+    function new();
+      cfg = mk_cfg(8);
+    endfunction
+`endif
 
     function void sample_frame(frame_cfg_t c, int bi, real delta = 0.0);
       cfg      = c;
       baud_idx = bi;
       delta_q  = int'(delta / 0.0025);
+`ifndef NO_COVERGROUP
       cg_frame.sample();
+`else
+      n_frame[$sformatf("db%0d_sb%0d_p%0d%0d_b%0d_d%0d", cfg.data_bits, cfg.stop_bits,
+                        cfg.parity_en, cfg.parity_type, baud_idx, delta_q)]++;
+`endif
     endfunction
 
     function void sample_err(int e);
       err_code = e;
+`ifndef NO_COVERGROUP
       cg_err.sample();
+`else
+      n_err[err_code]++;
+`endif
     endfunction
 
     function void sample_irq(int s);
       irq_src = s;
+`ifndef NO_COVERGROUP
       cg_irq.sample();
+`else
+      n_irq[irq_src]++;
+`endif
     endfunction
   endclass
 

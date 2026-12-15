@@ -9,7 +9,18 @@
 # Mã thoát: sim trả khác 0 khi vlog có ** Warning/** Error, vsim trả khác 0 (sim.status do tb_pkg::report ghi: 0 PASS, 1 FAIL, 2 chưa kết thúc),
 #   sim.log thiếu dòng "PASS <TEST>", hoặc có ** Error/** Fatal/FAIL. Dòng kết quả: "PASS <mã> checks=<n> errors=0" hoặc "FAIL <mã> checks=<n> errors=<m>".
 SHELL    := /bin/bash
-RTL      ?= $(wildcard ../rtl/*.v)
+# Windows (MSYS2/Git Bash): Questa cần TMP/TEMP dạng C:/... trong môi trường, nếu không vlog lỗi "mkstemp C:/WINDOWS/questatmp".
+# Lưu ý: Questa không mở được đường dẫn có ký tự Unicode (vd. "Đại học"); khi đó ánh xạ repo sang ổ ảo: subst Q: "<thư mục repo>", rồi chạy từ Q:.
+ifneq ($(filter MINGW% MSYS% CYGWIN%,$(shell uname -s)),)
+QUESTA_TMP := $(shell cygpath -m "$${TMPDIR:-/tmp}" 2>/dev/null)
+ifneq ($(QUESTA_TMP),)
+export TMP  := $(QUESTA_TMP)
+export TEMP := $(QUESTA_TMP)
+endif
+endif
+# Trong repo này RTL nằm ở ../../rtl (gốc repo); chỉ lấy các tệp của apb_uart, bỏ spi2apb* và wrapper tt_um_*.
+RTL_DIR  ?= ../../rtl
+RTL      ?= $(filter-out $(RTL_DIR)/spi2apb% $(RTL_DIR)/tt_um_%,$(wildcard $(RTL_DIR)/*.v))
 TEST     ?= P1.1
 SEED     ?= 1
 COV      ?=
@@ -19,6 +30,10 @@ FILES_F  ?= files.f
 TOP      ?= tb_top
 RUNTAG   ?=
 RUN       = run_$(TEST)_$(SEED)$(RUNTAG)
+# Questa Starter (Altera/Intel FSE) không có license svverification: covergroup làm vsim dừng (vsim-1).
+# STARTER=1 (tự nhận khi `vsim -version` có chữ "Starter") biên dịch coverage.sv với NO_COVERGROUP; truyền STARTER= để tắt.
+STARTER  ?= $(shell vsim -version 2>/dev/null | grep -qi starter && echo 1)
+VLOG_DEF  = $(if $(STARTER),+define+NO_COVERGROUP)
 VLOG_COV  = $(if $(COV),+cover=sbfec)
 VSIM_COV  = $(if $(COV),-coverage)
 # vopt-2685, vopt-2718 (TFMPC): apb_uart được phép có cổng ra ngoài 16 cổng của bảng (đặc tả 1.2 mục 2),
@@ -33,7 +48,7 @@ sim:
 	@test -n "$(RTL)" || { echo "thiếu RTL: đặt ../rtl/*.v hoặc truyền RTL=\"...\""; exit 2; }
 	@for f in $(RTL); do test -f $$f || { echo "thiếu tệp RTL $$f"; exit 2; }; done
 	rm -rf $(RUN) && mkdir -p $(RUN) && vlib $(RUN)/work > /dev/null && echo 2 > $(RUN)/sim.status
-	LC_ALL=C vlog -sv -mfcu -lint -quiet -work $(RUN)/work $(VLOG_COV) -f $(FILES_F) $(RTL) > $(RUN)/vlog.log 2>&1; rc=$$?; \
+	LC_ALL=C vlog -sv -mfcu -lint -quiet -work $(RUN)/work $(VLOG_DEF) $(VLOG_COV) -f $(FILES_F) $(RTL) > $(RUN)/vlog.log 2>&1; rc=$$?; \
 	  if [ $$rc -ne 0 ] || grep -qE "^\*\* (Warning|Error)" $(RUN)/vlog.log; then \
 	    grep -E "^\*\* (Warning|Error)" $(RUN)/vlog.log | head -20; echo "FAIL $(TEST) seed=$(SEED) run=$(RUN) (vlog rc=$$rc, xem $(RUN)/vlog.log)"; exit 1; fi
 	cd $(RUN) && LC_ALL=C vsim -c -quiet $(VSIM_SUPP) -lib work $(TOP) +TEST=$(TEST) +SEED=$(SEED) $(VSIM_COV) -l transcript -wlf vsim.wlf \
