@@ -49,6 +49,14 @@ Chạy lại `main` bằng cách này cho ra report và netlist trùng từng by
 
 ## Chạy
 
+Tổng hợp và STA riêng của `apb_uart` (thư mục `syn/`, xem `HUONG_DAN_SYNTH_STA.md`) cũng chạy được trong image LibreLane, không cần cài Yosys/OpenSTA:
+
+```bash
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/p" ghcr.io/librelane/librelane:3.0.17 \
+    bash -c 'cd /p && tr -d "\r" < syn/run.sh > /tmp/run.sh && bash /tmp/run.sh'
+```
+
+
 Trong Git Bash, ở gốc repo:
 
 ```bash

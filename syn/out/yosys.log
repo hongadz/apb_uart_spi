@@ -1,16 +1,16 @@
 
  /----------------------------------------------------------------------------\
  |  yosys -- Yosys Open SYnthesis Suite                                       |
- |  Copyright (C) 2012 - 2024  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
  |  Distributed under an ISC-like license, type "license" to see terms        |
  \----------------------------------------------------------------------------/
- Yosys 0.47+56 (git sha1 bbb6bbd12, clang++ 14.0.0-1ubuntu1.1 -fPIC -O3)
+ Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
 
 -- Executing script file `syn/synth.ys' --
 
-1. Executing Verilog-2005 frontend: rtl/uart_sync2.v
-Parsing SystemVerilog input from `rtl/uart_sync2.v' to AST representation.
-Generating RTLIL representation for module `\uart_sync2'.
+1. Executing Verilog-2005 frontend: rtl/sync2.v
+Parsing SystemVerilog input from `rtl/sync2.v' to AST representation.
+Generating RTLIL representation for module `\sync2'.
 Successfully finished Verilog frontend.
 
 2. Executing Verilog-2005 frontend: rtl/uart_baud_gen.v
@@ -18,1100 +18,1161 @@ Parsing SystemVerilog input from `rtl/uart_baud_gen.v' to AST representation.
 Generating RTLIL representation for module `\uart_baud_gen'.
 Successfully finished Verilog frontend.
 
-3. Executing Verilog-2005 frontend: rtl/uart_tx.v
+3. Executing Verilog-2005 frontend: rtl/uart_tx_ctrl.v
+Parsing SystemVerilog input from `rtl/uart_tx_ctrl.v' to AST representation.
+Generating RTLIL representation for module `\uart_tx_ctrl'.
+Successfully finished Verilog frontend.
+
+4. Executing Verilog-2005 frontend: rtl/uart_tx_dp.v
+Parsing SystemVerilog input from `rtl/uart_tx_dp.v' to AST representation.
+Generating RTLIL representation for module `\uart_tx_dp'.
+Successfully finished Verilog frontend.
+
+5. Executing Verilog-2005 frontend: rtl/uart_tx.v
 Parsing SystemVerilog input from `rtl/uart_tx.v' to AST representation.
 Generating RTLIL representation for module `\uart_tx'.
 Successfully finished Verilog frontend.
 
-4. Executing Verilog-2005 frontend: rtl/uart_rx.v
+6. Executing Verilog-2005 frontend: rtl/uart_rx_ctrl.v
+Parsing SystemVerilog input from `rtl/uart_rx_ctrl.v' to AST representation.
+Generating RTLIL representation for module `\uart_rx_ctrl'.
+Successfully finished Verilog frontend.
+
+7. Executing Verilog-2005 frontend: rtl/uart_rx_dp.v
+Parsing SystemVerilog input from `rtl/uart_rx_dp.v' to AST representation.
+Generating RTLIL representation for module `\uart_rx_dp'.
+Successfully finished Verilog frontend.
+
+8. Executing Verilog-2005 frontend: rtl/uart_rx.v
 Parsing SystemVerilog input from `rtl/uart_rx.v' to AST representation.
 Generating RTLIL representation for module `\uart_rx'.
 Successfully finished Verilog frontend.
 
-5. Executing Verilog-2005 frontend: rtl/apb_uart_core.v
+9. Executing Verilog-2005 frontend: rtl/apb_slave.v
+Parsing SystemVerilog input from `rtl/apb_slave.v' to AST representation.
+Generating RTLIL representation for module `\apb_slave'.
+Successfully finished Verilog frontend.
+
+10. Executing Verilog-2005 frontend: rtl/uart_regs.v
+Parsing SystemVerilog input from `rtl/uart_regs.v' to AST representation.
+Generating RTLIL representation for module `\uart_regs'.
+Successfully finished Verilog frontend.
+
+11. Executing Verilog-2005 frontend: rtl/apb_uart_core.v
 Parsing SystemVerilog input from `rtl/apb_uart_core.v' to AST representation.
 Generating RTLIL representation for module `\apb_uart_core'.
 Successfully finished Verilog frontend.
 
-6. Executing Verilog-2005 frontend: rtl/apb_uart.v
+12. Executing Verilog-2005 frontend: rtl/apb_uart.v
 Parsing SystemVerilog input from `rtl/apb_uart.v' to AST representation.
 Generating RTLIL representation for module `\apb_uart'.
 Successfully finished Verilog frontend.
 
-7. Executing HIERARCHY pass (managing design hierarchy).
+13. Executing HIERARCHY pass (managing design hierarchy).
 
-7.1. Analyzing design hierarchy..
+13.1. Analyzing design hierarchy..
 Top module:  \apb_uart
 Used module:     \apb_uart_core
 Used module:         \uart_rx
+Used module:             \uart_rx_dp
+Used module:             \uart_rx_ctrl
 Used module:         \uart_tx
+Used module:             \uart_tx_dp
+Used module:             \uart_tx_ctrl
 Used module:         \uart_baud_gen
-Used module:         \uart_sync2
+Used module:         \sync2
+Used module:         \uart_regs
+Used module:         \apb_slave
 Parameter \RST_VAL = 1'1
 
-7.2. Executing AST frontend in derive mode using pre-parsed AST for module `\uart_sync2'.
+13.2. Executing AST frontend in derive mode using pre-parsed AST for module `\sync2'.
 Parameter \RST_VAL = 1'1
-Generating RTLIL representation for module `$paramod\uart_sync2\RST_VAL=1'1'.
-Parameter \RST_VAL = 1'1
-Found cached RTLIL representation for module `$paramod\uart_sync2\RST_VAL=1'1'.
+Generating RTLIL representation for module `$paramod\sync2\RST_VAL=1'1'.
+Parameter \RST_VAL = 1'0
 
-7.3. Analyzing design hierarchy..
+13.3. Executing AST frontend in derive mode using pre-parsed AST for module `\sync2'.
+Parameter \RST_VAL = 1'0
+Generating RTLIL representation for module `$paramod\sync2\RST_VAL=1'0'.
+
+13.4. Analyzing design hierarchy..
 Top module:  \apb_uart
 Used module:     \apb_uart_core
 Used module:         \uart_rx
+Used module:             \uart_rx_dp
+Used module:             \uart_rx_ctrl
 Used module:         \uart_tx
+Used module:             \uart_tx_dp
+Used module:             \uart_tx_ctrl
 Used module:         \uart_baud_gen
-Used module:         $paramod\uart_sync2\RST_VAL=1'1
+Used module:         $paramod\sync2\RST_VAL=1'1
+Used module:         $paramod\sync2\RST_VAL=1'0
+Used module:         \uart_regs
+Used module:         \apb_slave
 
-7.4. Analyzing design hierarchy..
+13.5. Analyzing design hierarchy..
 Top module:  \apb_uart
 Used module:     \apb_uart_core
 Used module:         \uart_rx
+Used module:             \uart_rx_dp
+Used module:             \uart_rx_ctrl
 Used module:         \uart_tx
+Used module:             \uart_tx_dp
+Used module:             \uart_tx_ctrl
 Used module:         \uart_baud_gen
-Used module:         $paramod\uart_sync2\RST_VAL=1'1
-Removing unused module `\uart_sync2'.
+Used module:         $paramod\sync2\RST_VAL=1'1
+Used module:         $paramod\sync2\RST_VAL=1'0
+Used module:         \uart_regs
+Used module:         \apb_slave
+Removing unused module `\sync2'.
 Removed 1 unused modules.
 
-8. Executing SYNTH pass.
+14. Executing SYNTH pass.
 
-8.1. Executing HIERARCHY pass (managing design hierarchy).
+14.1. Executing HIERARCHY pass (managing design hierarchy).
 
-8.1.1. Analyzing design hierarchy..
+14.1.1. Analyzing design hierarchy..
 Top module:  \apb_uart
 Used module:     \apb_uart_core
 Used module:         \uart_rx
+Used module:             \uart_rx_dp
+Used module:             \uart_rx_ctrl
 Used module:         \uart_tx
+Used module:             \uart_tx_dp
+Used module:             \uart_tx_ctrl
 Used module:         \uart_baud_gen
-Used module:         $paramod\uart_sync2\RST_VAL=1'1
+Used module:         $paramod\sync2\RST_VAL=1'1
+Used module:         $paramod\sync2\RST_VAL=1'0
+Used module:         \uart_regs
+Used module:         \apb_slave
 
-8.1.2. Analyzing design hierarchy..
+14.1.2. Analyzing design hierarchy..
 Top module:  \apb_uart
 Used module:     \apb_uart_core
 Used module:         \uart_rx
+Used module:             \uart_rx_dp
+Used module:             \uart_rx_ctrl
 Used module:         \uart_tx
+Used module:             \uart_tx_dp
+Used module:             \uart_tx_ctrl
 Used module:         \uart_baud_gen
-Used module:         $paramod\uart_sync2\RST_VAL=1'1
+Used module:         $paramod\sync2\RST_VAL=1'1
+Used module:         $paramod\sync2\RST_VAL=1'0
+Used module:         \uart_regs
+Used module:         \apb_slave
 Removed 0 unused modules.
 
-8.2. Executing PROC pass (convert processes to netlists).
+14.2. Executing PROC pass (convert processes to netlists).
 
-8.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+14.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
 Cleaned up 0 empty switches.
 
-8.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-Marked 2 switch rules as full_case in process $proc$rtl/apb_uart_core.v:197$156 in module apb_uart_core.
-Marked 2 switch rules as full_case in process $proc$rtl/apb_uart_core.v:178$146 in module apb_uart_core.
-Marked 3 switch rules as full_case in process $proc$rtl/apb_uart_core.v:122$135 in module apb_uart_core.
-Marked 9 switch rules as full_case in process $proc$rtl/uart_rx.v:43$33 in module uart_rx.
-Marked 6 switch rules as full_case in process $proc$rtl/uart_tx.v:48$15 in module uart_tx.
-Marked 1 switch rules as full_case in process $proc$rtl/uart_tx.v:36$10 in module uart_tx.
-Marked 3 switch rules as full_case in process $proc$rtl/uart_baud_gen.v:23$7 in module uart_baud_gen.
-Marked 1 switch rules as full_case in process $proc$rtl/uart_sync2.v:15$159 in module $paramod\uart_sync2\RST_VAL=1'1.
+14.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/sync2.v:16$307 in module $paramod\sync2\RST_VAL=1'1.
+Marked 2 switch rules as full_case in process $proc$rtl/uart_regs.v:274$305 in module uart_regs.
+Marked 1 switch rules as full_case in process $proc$rtl/uart_regs.v:259$300 in module uart_regs.
+Marked 2 switch rules as full_case in process $proc$rtl/uart_regs.v:245$291 in module uart_regs.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_regs.v:230$289 in module uart_regs.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_regs.v:216$287 in module uart_regs.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_regs.v:202$285 in module uart_regs.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_regs.v:188$283 in module uart_regs.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_regs.v:176$281 in module uart_regs.
+Marked 2 switch rules as full_case in process $proc$rtl/uart_regs.v:164$279 in module uart_regs.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_regs.v:151$275 in module uart_regs.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_regs.v:139$271 in module uart_regs.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_regs.v:127$267 in module uart_regs.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_regs.v:115$263 in module uart_regs.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_regs.v:103$259 in module uart_regs.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:181$174 in module uart_rx_dp.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:166$169 in module uart_rx_dp.
+Marked 5 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:147$167 in module uart_rx_dp.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:134$165 in module uart_rx_dp.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:119$163 in module uart_rx_dp.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:104$161 in module uart_rx_dp.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:89$158 in module uart_rx_dp.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:74$155 in module uart_rx_dp.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_rx_dp.v:58$152 in module uart_rx_dp.
+Marked 11 switch rules as full_case in process $proc$rtl/uart_rx_ctrl.v:57$89 in module uart_rx_ctrl.
+Marked 1 switch rules as full_case in process $proc$rtl/uart_rx_ctrl.v:48$87 in module uart_rx_ctrl.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_tx_dp.v:100$83 in module uart_tx_dp.
+Marked 6 switch rules as full_case in process $proc$rtl/uart_tx_dp.v:81$78 in module uart_tx_dp.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_tx_dp.v:68$75 in module uart_tx_dp.
+Marked 4 switch rules as full_case in process $proc$rtl/uart_tx_dp.v:53$72 in module uart_tx_dp.
+Marked 1 switch rules as full_case in process $proc$rtl/uart_tx_dp.v:35$62 in module uart_tx_dp.
+Marked 11 switch rules as full_case in process $proc$rtl/uart_tx_ctrl.v:47$20 in module uart_tx_ctrl.
+Marked 1 switch rules as full_case in process $proc$rtl/uart_tx_ctrl.v:38$18 in module uart_tx_ctrl.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_baud_gen.v:65$16 in module uart_baud_gen.
+Marked 3 switch rules as full_case in process $proc$rtl/uart_baud_gen.v:52$14 in module uart_baud_gen.
+Marked 2 switch rules as full_case in process $proc$rtl/uart_baud_gen.v:41$12 in module uart_baud_gen.
+Marked 1 switch rules as full_case in process $proc$rtl/uart_baud_gen.v:33$9 in module uart_baud_gen.
+Marked 1 switch rules as full_case in process $proc$rtl/sync2.v:16$309 in module $paramod\sync2\RST_VAL=1'0.
 Removed a total of 0 dead cases.
 
-8.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
-Removed 8 redundant assignments.
-Promoted 5 assignments to connections.
+14.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 36 redundant assignments.
+Promoted 4 assignments to connections.
 
-8.2.4. Executing PROC_INIT pass (extract init attributes).
+14.2.4. Executing PROC_INIT pass (extract init attributes).
 
-8.2.5. Executing PROC_ARST pass (detect async resets in processes).
-Found async reset \presetn in `\apb_uart_core.$proc$rtl/apb_uart_core.v:178$146'.
-Found async reset \presetn in `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-Found async reset \rst_n in `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-Found async reset \rst_n in `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-Found async reset \rst_n in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:23$7'.
-Found async reset \rst_n in `$paramod\uart_sync2\RST_VAL=1'1.$proc$rtl/uart_sync2.v:15$159'.
+14.2.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `$paramod\sync2\RST_VAL=1'1.$proc$rtl/sync2.v:16$307'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:259$300'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:245$291'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:230$289'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:216$287'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:202$285'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:188$283'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:176$281'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:164$279'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:151$275'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:139$271'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:127$267'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:115$263'.
+Found async reset \rst_n in `\uart_regs.$proc$rtl/uart_regs.v:103$259'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:181$174'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:166$169'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:147$167'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:134$165'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:119$163'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:104$161'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:89$158'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:74$155'.
+Found async reset \rst_n in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:58$152'.
+Found async reset \rst_n in `\uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:48$87'.
+Found async reset \rst_n in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:100$83'.
+Found async reset \rst_n in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:81$78'.
+Found async reset \rst_n in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:68$75'.
+Found async reset \rst_n in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:53$72'.
+Found async reset \rst_n in `\uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:38$18'.
+Found async reset \rst_n in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:65$16'.
+Found async reset \rst_n in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:52$14'.
+Found async reset \rst_n in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:41$12'.
+Found async reset \rst_n in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:33$9'.
+Found async reset \rst_n in `$paramod\sync2\RST_VAL=1'0.$proc$rtl/sync2.v:16$309'.
 
-8.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+14.2.6. Executing PROC_ROM pass (convert switches to ROMs).
 Converted 0 switches.
-<suppressed ~47 debug messages>
+<suppressed ~96 debug messages>
 
-8.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-Creating decoders for process `\apb_uart_core.$proc$rtl/apb_uart_core.v:197$156'.
-     1/2: $2\prdata[31:0]
-     2/2: $1\prdata[31:0]
-Creating decoders for process `\apb_uart_core.$proc$rtl/apb_uart_core.v:178$146'.
-     1/2: $0\rts_n_q[0:0]
-     2/2: $0\irq_q[0:0]
-Creating decoders for process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-     1/11: $0\baud[15:0] [15:8]
-     2/11: $0\baud[15:0] [7:0]
-     3/11: $0\overrun[0:0]
-     4/11: $0\frame_err[0:0]
-     5/11: $0\parity_err[0:0]
-     6/11: $0\rx_done[0:0]
-     7/11: $0\rx_data[7:0]
-     8/11: $0\ier[2:0]
-     9/11: $0\srst[0:0]
-    10/11: $0\cfg[6:0]
-    11/11: $0\tx_data[7:0]
-Creating decoders for process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-     1/21: $7$lookahead\data$32[7:0]$50
-     2/21: $4$bitselwrite$pos$rtl/uart_rx.v:104$26[2:0]$49
-     3/21: $6$lookahead\data$32[7:0]$48
-     4/21: $5$lookahead\data$32[7:0]$47
-     5/21: $4$lookahead\data$32[7:0]$46
-     6/21: $3$bitselwrite$pos$rtl/uart_rx.v:104$26[2:0]$45
-     7/21: $3$lookahead\data$32[7:0]$43
-     8/21: $2$lookahead\data$32[7:0]$42
-     9/21: $0\rx_valid[0:0]
-    10/21: $2$bitselwrite$pos$rtl/uart_rx.v:104$26[2:0]$41
-    11/21: $1$lookahead\data$32[7:0]$38
-    12/21: $1$bitselwrite$pos$rtl/uart_rx.v:104$26[2:0]$37
-    13/21: $0\armed[0:0]
-    14/21: $0\par_acc[0:0]
-    15/21: $0\busy[0:0]
-    16/21: $0\ferr[0:0]
-    17/21: $0\perr[0:0]
-    18/21: $0\stop_cnt[0:0]
-    19/21: $0\bit_cnt[2:0]
-    20/21: $0\tick_cnt[3:0]
-    21/21: $0\state[2:0]
-Creating decoders for process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-     1/8: $0\par[0:0]
-     2/8: $0\shreg[7:0]
-     3/8: $0\stop_cnt[0:0]
-     4/8: $0\bit_cnt[2:0]
-     5/8: $0\tick_cnt[3:0]
-     6/8: $0\state[2:0]
-     7/8: $0\tx_done[0:0]
-     8/8: $0\tx[0:0]
-Creating decoders for process `\uart_tx.$proc$rtl/uart_tx.v:36$10'.
+14.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `$paramod\sync2\RST_VAL=1'1.$proc$rtl/sync2.v:16$307'.
+     1/2: $0\s2[0:0]
+     2/2: $0\s1[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:274$305'.
+     1/2: $2\rdata[31:0]
+     2/2: $1\rdata[31:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:259$300'.
+     1/1: $0\rts_n_q[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:245$291'.
+     1/1: $0\irq_q[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:230$289'.
+     1/1: $0\overrun[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:216$287'.
+     1/1: $0\frame_err[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:202$285'.
+     1/1: $0\parity_err[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:188$283'.
+     1/1: $0\rx_done[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:176$281'.
+     1/1: $0\rx_data[7:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:164$279'.
+     1/1: $0\srst[0:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:151$275'.
+     1/1: $0\baud[15:8]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:139$271'.
+     1/1: $0\baud[7:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:127$267'.
+     1/1: $0\ier[2:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:115$263'.
+     1/1: $0\cfg[6:0]
+Creating decoders for process `\uart_regs.$proc$rtl/uart_regs.v:103$259'.
+     1/1: $0\tx_data[7:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:181$174'.
+     1/1: $0\ferr[0:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:166$169'.
+     1/1: $0\perr[0:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:147$167'.
+     1/1: $0\data[7:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:134$165'.
+     1/1: $0\rx_valid[0:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:119$163'.
+     1/1: $0\busy[0:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:104$161'.
+     1/1: $0\armed[0:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:89$158'.
+     1/1: $0\par_acc[0:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:74$155'.
+     1/1: $0\bit_cnt[2:0]
+Creating decoders for process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:58$152'.
+     1/1: $0\tick_cnt[3:0]
+Creating decoders for process `\uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:57$89'.
+     1/11: $11\state_nx[2:0]
+     2/11: $10\state_nx[2:0]
+     3/11: $9\state_nx[2:0]
+     4/11: $8\state_nx[2:0]
+     5/11: $7\state_nx[2:0]
+     6/11: $6\state_nx[2:0]
+     7/11: $5\state_nx[2:0]
+     8/11: $4\state_nx[2:0]
+     9/11: $3\state_nx[2:0]
+    10/11: $2\state_nx[2:0]
+    11/11: $1\state_nx[2:0]
+Creating decoders for process `\uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:48$87'.
+     1/1: $0\state[2:0]
+Creating decoders for process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:100$83'.
+     1/1: $0\tx_done[0:0]
+Creating decoders for process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:81$78'.
+     1/1: $0\tx[0:0]
+Creating decoders for process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:68$75'.
+     1/1: $0\bit_cnt[2:0]
+Creating decoders for process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:53$72'.
+     1/1: $0\tick_cnt[3:0]
+Creating decoders for process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:35$62'.
      1/1: $1\mask[7:0]
-Creating decoders for process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:23$7'.
-     1/3: $0\tick[0:0]
-     2/3: $0\cnt[11:0]
-     3/3: $0\acc[3:0]
-Creating decoders for process `$paramod\uart_sync2\RST_VAL=1'1.$proc$rtl/uart_sync2.v:15$159'.
+Creating decoders for process `\uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:47$20'.
+     1/11: $11\state_nx[2:0]
+     2/11: $10\state_nx[2:0]
+     3/11: $9\state_nx[2:0]
+     4/11: $8\state_nx[2:0]
+     5/11: $7\state_nx[2:0]
+     6/11: $6\state_nx[2:0]
+     7/11: $5\state_nx[2:0]
+     8/11: $4\state_nx[2:0]
+     9/11: $3\state_nx[2:0]
+    10/11: $2\state_nx[2:0]
+    11/11: $1\state_nx[2:0]
+Creating decoders for process `\uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:38$18'.
+     1/1: $0\state[2:0]
+Creating decoders for process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:65$16'.
+     1/1: $0\tick[0:0]
+Creating decoders for process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:52$14'.
+     1/1: $0\acc[3:0]
+Creating decoders for process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:41$12'.
+     1/1: $0\first[0:0]
+Creating decoders for process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:33$9'.
+     1/1: $0\rem[11:0]
+Creating decoders for process `$paramod\sync2\RST_VAL=1'0.$proc$rtl/sync2.v:16$309'.
      1/2: $0\s2[0:0]
      2/2: $0\s1[0:0]
 
-8.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
-No latch inferred for signal `\apb_uart_core.\prdata' from process `\apb_uart_core.$proc$rtl/apb_uart_core.v:197$156'.
-No latch inferred for signal `\uart_tx.\mask' from process `\uart_tx.$proc$rtl/uart_tx.v:36$10'.
+14.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\uart_regs.\rdata' from process `\uart_regs.$proc$rtl/uart_regs.v:274$305'.
+No latch inferred for signal `\uart_rx_ctrl.\state_nx' from process `\uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:57$89'.
+No latch inferred for signal `\uart_tx_dp.\mask' from process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:35$62'.
+No latch inferred for signal `\uart_tx_ctrl.\state_nx' from process `\uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:47$20'.
 
-8.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
-Creating register for signal `\apb_uart_core.\irq_q' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:178$146'.
-  created $adff cell `$procdff$708' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\rts_n_q' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:178$146'.
-  created $adff cell `$procdff$713' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\srst' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$718' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\tx_data' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$723' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\cfg' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$728' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\baud' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$733' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\ier' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$738' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\rx_data' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$743' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\rx_done' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$748' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\parity_err' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$753' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\frame_err' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$758' with positive edge clock and positive level reset.
-Creating register for signal `\apb_uart_core.\overrun' using process `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-  created $adff cell `$procdff$763' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\data' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$768' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\state' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$773' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\tick_cnt' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$778' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\bit_cnt' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$783' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\stop_cnt' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$788' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\rx_valid' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$793' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\perr' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$798' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\ferr' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$803' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\busy' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$808' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\par_acc' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$813' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.\armed' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$818' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.$bitselwrite$pos$rtl/uart_rx.v:104$26' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$823' with positive edge clock and positive level reset.
-Creating register for signal `\uart_rx.$lookahead\data$32' using process `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-  created $adff cell `$procdff$828' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\tx' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$833' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\tx_done' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$838' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\state' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$843' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\tick_cnt' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$848' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\bit_cnt' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$853' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\stop_cnt' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$858' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\shreg' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$863' with positive edge clock and positive level reset.
-Creating register for signal `\uart_tx.\par' using process `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-  created $adff cell `$procdff$868' with positive edge clock and positive level reset.
-Creating register for signal `\uart_baud_gen.\tick' using process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:23$7'.
-  created $adff cell `$procdff$873' with positive edge clock and positive level reset.
-Creating register for signal `\uart_baud_gen.\cnt' using process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:23$7'.
-  created $adff cell `$procdff$878' with positive edge clock and positive level reset.
-Creating register for signal `\uart_baud_gen.\acc' using process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:23$7'.
-  created $adff cell `$procdff$883' with positive edge clock and positive level reset.
-Creating register for signal `$paramod\uart_sync2\RST_VAL=1'1.\s1' using process `$paramod\uart_sync2\RST_VAL=1'1.$proc$rtl/uart_sync2.v:15$159'.
-  created $adff cell `$procdff$888' with positive edge clock and positive level reset.
-Creating register for signal `$paramod\uart_sync2\RST_VAL=1'1.\s2' using process `$paramod\uart_sync2\RST_VAL=1'1.$proc$rtl/uart_sync2.v:15$159'.
-  created $adff cell `$procdff$893' with positive edge clock and positive level reset.
+14.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `$paramod\sync2\RST_VAL=1'1.\s1' using process `$paramod\sync2\RST_VAL=1'1.$proc$rtl/sync2.v:16$307'.
+  created $adff cell `$procdff$801' with positive edge clock and positive level reset.
+Creating register for signal `$paramod\sync2\RST_VAL=1'1.\s2' using process `$paramod\sync2\RST_VAL=1'1.$proc$rtl/sync2.v:16$307'.
+  created $adff cell `$procdff$806' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\rts_n_q' using process `\uart_regs.$proc$rtl/uart_regs.v:259$300'.
+  created $adff cell `$procdff$811' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\irq_q' using process `\uart_regs.$proc$rtl/uart_regs.v:245$291'.
+  created $adff cell `$procdff$816' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\overrun' using process `\uart_regs.$proc$rtl/uart_regs.v:230$289'.
+  created $adff cell `$procdff$821' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\frame_err' using process `\uart_regs.$proc$rtl/uart_regs.v:216$287'.
+  created $adff cell `$procdff$826' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\parity_err' using process `\uart_regs.$proc$rtl/uart_regs.v:202$285'.
+  created $adff cell `$procdff$831' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\rx_done' using process `\uart_regs.$proc$rtl/uart_regs.v:188$283'.
+  created $adff cell `$procdff$836' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\rx_data' using process `\uart_regs.$proc$rtl/uart_regs.v:176$281'.
+  created $adff cell `$procdff$841' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\srst' using process `\uart_regs.$proc$rtl/uart_regs.v:164$279'.
+  created $adff cell `$procdff$846' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\baud [15:8]' using process `\uart_regs.$proc$rtl/uart_regs.v:151$275'.
+  created $adff cell `$procdff$851' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\baud [7:0]' using process `\uart_regs.$proc$rtl/uart_regs.v:139$271'.
+  created $adff cell `$procdff$856' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\ier' using process `\uart_regs.$proc$rtl/uart_regs.v:127$267'.
+  created $adff cell `$procdff$861' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\cfg' using process `\uart_regs.$proc$rtl/uart_regs.v:115$263'.
+  created $adff cell `$procdff$866' with positive edge clock and positive level reset.
+Creating register for signal `\uart_regs.\tx_data' using process `\uart_regs.$proc$rtl/uart_regs.v:103$259'.
+  created $adff cell `$procdff$871' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\ferr' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:181$174'.
+  created $adff cell `$procdff$876' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\perr' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:166$169'.
+  created $adff cell `$procdff$881' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\data' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:147$167'.
+  created $adff cell `$procdff$886' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\rx_valid' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:134$165'.
+  created $adff cell `$procdff$891' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\busy' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:119$163'.
+  created $adff cell `$procdff$896' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\armed' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:104$161'.
+  created $adff cell `$procdff$901' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\par_acc' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:89$158'.
+  created $adff cell `$procdff$906' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\bit_cnt' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:74$155'.
+  created $adff cell `$procdff$911' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_dp.\tick_cnt' using process `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:58$152'.
+  created $adff cell `$procdff$916' with positive edge clock and positive level reset.
+Creating register for signal `\uart_rx_ctrl.\state' using process `\uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:48$87'.
+  created $adff cell `$procdff$921' with positive edge clock and positive level reset.
+Creating register for signal `\uart_tx_dp.\tx_done' using process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:100$83'.
+  created $adff cell `$procdff$926' with positive edge clock and positive level reset.
+Creating register for signal `\uart_tx_dp.\tx' using process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:81$78'.
+  created $adff cell `$procdff$931' with positive edge clock and positive level reset.
+Creating register for signal `\uart_tx_dp.\bit_cnt' using process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:68$75'.
+  created $adff cell `$procdff$936' with positive edge clock and positive level reset.
+Creating register for signal `\uart_tx_dp.\tick_cnt' using process `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:53$72'.
+  created $adff cell `$procdff$941' with positive edge clock and positive level reset.
+Creating register for signal `\uart_tx_ctrl.\state' using process `\uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:38$18'.
+  created $adff cell `$procdff$946' with positive edge clock and positive level reset.
+Creating register for signal `\uart_baud_gen.\tick' using process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:65$16'.
+  created $adff cell `$procdff$951' with positive edge clock and positive level reset.
+Creating register for signal `\uart_baud_gen.\acc' using process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:52$14'.
+  created $adff cell `$procdff$956' with positive edge clock and positive level reset.
+Creating register for signal `\uart_baud_gen.\first' using process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:41$12'.
+  created $adff cell `$procdff$961' with positive edge clock and positive level reset.
+Creating register for signal `\uart_baud_gen.\rem' using process `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:33$9'.
+  created $adff cell `$procdff$966' with positive edge clock and positive level reset.
+Creating register for signal `$paramod\sync2\RST_VAL=1'0.\s1' using process `$paramod\sync2\RST_VAL=1'0.$proc$rtl/sync2.v:16$309'.
+  created $adff cell `$procdff$971' with positive edge clock and positive level reset.
+Creating register for signal `$paramod\sync2\RST_VAL=1'0.\s2' using process `$paramod\sync2\RST_VAL=1'0.$proc$rtl/sync2.v:16$309'.
+  created $adff cell `$procdff$976' with positive edge clock and positive level reset.
 
-8.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+14.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
-8.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Found and cleaned up 2 empty switches in `\apb_uart_core.$proc$rtl/apb_uart_core.v:197$156'.
-Removing empty process `apb_uart_core.$proc$rtl/apb_uart_core.v:197$156'.
-Found and cleaned up 1 empty switch in `\apb_uart_core.$proc$rtl/apb_uart_core.v:178$146'.
-Removing empty process `apb_uart_core.$proc$rtl/apb_uart_core.v:178$146'.
-Found and cleaned up 10 empty switches in `\apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-Removing empty process `apb_uart_core.$proc$rtl/apb_uart_core.v:122$135'.
-Found and cleaned up 19 empty switches in `\uart_rx.$proc$rtl/uart_rx.v:43$33'.
-Removing empty process `uart_rx.$proc$rtl/uart_rx.v:43$33'.
-Found and cleaned up 12 empty switches in `\uart_tx.$proc$rtl/uart_tx.v:48$15'.
-Removing empty process `uart_tx.$proc$rtl/uart_tx.v:48$15'.
-Found and cleaned up 1 empty switch in `\uart_tx.$proc$rtl/uart_tx.v:36$10'.
-Removing empty process `uart_tx.$proc$rtl/uart_tx.v:36$10'.
-Found and cleaned up 2 empty switches in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:23$7'.
-Removing empty process `uart_baud_gen.$proc$rtl/uart_baud_gen.v:23$7'.
-Removing empty process `$paramod\uart_sync2\RST_VAL=1'1.$proc$rtl/uart_sync2.v:15$159'.
-Cleaned up 47 empty switches.
+14.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `$paramod\sync2\RST_VAL=1'1.$proc$rtl/sync2.v:16$307'.
+Found and cleaned up 2 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:274$305'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:274$305'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:259$300'.
+Found and cleaned up 1 empty switch in `\uart_regs.$proc$rtl/uart_regs.v:245$291'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:245$291'.
+Found and cleaned up 3 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:230$289'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:230$289'.
+Found and cleaned up 3 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:216$287'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:216$287'.
+Found and cleaned up 3 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:202$285'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:202$285'.
+Found and cleaned up 3 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:188$283'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:188$283'.
+Found and cleaned up 2 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:176$281'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:176$281'.
+Found and cleaned up 1 empty switch in `\uart_regs.$proc$rtl/uart_regs.v:164$279'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:164$279'.
+Found and cleaned up 2 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:151$275'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:151$275'.
+Found and cleaned up 2 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:139$271'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:139$271'.
+Found and cleaned up 2 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:127$267'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:127$267'.
+Found and cleaned up 2 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:115$263'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:115$263'.
+Found and cleaned up 2 empty switches in `\uart_regs.$proc$rtl/uart_regs.v:103$259'.
+Removing empty process `uart_regs.$proc$rtl/uart_regs.v:103$259'.
+Found and cleaned up 3 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:181$174'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:181$174'.
+Found and cleaned up 3 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:166$169'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:166$169'.
+Found and cleaned up 4 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:147$167'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:147$167'.
+Found and cleaned up 2 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:134$165'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:134$165'.
+Found and cleaned up 3 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:119$163'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:119$163'.
+Found and cleaned up 3 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:104$161'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:104$161'.
+Found and cleaned up 3 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:89$158'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:89$158'.
+Found and cleaned up 3 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:74$155'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:74$155'.
+Found and cleaned up 3 empty switches in `\uart_rx_dp.$proc$rtl/uart_rx_dp.v:58$152'.
+Removing empty process `uart_rx_dp.$proc$rtl/uart_rx_dp.v:58$152'.
+Found and cleaned up 11 empty switches in `\uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:57$89'.
+Removing empty process `uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:57$89'.
+Removing empty process `uart_rx_ctrl.$proc$rtl/uart_rx_ctrl.v:48$87'.
+Found and cleaned up 3 empty switches in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:100$83'.
+Removing empty process `uart_tx_dp.$proc$rtl/uart_tx_dp.v:100$83'.
+Found and cleaned up 5 empty switches in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:81$78'.
+Removing empty process `uart_tx_dp.$proc$rtl/uart_tx_dp.v:81$78'.
+Found and cleaned up 2 empty switches in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:68$75'.
+Removing empty process `uart_tx_dp.$proc$rtl/uart_tx_dp.v:68$75'.
+Found and cleaned up 3 empty switches in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:53$72'.
+Removing empty process `uart_tx_dp.$proc$rtl/uart_tx_dp.v:53$72'.
+Found and cleaned up 1 empty switch in `\uart_tx_dp.$proc$rtl/uart_tx_dp.v:35$62'.
+Removing empty process `uart_tx_dp.$proc$rtl/uart_tx_dp.v:35$62'.
+Found and cleaned up 11 empty switches in `\uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:47$20'.
+Removing empty process `uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:47$20'.
+Removing empty process `uart_tx_ctrl.$proc$rtl/uart_tx_ctrl.v:38$18'.
+Found and cleaned up 2 empty switches in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:65$16'.
+Removing empty process `uart_baud_gen.$proc$rtl/uart_baud_gen.v:65$16'.
+Found and cleaned up 2 empty switches in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:52$14'.
+Removing empty process `uart_baud_gen.$proc$rtl/uart_baud_gen.v:52$14'.
+Found and cleaned up 1 empty switch in `\uart_baud_gen.$proc$rtl/uart_baud_gen.v:41$12'.
+Removing empty process `uart_baud_gen.$proc$rtl/uart_baud_gen.v:41$12'.
+Removing empty process `uart_baud_gen.$proc$rtl/uart_baud_gen.v:33$9'.
+Removing empty process `$paramod\sync2\RST_VAL=1'0.$proc$rtl/sync2.v:16$309'.
+Cleaned up 96 empty switches.
 
-8.2.12. Executing OPT_EXPR pass (perform const folding).
+14.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module $paramod\sync2\RST_VAL=1'1.
+<suppressed ~4 debug messages>
 Optimizing module apb_uart.
 Optimizing module apb_uart_core.
-<suppressed ~30 debug messages>
+Optimizing module uart_regs.
+<suppressed ~32 debug messages>
+Optimizing module apb_slave.
 Optimizing module uart_rx.
-<suppressed ~31 debug messages>
+Optimizing module uart_rx_dp.
+<suppressed ~18 debug messages>
+Optimizing module uart_rx_ctrl.
+<suppressed ~17 debug messages>
 Optimizing module uart_tx.
-<suppressed ~22 debug messages>
+Optimizing module uart_tx_dp.
+<suppressed ~9 debug messages>
+Optimizing module uart_tx_ctrl.
+<suppressed ~5 debug messages>
 Optimizing module uart_baud_gen.
-<suppressed ~6 debug messages>
-Optimizing module $paramod\uart_sync2\RST_VAL=1'1.
+<suppressed ~9 debug messages>
+Optimizing module $paramod\sync2\RST_VAL=1'0.
 <suppressed ~4 debug messages>
 
-8.3. Executing FLATTEN pass (flatten design).
+14.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module $paramod\sync2\RST_VAL=1'1.
 Deleting now unused module apb_uart_core.
+Deleting now unused module uart_regs.
+Deleting now unused module apb_slave.
 Deleting now unused module uart_rx.
+Deleting now unused module uart_rx_dp.
+Deleting now unused module uart_rx_ctrl.
 Deleting now unused module uart_tx.
+Deleting now unused module uart_tx_dp.
+Deleting now unused module uart_tx_ctrl.
 Deleting now unused module uart_baud_gen.
-Deleting now unused module $paramod\uart_sync2\RST_VAL=1'1.
-<suppressed ~6 debug messages>
+Deleting now unused module $paramod\sync2\RST_VAL=1'0.
+<suppressed ~12 debug messages>
 
-8.4. Executing OPT_EXPR pass (perform const folding).
+14.4. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
 <suppressed ~1 debug messages>
 
-8.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.5. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
-Removed 59 unused cells and 349 unused wires.
-<suppressed ~61 debug messages>
+Removed 71 unused cells and 363 unused wires.
+<suppressed ~72 debug messages>
 
-8.6. Executing CHECK pass (checking for obvious problems).
+14.6. Executing CHECK pass (checking for obvious problems).
 Checking module apb_uart...
 Found and reported 0 problems.
 
-8.7. Executing OPT pass (performing simple optimizations).
+14.7. Executing OPT pass (performing simple optimizations).
 
-8.7.1. Executing OPT_EXPR pass (perform const folding).
+14.7.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
 
-8.7.2. Executing OPT_MERGE pass (detect identical cells).
+14.7.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\apb_uart'.
-<suppressed ~159 debug messages>
-Removed a total of 53 cells.
+Computing hashes of 461 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 400 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 396 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 395 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+<suppressed ~198 debug messages>
+Removed a total of 66 cells.
 
-8.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+14.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 Running muxtree optimizer on module \apb_uart..
   Creating internal representation of mux trees.
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
-    dead port 2/2 on $mux $flatten\u_core.$procmux$170.
-    dead port 2/2 on $mux $flatten\u_core.\u_rx.$procmux$267.
-    dead port 1/2 on $mux $flatten\u_core.\u_rx.$procmux$270.
-    dead port 2/2 on $mux $flatten\u_core.\u_rx.$procmux$291.
-    dead port 2/2 on $mux $flatten\u_core.\u_rx.$procmux$293.
-    dead port 1/2 on $mux $flatten\u_core.\u_rx.$procmux$296.
-    dead port 2/2 on $mux $flatten\u_core.\u_rx.$procmux$305.
-    dead port 1/2 on $mux $flatten\u_core.\u_rx.$procmux$308.
-    dead port 1/2 on $mux $flatten\u_core.\u_rx.$procmux$317.
-    dead port 2/2 on $mux $flatten\u_core.\u_rx.$procmux$331.
-Removed 10 multiplexer ports.
-<suppressed ~45 debug messages>
+    dead port 2/2 on $mux $flatten\u_core.\u_regs.$procmux$320.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$488.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$491.
+    dead port 1/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$499.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$501.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$504.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$511.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$514.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$522.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$525.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$535.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$537.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$540.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$549.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$552.
+    dead port 1/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$563.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$565.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$568.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$578.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$581.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$592.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$595.
+    dead port 2/2 on $mux $flatten\u_core.\u_rx.\u_ctrl.$procmux$606.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$659.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$662.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$670.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$672.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$675.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$682.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$685.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$693.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$696.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$706.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$708.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$711.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$720.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$723.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$733.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$736.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$747.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$750.
+    dead port 2/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$762.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$765.
+    dead port 1/2 on $mux $flatten\u_core.\u_tx.\u_ctrl.$procmux$777.
+Removed 44 multiplexer ports.
+<suppressed ~181 debug messages>
 
-8.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+14.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \apb_uart.
 Performed a total of 0 changes.
 
-8.7.5. Executing OPT_MERGE pass (detect identical cells).
+14.7.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\apb_uart'.
+Computing hashes of 351 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
+
+14.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+Removed 0 unused cells and 110 unused wires.
+<suppressed ~1 debug messages>
+
+14.7.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+
+14.7.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \apb_uart..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~137 debug messages>
+
+14.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \apb_uart.
+Performed a total of 0 changes.
+
+14.7.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 351 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
+
+14.7.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+
+14.7.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+
+14.7.16. Finished fast OPT passes. (There is nothing left to do.)
+
+14.8. Executing FSM pass (extract and optimize FSM).
+
+14.8.1. Executing FSM_DETECT pass (finding FSMs in design).
+
+14.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+14.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+14.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+
+14.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+14.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+14.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+14.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+14.9. Executing OPT pass (performing simple optimizations).
+
+14.9.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+
+14.9.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 351 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
+
+14.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \apb_uart..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~137 debug messages>
+
+14.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \apb_uart.
+Performed a total of 0 changes.
+
+14.9.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 351 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
+
+14.9.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $flatten\u_core.\u_tx.\u_dp.$procdff$941 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.\u_dp.$0\tick_cnt[3:0], Q = \u_core.u_tx.u_dp.tick_cnt).
+Adding EN signal on $flatten\u_core.\u_tx.\u_dp.$procdff$936 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.\u_dp.$0\bit_cnt[2:0], Q = \u_core.u_tx.u_dp.bit_cnt).
+Adding EN signal on $flatten\u_core.\u_tx.\u_dp.$procdff$931 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.\u_dp.$0\tx[0:0], Q = \u_core.u_tx.u_dp.tx).
+Adding EN signal on $flatten\u_core.\u_tx.\u_dp.$procdff$926 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.\u_dp.$0\tx_done[0:0], Q = \u_core.u_tx.u_dp.tx_done).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$916 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\tick_cnt[3:0], Q = \u_core.u_rx.u_dp.tick_cnt).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$911 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\bit_cnt[2:0], Q = \u_core.u_rx.u_dp.bit_cnt).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$906 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\par_acc[0:0], Q = \u_core.u_rx.u_dp.par_acc).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$901 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\armed[0:0], Q = \u_core.u_rx.u_dp.armed).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$896 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\busy[0:0], Q = \u_core.u_rx.u_dp.busy).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$886 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\data[7:0], Q = \u_core.u_rx.u_dp.data).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$881 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\perr[0:0], Q = \u_core.u_rx.u_dp.perr).
+Adding EN signal on $flatten\u_core.\u_rx.\u_dp.$procdff$876 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.\u_dp.$0\ferr[0:0], Q = \u_core.u_rx.u_dp.ferr).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$871 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\tx_data[7:0], Q = \u_core.u_regs.tx_data).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$866 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\cfg[6:0], Q = \u_core.u_regs.cfg).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$861 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\ier[2:0], Q = \u_core.u_regs.ier).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$856 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\baud[7:0], Q = \u_core.u_regs.baud [7:0]).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$851 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\baud[15:8], Q = \u_core.u_regs.baud [15:8]).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$841 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\rx_data[7:0], Q = \u_core.u_regs.rx_data).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$836 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\rx_done[0:0], Q = \u_core.u_regs.rx_done).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$831 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\parity_err[0:0], Q = \u_core.u_regs.parity_err).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$826 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\frame_err[0:0], Q = \u_core.u_regs.frame_err).
+Adding EN signal on $flatten\u_core.\u_regs.$procdff$821 ($adff) from module apb_uart (D = $flatten\u_core.\u_regs.$0\overrun[0:0], Q = \u_core.u_regs.overrun).
+Adding EN signal on $flatten\u_core.\u_baud.$procdff$956 ($adff) from module apb_uart (D = $flatten\u_core.\u_baud.$0\acc[3:0], Q = \u_core.u_baud.acc).
+
+14.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+
+14.9.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+<suppressed ~23 debug messages>
+
+14.9.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \apb_uart..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~137 debug messages>
+
+14.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \apb_uart.
+Performed a total of 0 changes.
+
+14.9.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 374 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 369 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
+
+14.9.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+Removed 0 unused cells and 5 unused wires.
+<suppressed ~1 debug messages>
+
+14.9.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+
+14.9.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \apb_uart..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~139 debug messages>
+
+14.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \apb_uart.
+Performed a total of 0 changes.
+
+14.9.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 369 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
+
+14.9.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+
+14.9.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+
+14.9.23. Finished fast OPT passes. (There is nothing left to do.)
+
+14.10. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 4) from port B of cell apb_uart.$flatten\u_core.\u_rx.\u_dp.$eq$rtl/uart_rx_dp.v:46$141 ($eq).
+Removed top 2 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$procmux$590 ($mux).
+Removed top 1 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$procmux$560 ($mux).
+Removed top 2 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$procmux$496 ($mux).
+Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$eq$rtl/uart_rx_ctrl.v:130$126 ($eq).
+Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$eq$rtl/uart_rx_ctrl.v:128$118 ($eq).
+Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$eq$rtl/uart_rx_ctrl.v:126$110 ($eq).
+Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:82$157 ($add).
+Removed top 3 bits (of 4) from port B of cell apb_uart.$flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:67$154 ($add).
+Removed top 7 bits (of 8) from port A of cell apb_uart.$flatten\u_core.\u_rx.\u_dp.$shl$rtl/uart_rx_dp.v:51$147 ($shl).
+Removed top 1 bits (of 3) from port A of cell apb_uart.$flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:48$145 ($add).
+Removed top 2 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$procmux$760 ($mux).
+Removed top 1 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$procmux$745 ($mux).
+Removed top 2 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$procmux$731 ($mux).
+Removed top 2 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$procmux$704 ($mux).
+Removed top 2 bits (of 3) from mux cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$procmux$691 ($mux).
+Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$eq$rtl/uart_tx_ctrl.v:124$36 ($eq).
+Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$eq$rtl/uart_tx_ctrl.v:123$33 ($eq).
+Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$eq$rtl/uart_tx_ctrl.v:122$28 ($eq).
+Removed top 1 bits (of 2) from port B of cell apb_uart.$flatten\u_core.\u_tx.\u_dp.$procmux$653_CMP0 ($eq).
+Removed top 3 bits (of 4) from port B of cell apb_uart.$flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:61$74 ($add).
+Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:45$65 ($add).
+Removed top 11 bits (of 12) from port B of cell apb_uart.$flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:37$11 ($sub).
+Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_regs.$eq$rtl/uart_regs.v:70$195 ($eq).
+Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_regs.$eq$rtl/uart_regs.v:71$197 ($eq).
+Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_regs.$eq$rtl/uart_regs.v:72$199 ($eq).
+Removed top 16 bits (of 32) from mux cell apb_uart.$flatten\u_core.\u_regs.$procmux$313 ($pmux).
+Removed top 16 bits (of 32) from mux cell apb_uart.$flatten\u_core.\u_regs.$procmux$323 ($mux).
+Removed top 16 bits (of 32) from mux cell apb_uart.$flatten\u_core.\u_apb.$ternary$rtl/apb_slave.v:34$185 ($mux).
+Removed top 1 bits (of 5) from port A of cell apb_uart.$flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:27$3 ($add).
+Removed top 1 bits (of 5) from port B of cell apb_uart.$flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:27$3 ($add).
+Removed top 16 bits (of 32) from wire apb_uart.$flatten\u_core.\u_regs.$2\rdata[31:0].
+Removed top 2 bits (of 3) from wire apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$10\state_nx[2:0].
+Removed top 2 bits (of 3) from wire apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$3\state_nx[2:0].
+Removed top 1 bits (of 3) from wire apb_uart.$flatten\u_core.\u_rx.\u_ctrl.$5\state_nx[2:0].
+Removed top 2 bits (of 3) from wire apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$3\state_nx[2:0].
+Removed top 1 bits (of 3) from wire apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$4\state_nx[2:0].
+Removed top 2 bits (of 3) from wire apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$7\state_nx[2:0].
+Removed top 2 bits (of 3) from wire apb_uart.$flatten\u_core.\u_tx.\u_ctrl.$8\state_nx[2:0].
+
+14.11. Executing PEEPOPT pass (run peephole optimizers).
+
+14.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+Removed 0 unused cells and 8 unused wires.
+<suppressed ~1 debug messages>
+
+14.13. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module apb_uart:
+  creating $macc model for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:27$3 ($add).
+  creating $macc model for $flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:37$11 ($sub).
+  creating $macc model for $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:48$145 ($add).
+  creating $macc model for $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:67$154 ($add).
+  creating $macc model for $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:82$157 ($add).
+  creating $macc model for $flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:45$65 ($add).
+  creating $macc model for $flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:61$74 ($add).
+  creating $alu model for $macc $flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:61$74.
+  creating $alu model for $macc $flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:45$65.
+  creating $alu model for $macc $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:82$157.
+  creating $alu model for $macc $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:67$154.
+  creating $alu model for $macc $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:48$145.
+  creating $alu model for $macc $flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:37$11.
+  creating $alu model for $macc $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:27$3.
+  creating $alu cell for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:27$3: $auto$alumacc.cc:512:replace_alu$1066
+  creating $alu cell for $flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:37$11: $auto$alumacc.cc:512:replace_alu$1069
+  creating $alu cell for $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:48$145: $auto$alumacc.cc:512:replace_alu$1072
+  creating $alu cell for $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:67$154: $auto$alumacc.cc:512:replace_alu$1075
+  creating $alu cell for $flatten\u_core.\u_rx.\u_dp.$add$rtl/uart_rx_dp.v:82$157: $auto$alumacc.cc:512:replace_alu$1078
+  creating $alu cell for $flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:45$65: $auto$alumacc.cc:512:replace_alu$1081
+  creating $alu cell for $flatten\u_core.\u_tx.\u_dp.$add$rtl/uart_tx_dp.v:61$74: $auto$alumacc.cc:512:replace_alu$1084
+  created 7 $alu and 0 $macc cells.
+
+14.14. Executing SHARE pass (SAT-based resource sharing).
+
+14.15. Executing OPT pass (performing simple optimizations).
+
+14.15.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+
+14.15.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 369 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
+
+14.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \apb_uart..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~139 debug messages>
+
+14.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \apb_uart.
+Performed a total of 0 changes.
+
+14.15.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 369 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 368 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
 <suppressed ~3 debug messages>
 Removed a total of 1 cells.
 
-8.7.6. Executing OPT_DFF pass (perform DFF optimizations).
+14.15.6. Executing OPT_DFF pass (perform DFF optimizations).
 
-8.7.7. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-Removed 0 unused cells and 63 unused wires.
-<suppressed ~1 debug messages>
-
-8.7.8. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-
-8.7.9. Rerunning OPT passes. (Maybe there is more to do..)
-
-8.7.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \apb_uart..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~45 debug messages>
-
-8.7.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \apb_uart.
-Performed a total of 0 changes.
-
-8.7.12. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
-
-8.7.13. Executing OPT_DFF pass (perform DFF optimizations).
-
-8.7.14. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-
-8.7.15. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-
-8.7.16. Finished OPT passes. (There is nothing left to do.)
-
-8.8. Executing FSM pass (extract and optimize FSM).
-
-8.8.1. Executing FSM_DETECT pass (finding FSMs in design).
-Found FSM state register apb_uart.u_core.u_rx.state.
-Found FSM state register apb_uart.u_core.u_tx.state.
-
-8.8.2. Executing FSM_EXTRACT pass (extracting FSM from design).
-Extracting FSM `\u_core.u_rx.state' from module `\apb_uart'.
-  found $adff cell for state register: $flatten\u_core.\u_rx.$procdff$773
-  root of input selection tree: $flatten\u_core.\u_rx.$0\state[2:0]
-  found reset state: 3'000 (from async reset)
-  found ctrl input: $flatten\u_core.\u_rx.$logic_or$rtl/uart_rx.v:56$40_Y
-  found ctrl input: $flatten\u_core.\u_rx.$procmux$342_CMP
-  found ctrl input: $flatten\u_core.\u_rx.$procmux$426_CMP
-  found ctrl input: $flatten\u_core.\u_rx.$procmux$268_CMP
-  found ctrl input: $flatten\u_core.\u_rx.$procmux$294_CMP
-  found ctrl input: $flatten\u_core.\u_rx.$procmux$361_CMP
-  found ctrl input: \u_core.u_rx.samp
-  found ctrl input: $flatten\u_core.\u_rx.$eq$rtl/uart_rx.v:127$66_Y
-  found ctrl input: \u_core.u_rx.bit_end
-  found state code: 3'100
-  found ctrl input: $flatten\u_core.\u_rx.$eq$rtl/uart_rx.v:108$59_Y
-  found ctrl input: \u_core.cfg [3]
-  found state code: 3'011
-  found ctrl input: \u_core.u_sync_rx.s2
-  found state code: 3'010
-  found ctrl input: \u_core.u_baud.tick
-  found ctrl input: \u_core.u_rx.armed
-  found state code: 3'001
-  found ctrl output: $flatten\u_core.\u_rx.$procmux$268_CMP
-  found ctrl output: $flatten\u_core.\u_rx.$procmux$294_CMP
-  found ctrl output: $flatten\u_core.\u_rx.$procmux$342_CMP
-  found ctrl output: $flatten\u_core.\u_rx.$procmux$361_CMP
-  found ctrl output: $flatten\u_core.\u_rx.$procmux$426_CMP
-  ctrl inputs: { \u_core.cfg [3] \u_core.u_sync_rx.s2 \u_core.u_baud.tick $flatten\u_core.\u_rx.$eq$rtl/uart_rx.v:127$66_Y $flatten\u_core.\u_rx.$eq$rtl/uart_rx.v:108$59_Y $flatten\u_core.\u_rx.$logic_or$rtl/uart_rx.v:56$40_Y \u_core.u_rx.bit_end \u_core.u_rx.samp \u_core.u_rx.armed }
-  ctrl outputs: { $flatten\u_core.\u_rx.$procmux$426_CMP $flatten\u_core.\u_rx.$procmux$361_CMP $flatten\u_core.\u_rx.$procmux$342_CMP $flatten\u_core.\u_rx.$procmux$294_CMP $flatten\u_core.\u_rx.$procmux$268_CMP $flatten\u_core.\u_rx.$0\state[2:0] }
-  transition:      3'000 9'--0--0--- ->      3'000 8'01000000
-  transition:      3'000 9'-01--0--0 ->      3'000 8'01000000
-  transition:      3'000 9'-01--0--1 ->      3'001 8'01000001
-  transition:      3'000 9'-11--0--- ->      3'000 8'01000000
-  transition:      3'000 9'-----1--- ->      3'000 8'01000000
-  transition:      3'100 9'-----0-0- ->      3'100 8'00100100
-  transition:      3'100 9'---0-0-1- ->      3'100 8'00100100
-  transition:      3'100 9'---1-0-1- ->      3'000 8'00100000
-  transition:      3'100 9'-----1--- ->      3'000 8'00100000
-  transition:      3'010 9'-----00-- ->      3'010 8'00001010
-  transition:      3'010 9'----001-- ->      3'010 8'00001010
-  transition:      3'010 9'0---101-- ->      3'100 8'00001100
-  transition:      3'010 9'1---101-- ->      3'011 8'00001011
-  transition:      3'010 9'-----1--- ->      3'000 8'00001000
-  transition:      3'001 9'-----000- ->      3'001 8'00010001
-  transition:      3'001 9'-0---001- ->      3'001 8'00010001
-  transition:      3'001 9'-1---001- ->      3'000 8'00010000
-  transition:      3'001 9'-----01-- ->      3'010 8'00010010
-  transition:      3'001 9'-----1--- ->      3'000 8'00010000
-  transition:      3'011 9'-----00-- ->      3'011 8'10000011
-  transition:      3'011 9'-----01-- ->      3'100 8'10000100
-  transition:      3'011 9'-----1--- ->      3'000 8'10000000
-Extracting FSM `\u_core.u_tx.state' from module `\apb_uart'.
-  found $adff cell for state register: $flatten\u_core.\u_tx.$procdff$843
-  root of input selection tree: $flatten\u_core.\u_tx.$0\state[2:0]
-  found reset state: 3'000 (from async reset)
-  found ctrl input: \u_core.srst
-  found ctrl input: $flatten\u_core.\u_tx.$procmux$564_CMP
-  found ctrl input: $flatten\u_core.\u_tx.$procmux$567_CMP
-  found ctrl input: $flatten\u_core.\u_tx.$procmux$550_CMP
-  found ctrl input: $flatten\u_core.\u_tx.$procmux$592_CMP
-  found ctrl input: $flatten\u_core.\u_tx.$procmux$606_CMP
-  found ctrl input: $flatten\u_core.\u_tx.$procmux$537_CMP
-  found ctrl input: \u_core.u_tx.bit_end
-  found ctrl input: $flatten\u_core.\u_tx.$eq$rtl/uart_tx.v:121$25_Y
-  found state code: 3'101
-  found ctrl input: $flatten\u_core.\u_tx.$eq$rtl/uart_tx.v:96$21_Y
-  found ctrl input: \u_core.cfg [3]
-  found state code: 3'100
-  found state code: 3'011
-  found ctrl input: $flatten\u_core.\u_tx.$logic_and$rtl/uart_tx.v:81$20_Y
-  found state code: 3'010
-  found ctrl input: \u_core.tx_start
-  found state code: 3'001
-  found ctrl output: $flatten\u_core.\u_tx.$procmux$537_CMP
-  found ctrl output: $flatten\u_core.\u_tx.$procmux$550_CMP
-  found ctrl output: $flatten\u_core.\u_tx.$procmux$564_CMP
-  found ctrl output: $flatten\u_core.\u_tx.$procmux$567_CMP
-  found ctrl output: $flatten\u_core.\u_tx.$procmux$592_CMP
-  found ctrl output: $flatten\u_core.\u_tx.$procmux$606_CMP
-  ctrl inputs: { \u_core.cfg [3] \u_core.srst \u_core.tx_start $flatten\u_core.\u_tx.$eq$rtl/uart_tx.v:121$25_Y $flatten\u_core.\u_tx.$eq$rtl/uart_tx.v:96$21_Y $flatten\u_core.\u_tx.$logic_and$rtl/uart_tx.v:81$20_Y \u_core.u_tx.bit_end }
-  ctrl outputs: { $flatten\u_core.\u_tx.$procmux$606_CMP $flatten\u_core.\u_tx.$procmux$592_CMP $flatten\u_core.\u_tx.$procmux$567_CMP $flatten\u_core.\u_tx.$procmux$564_CMP $flatten\u_core.\u_tx.$procmux$550_CMP $flatten\u_core.\u_tx.$procmux$537_CMP $flatten\u_core.\u_tx.$0\state[2:0] }
-  transition:      3'000 7'-00---- ->      3'000 9'000001000
-  transition:      3'000 7'-01---- ->      3'001 9'000001001
-  transition:      3'000 7'-1----- ->      3'000 9'000001000
-  transition:      3'100 7'-0----0 ->      3'100 9'001000100
-  transition:      3'100 7'-0----1 ->      3'101 9'001000101
-  transition:      3'100 7'-1----- ->      3'000 9'001000000
-  transition:      3'010 7'-0----0 ->      3'010 9'010000010
-  transition:      3'010 7'-0----1 ->      3'011 9'010000011
-  transition:      3'010 7'-1----- ->      3'000 9'010000000
-  transition:      3'001 7'-0---0- ->      3'001 9'100000001
-  transition:      3'001 7'-0---1- ->      3'010 9'100000010
-  transition:      3'001 7'-1----- ->      3'000 9'100000000
-  transition:      3'101 7'-0----0 ->      3'101 9'000100101
-  transition:      3'101 7'-0-0--1 ->      3'101 9'000100101
-  transition:      3'101 7'-0-1--1 ->      3'000 9'000100000
-  transition:      3'101 7'-1----- ->      3'000 9'000100000
-  transition:      3'011 7'-0----0 ->      3'011 9'000010011
-  transition:      3'011 7'-0--0-1 ->      3'011 9'000010011
-  transition:      3'011 7'00--1-1 ->      3'101 9'000010101
-  transition:      3'011 7'10--1-1 ->      3'100 9'000010100
-  transition:      3'011 7'-1----- ->      3'000 9'000010000
-
-8.8.3. Executing FSM_OPT pass (simple optimizations of FSMs).
-Optimizing FSM `$fsm$\u_core.u_tx.state$907' from module `\apb_uart'.
-Optimizing FSM `$fsm$\u_core.u_rx.state$900' from module `\apb_uart'.
-
-8.8.4. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-Removed 38 unused cells and 38 unused wires.
-<suppressed ~39 debug messages>
-
-8.8.5. Executing FSM_OPT pass (simple optimizations of FSMs).
-Optimizing FSM `$fsm$\u_core.u_rx.state$900' from module `\apb_uart'.
-  Removing unused output signal $flatten\u_core.\u_rx.$0\state[2:0] [0].
-  Removing unused output signal $flatten\u_core.\u_rx.$0\state[2:0] [1].
-  Removing unused output signal $flatten\u_core.\u_rx.$0\state[2:0] [2].
-Optimizing FSM `$fsm$\u_core.u_tx.state$907' from module `\apb_uart'.
-  Removing unused output signal $flatten\u_core.\u_tx.$0\state[2:0] [0].
-  Removing unused output signal $flatten\u_core.\u_tx.$0\state[2:0] [1].
-  Removing unused output signal $flatten\u_core.\u_tx.$0\state[2:0] [2].
-
-8.8.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
-Recoding FSM `$fsm$\u_core.u_rx.state$900' from module `\apb_uart' using `auto' encoding:
-  mapping auto encoding to `one-hot` for this FSM.
-  000 -> ----1
-  100 -> ---1-
-  010 -> --1--
-  001 -> -1---
-  011 -> 1----
-Recoding FSM `$fsm$\u_core.u_tx.state$907' from module `\apb_uart' using `auto' encoding:
-  mapping auto encoding to `one-hot` for this FSM.
-  000 -> -----1
-  100 -> ----1-
-  010 -> ---1--
-  001 -> --1---
-  101 -> -1----
-  011 -> 1-----
-
-8.8.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
-
-FSM `$fsm$\u_core.u_rx.state$900' from module `apb_uart':
--------------------------------------
-
-  Information on FSM $fsm$\u_core.u_rx.state$900 (\u_core.u_rx.state):
-
-  Number of input signals:    9
-  Number of output signals:   5
-  Number of state bits:       5
-
-  Input signals:
-    0: \u_core.u_rx.armed
-    1: \u_core.u_rx.samp
-    2: \u_core.u_rx.bit_end
-    3: $flatten\u_core.\u_rx.$logic_or$rtl/uart_rx.v:56$40_Y
-    4: $flatten\u_core.\u_rx.$eq$rtl/uart_rx.v:108$59_Y
-    5: $flatten\u_core.\u_rx.$eq$rtl/uart_rx.v:127$66_Y
-    6: \u_core.u_baud.tick
-    7: \u_core.u_sync_rx.s2
-    8: \u_core.cfg [3]
-
-  Output signals:
-    0: $flatten\u_core.\u_rx.$procmux$268_CMP
-    1: $flatten\u_core.\u_rx.$procmux$294_CMP
-    2: $flatten\u_core.\u_rx.$procmux$342_CMP
-    3: $flatten\u_core.\u_rx.$procmux$361_CMP
-    4: $flatten\u_core.\u_rx.$procmux$426_CMP
-
-  State encoding:
-    0:    5'----1  <RESET STATE>
-    1:    5'---1-
-    2:    5'--1--
-    3:    5'-1---
-    4:    5'1----
-
-  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
-      0:     0 9'-01--0--0   ->     0 5'01000
-      1:     0 9'--0--0---   ->     0 5'01000
-      2:     0 9'-11--0---   ->     0 5'01000
-      3:     0 9'-----1---   ->     0 5'01000
-      4:     0 9'-01--0--1   ->     3 5'01000
-      5:     1 9'---1-0-1-   ->     0 5'00100
-      6:     1 9'-----1---   ->     0 5'00100
-      7:     1 9'-----0-0-   ->     1 5'00100
-      8:     1 9'---0-0-1-   ->     1 5'00100
-      9:     2 9'-----1---   ->     0 5'00001
-     10:     2 9'0---101--   ->     1 5'00001
-     11:     2 9'-----00--   ->     2 5'00001
-     12:     2 9'----001--   ->     2 5'00001
-     13:     2 9'1---101--   ->     4 5'00001
-     14:     3 9'-1---001-   ->     0 5'00010
-     15:     3 9'-----1---   ->     0 5'00010
-     16:     3 9'-----01--   ->     2 5'00010
-     17:     3 9'-----000-   ->     3 5'00010
-     18:     3 9'-0---001-   ->     3 5'00010
-     19:     4 9'-----1---   ->     0 5'10000
-     20:     4 9'-----01--   ->     1 5'10000
-     21:     4 9'-----00--   ->     4 5'10000
-
--------------------------------------
-
-FSM `$fsm$\u_core.u_tx.state$907' from module `apb_uart':
--------------------------------------
-
-  Information on FSM $fsm$\u_core.u_tx.state$907 (\u_core.u_tx.state):
-
-  Number of input signals:    7
-  Number of output signals:   6
-  Number of state bits:       6
-
-  Input signals:
-    0: \u_core.u_tx.bit_end
-    1: $flatten\u_core.\u_tx.$logic_and$rtl/uart_tx.v:81$20_Y
-    2: $flatten\u_core.\u_tx.$eq$rtl/uart_tx.v:96$21_Y
-    3: $flatten\u_core.\u_tx.$eq$rtl/uart_tx.v:121$25_Y
-    4: \u_core.tx_start
-    5: \u_core.srst
-    6: \u_core.cfg [3]
-
-  Output signals:
-    0: $flatten\u_core.\u_tx.$procmux$537_CMP
-    1: $flatten\u_core.\u_tx.$procmux$550_CMP
-    2: $flatten\u_core.\u_tx.$procmux$564_CMP
-    3: $flatten\u_core.\u_tx.$procmux$567_CMP
-    4: $flatten\u_core.\u_tx.$procmux$592_CMP
-    5: $flatten\u_core.\u_tx.$procmux$606_CMP
-
-  State encoding:
-    0:   6'-----1  <RESET STATE>
-    1:   6'----1-
-    2:   6'---1--
-    3:   6'--1---
-    4:   6'-1----
-    5:   6'1-----
-
-  Transition Table (state_in, ctrl_in, state_out, ctrl_out):
-      0:     0 7'-00----   ->     0 6'000001
-      1:     0 7'-1-----   ->     0 6'000001
-      2:     0 7'-01----   ->     3 6'000001
-      3:     1 7'-1-----   ->     0 6'001000
-      4:     1 7'-0----0   ->     1 6'001000
-      5:     1 7'-0----1   ->     4 6'001000
-      6:     2 7'-1-----   ->     0 6'010000
-      7:     2 7'-0----0   ->     2 6'010000
-      8:     2 7'-0----1   ->     5 6'010000
-      9:     3 7'-1-----   ->     0 6'100000
-     10:     3 7'-0---1-   ->     2 6'100000
-     11:     3 7'-0---0-   ->     3 6'100000
-     12:     4 7'-0-1--1   ->     0 6'000100
-     13:     4 7'-1-----   ->     0 6'000100
-     14:     4 7'-0----0   ->     4 6'000100
-     15:     4 7'-0-0--1   ->     4 6'000100
-     16:     5 7'-1-----   ->     0 6'000010
-     17:     5 7'10--1-1   ->     1 6'000010
-     18:     5 7'00--1-1   ->     4 6'000010
-     19:     5 7'-0----0   ->     5 6'000010
-     20:     5 7'-0--0-1   ->     5 6'000010
-
--------------------------------------
-
-8.8.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
-Mapping FSM `$fsm$\u_core.u_rx.state$900' from module `\apb_uart'.
-Mapping FSM `$fsm$\u_core.u_tx.state$907' from module `\apb_uart'.
-
-8.9. Executing OPT pass (performing simple optimizations).
-
-8.9.1. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-<suppressed ~13 debug messages>
-
-8.9.2. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-<suppressed ~18 debug messages>
-Removed a total of 6 cells.
-
-8.9.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \apb_uart..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~43 debug messages>
-
-8.9.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \apb_uart.
-Performed a total of 0 changes.
-
-8.9.5. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
-
-8.9.6. Executing OPT_DFF pass (perform DFF optimizations).
-Adding EN signal on $flatten\u_core.\u_tx.$procdff$868 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.$0\par[0:0], Q = \u_core.u_tx.par).
-Adding EN signal on $flatten\u_core.\u_tx.$procdff$863 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.$0\shreg[7:0], Q = \u_core.u_tx.shreg).
-Adding EN signal on $flatten\u_core.\u_tx.$procdff$858 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.$0\stop_cnt[0:0], Q = \u_core.u_tx.stop_cnt).
-Adding EN signal on $flatten\u_core.\u_tx.$procdff$853 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.$0\bit_cnt[2:0], Q = \u_core.u_tx.bit_cnt).
-Adding EN signal on $flatten\u_core.\u_tx.$procdff$838 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.$0\tx_done[0:0], Q = \u_core.u_tx.tx_done).
-Adding EN signal on $flatten\u_core.\u_tx.$procdff$833 ($adff) from module apb_uart (D = $flatten\u_core.\u_tx.$0\tx[0:0], Q = \u_core.u_tx.tx).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$818 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0\armed[0:0], Q = \u_core.u_rx.armed).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$813 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0\par_acc[0:0], Q = \u_core.u_rx.par_acc).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$808 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0\busy[0:0], Q = \u_core.u_rx.busy).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$803 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0\ferr[0:0], Q = \u_core.u_rx.ferr).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$798 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0\perr[0:0], Q = \u_core.u_rx.perr).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$788 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0\stop_cnt[0:0], Q = \u_core.u_rx.stop_cnt).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$783 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0\bit_cnt[2:0], Q = \u_core.u_rx.bit_cnt).
-Adding EN signal on $flatten\u_core.\u_rx.$procdff$768 ($adff) from module apb_uart (D = $flatten\u_core.\u_rx.$0$lookahead\data$32[7:0]$35, Q = \u_core.u_rx.data).
-Adding EN signal on $flatten\u_core.\u_baud.$procdff$883 ($adff) from module apb_uart (D = $flatten\u_core.\u_baud.$0\acc[3:0], Q = \u_core.u_baud.acc).
-Adding EN signal on $flatten\u_core.$procdff$743 ($adff) from module apb_uart (D = $flatten\u_core.$0\rx_data[7:0], Q = \u_core.rx_data).
-Adding EN signal on $flatten\u_core.$procdff$738 ($adff) from module apb_uart (D = $flatten\u_core.$0\ier[2:0], Q = \u_core.ier).
-Adding EN signal on $flatten\u_core.$procdff$733 ($adff) from module apb_uart (D = $flatten\u_core.$0\baud[15:0] [15:8], Q = \u_core.baud [15:8]).
-Adding EN signal on $flatten\u_core.$procdff$733 ($adff) from module apb_uart (D = $flatten\u_core.$0\baud[15:0] [7:0], Q = \u_core.baud [7:0]).
-Adding EN signal on $flatten\u_core.$procdff$728 ($adff) from module apb_uart (D = $flatten\u_core.$0\cfg[6:0], Q = \u_core.cfg).
-Adding EN signal on $flatten\u_core.$procdff$723 ($adff) from module apb_uart (D = $flatten\u_core.$0\tx_data[7:0], Q = \u_core.tx_data).
-
-8.9.7. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-Removed 0 unused cells and 25 unused wires.
-<suppressed ~1 debug messages>
-
-8.9.8. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-<suppressed ~21 debug messages>
-
-8.9.9. Rerunning OPT passes. (Maybe there is more to do..)
-
-8.9.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \apb_uart..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~43 debug messages>
-
-8.9.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \apb_uart.
-Performed a total of 0 changes.
-
-8.9.12. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-<suppressed ~102 debug messages>
-Removed a total of 34 cells.
-
-8.9.13. Executing OPT_DFF pass (perform DFF optimizations).
-
-8.9.14. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-Removed 0 unused cells and 34 unused wires.
-<suppressed ~1 debug messages>
-
-8.9.15. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-
-8.9.16. Rerunning OPT passes. (Maybe there is more to do..)
-
-8.9.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \apb_uart..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~46 debug messages>
-
-8.9.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \apb_uart.
-Performed a total of 0 changes.
-
-8.9.19. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
-
-8.9.20. Executing OPT_DFF pass (perform DFF optimizations).
-
-8.9.21. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-
-8.9.22. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-
-8.9.23. Finished OPT passes. (There is nothing left to do.)
-
-8.10. Executing WREDUCE pass (reducing word size of cells).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$999 ($eq).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1070 ($ne).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$920 ($eq).
-Removed top 1 bits (of 2) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$1023 ($eq).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$947 ($eq).
-Removed top 1 bits (of 2) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$1032 ($eq).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1253 ($ne).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1245 ($ne).
-Removed top 1 bits (of 2) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1185 ($ne).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1075 ($ne).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$951 ($eq).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1146 ($ne).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1144 ($ne).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1131 ($ne).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1116 ($ne).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$flatten\u_core.\u_rx.$eq$rtl/uart_rx.v:40$28 ($eq).
-Removed top 3 bits (of 4) from port B of cell apb_uart.$flatten\u_core.\u_rx.$add$rtl/uart_rx.v:72$44 ($add).
-Converting cell apb_uart.$flatten\u_core.\u_rx.$neg$rtl/uart_rx.v:0$51 ($neg) from signed to unsigned.
-Removed top 1 bits (of 4) from port A of cell apb_uart.$flatten\u_core.\u_rx.$neg$rtl/uart_rx.v:0$51 ($neg).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1103 ($ne).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_rx.$add$rtl/uart_rx.v:112$61 ($add).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1077 ($ne).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$1045 ($eq).
-Removed top 2 bits (of 4) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$1041 ($eq).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1096 ($ne).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1092 ($ne).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1088 ($ne).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$auto$opt_dff.cc:195:make_patterns_logic$1086 ($ne).
-Removed top 3 bits (of 4) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$981 ($eq).
-Removed top 1 bits (of 4) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$973 ($eq).
-Removed top 3 bits (of 4) from port B of cell apb_uart.$flatten\u_core.\u_tx.$add$rtl/uart_tx.v:68$17 ($add).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.\u_tx.$add$rtl/uart_tx.v:108$24 ($add).
-Removed top 1 bits (of 2) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$968 ($eq).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$964 ($eq).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$1058 ($eq).
-Removed top 1 bits (of 2) from port B of cell apb_uart.$auto$fsm_map.cc:77:implement_pattern_cache$1049 ($eq).
-Removed top 1 bits (of 2) from port B of cell apb_uart.$flatten\u_core.\u_tx.$procmux$684_CMP0 ($eq).
-Removed top 1 bits (of 13) from port A of cell apb_uart.$flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:20$4 ($add).
-Removed top 12 bits (of 13) from port B of cell apb_uart.$flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:20$4 ($add).
-Removed top 12 bits (of 13) from port B of cell apb_uart.$flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:20$5 ($sub).
-Removed top 1 bits (of 13) from port A of cell apb_uart.$flatten\u_core.\u_baud.$ge$rtl/uart_baud_gen.v:21$6 ($ge).
-Removed top 11 bits (of 12) from port B of cell apb_uart.$flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:37$9 ($add).
-Removed top 16 bits (of 32) from mux cell apb_uart.$flatten\u_core.$procmux$163 ($pmux).
-Removed top 1 bits (of 3) from port A of cell apb_uart.$flatten\u_core.\u_rx.$add$rtl/uart_rx.v:39$27 ($add).
-Removed top 1 bits (of 5) from port A of cell apb_uart.$flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:19$3 ($add).
-Removed top 1 bits (of 5) from port B of cell apb_uart.$flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:19$3 ($add).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.$eq$rtl/apb_uart_core.v:61$82 ($eq).
-Removed top 1 bits (of 3) from port B of cell apb_uart.$flatten\u_core.$eq$rtl/apb_uart_core.v:60$80 ($eq).
-Removed top 2 bits (of 3) from port B of cell apb_uart.$flatten\u_core.$eq$rtl/apb_uart_core.v:59$78 ($eq).
-Removed top 16 bits (of 32) from wire apb_uart.$flatten\u_core.$2\prdata[31:0].
-
-8.11. Executing PEEPOPT pass (run peephole optimizers).
-
-8.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
 Removed 0 unused cells and 1 unused wires.
 <suppressed ~1 debug messages>
 
-8.13. Executing ALUMACC pass (create $alu and $macc cells).
-Extracting $alu and $macc cells in module apb_uart:
-  creating $macc model for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:19$3 ($add).
-  creating $macc model for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:20$4 ($add).
-  creating $macc model for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:37$9 ($add).
-  creating $macc model for $flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:20$5 ($sub).
-  creating $macc model for $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:112$61 ($add).
-  creating $macc model for $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:39$27 ($add).
-  creating $macc model for $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:72$44 ($add).
-  creating $macc model for $flatten\u_core.\u_rx.$neg$rtl/uart_rx.v:0$51 ($neg).
-  creating $macc model for $flatten\u_core.\u_tx.$add$rtl/uart_tx.v:108$24 ($add).
-  creating $macc model for $flatten\u_core.\u_tx.$add$rtl/uart_tx.v:68$17 ($add).
-  merging $macc model for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:20$4 into $flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:20$5.
-  creating $alu model for $macc $flatten\u_core.\u_tx.$add$rtl/uart_tx.v:108$24.
-  creating $alu model for $macc $flatten\u_core.\u_rx.$neg$rtl/uart_rx.v:0$51.
-  creating $alu model for $macc $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:72$44.
-  creating $alu model for $macc $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:39$27.
-  creating $alu model for $macc $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:112$61.
-  creating $alu model for $macc $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:37$9.
-  creating $alu model for $macc $flatten\u_core.\u_tx.$add$rtl/uart_tx.v:68$17.
-  creating $alu model for $macc $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:19$3.
-  creating $macc cell for $flatten\u_core.\u_baud.$sub$rtl/uart_baud_gen.v:20$5: $auto$alumacc.cc:365:replace_macc$1268
-  creating $alu model for $flatten\u_core.\u_baud.$ge$rtl/uart_baud_gen.v:21$6 ($ge): new $alu
-  creating $alu cell for $flatten\u_core.\u_baud.$ge$rtl/uart_baud_gen.v:21$6: $auto$alumacc.cc:485:replace_alu$1270
-  creating $alu cell for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:19$3: $auto$alumacc.cc:485:replace_alu$1283
-  creating $alu cell for $flatten\u_core.\u_tx.$add$rtl/uart_tx.v:68$17: $auto$alumacc.cc:485:replace_alu$1286
-  creating $alu cell for $flatten\u_core.\u_baud.$add$rtl/uart_baud_gen.v:37$9: $auto$alumacc.cc:485:replace_alu$1289
-  creating $alu cell for $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:112$61: $auto$alumacc.cc:485:replace_alu$1292
-  creating $alu cell for $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:39$27: $auto$alumacc.cc:485:replace_alu$1295
-  creating $alu cell for $flatten\u_core.\u_rx.$add$rtl/uart_rx.v:72$44: $auto$alumacc.cc:485:replace_alu$1298
-  creating $alu cell for $flatten\u_core.\u_rx.$neg$rtl/uart_rx.v:0$51: $auto$alumacc.cc:485:replace_alu$1301
-  creating $alu cell for $flatten\u_core.\u_tx.$add$rtl/uart_tx.v:108$24: $auto$alumacc.cc:485:replace_alu$1304
-  created 9 $alu and 1 $macc cells.
-
-8.14. Executing SHARE pass (SAT-based resource sharing).
-
-8.15. Executing OPT pass (performing simple optimizations).
-
-8.15.1. Executing OPT_EXPR pass (perform const folding).
+14.15.8. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
 
-8.15.2. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
+14.15.9. Rerunning OPT passes. (Maybe there is more to do..)
 
-8.15.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+14.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 Running muxtree optimizer on module \apb_uart..
   Creating internal representation of mux trees.
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~46 debug messages>
+<suppressed ~139 debug messages>
 
-8.15.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+14.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \apb_uart.
 Performed a total of 0 changes.
 
-8.15.5. Executing OPT_MERGE pass (detect identical cells).
+14.15.12. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\apb_uart'.
+Computing hashes of 368 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
 Removed a total of 0 cells.
 
-8.15.6. Executing OPT_DFF pass (perform DFF optimizations).
+14.15.13. Executing OPT_DFF pass (perform DFF optimizations).
 
-8.15.7. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-Removed 1 unused cells and 2 unused wires.
-<suppressed ~2 debug messages>
-
-8.15.8. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-
-8.15.9. Rerunning OPT passes. (Maybe there is more to do..)
-
-8.15.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \apb_uart..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~46 debug messages>
-
-8.15.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \apb_uart.
-Performed a total of 0 changes.
-
-8.15.12. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
-
-8.15.13. Executing OPT_DFF pass (perform DFF optimizations).
-
-8.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.15.14. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
 
-8.15.15. Executing OPT_EXPR pass (perform const folding).
+14.15.15. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
 
-8.15.16. Finished OPT passes. (There is nothing left to do.)
+14.15.16. Finished fast OPT passes. (There is nothing left to do.)
 
-8.16. Executing MEMORY pass.
+14.16. Executing MEMORY pass.
 
-8.16.1. Executing OPT_MEM pass (optimize memories).
+14.16.1. Executing OPT_MEM pass (optimize memories).
 Performed a total of 0 transformations.
 
-8.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+14.16.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
 Performed a total of 0 transformations.
 
-8.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+14.16.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
 
-8.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+14.16.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
 
-8.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+14.16.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
 
-8.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.16.6. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
 
-8.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+14.16.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
 
-8.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+14.16.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
 Performed a total of 0 transformations.
 
-8.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.16.9. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
 
-8.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+14.16.10. Executing MEMORY_COLLECT pass (generating $mem cells).
 
-8.17. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.17. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
 
-8.18. Executing OPT pass (performing simple optimizations).
+14.18. Executing OPT pass (performing simple optimizations).
 
-8.18.1. Executing OPT_EXPR pass (perform const folding).
+14.18.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
-<suppressed ~78 debug messages>
+<suppressed ~40 debug messages>
 
-8.18.2. Executing OPT_MERGE pass (detect identical cells).
+14.18.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
-
-8.18.3. Executing OPT_DFF pass (perform DFF optimizations).
-
-8.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-Removed 0 unused cells and 58 unused wires.
-<suppressed ~1 debug messages>
-
-8.18.5. Finished fast OPT passes.
-
-8.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
-
-8.20. Executing OPT pass (performing simple optimizations).
-
-8.20.1. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-<suppressed ~4 debug messages>
-
-8.20.2. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
-
-8.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \apb_uart..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~41 debug messages>
-
-8.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \apb_uart.
-    Consolidated identical input bits for $mux cell $flatten\u_core.$procmux$173:
-      Old ports: A=0, B={ 16'0000000000000000 $auto$wreduce.cc:461:run$1267 [15:0] }, Y=\prdata
-      New ports: A=16'0000000000000000, B=$auto$wreduce.cc:461:run$1267 [15:0], Y=\prdata [15:0]
-      New connections: \prdata [31:16] = 16'0000000000000000
-    New ctrl vector for $pmux cell $flatten\u_core.\u_rx.$procmux$388: \u_core.u_rx.state [3]
-    New ctrl vector for $pmux cell $flatten\u_core.\u_rx.$procmux$443: \u_core.u_rx.state [1]
-    New ctrl vector for $pmux cell $flatten\u_core.\u_tx.$procmux$563: \u_core.u_tx.state [4]
-    New ctrl vector for $pmux cell $flatten\u_core.\u_tx.$procmux$660: { \u_core.u_tx.state [3:2] \u_core.u_tx.state [5] }
-    Consolidated identical input bits for $pmux cell $flatten\u_core.\u_tx.$procmux$682:
-      Old ports: A=8'11111111, B=24'000111110011111101111111, Y=\u_core.u_tx.mask
-      New ports: A=3'111, B=9'000001011, Y=\u_core.u_tx.mask [7:5]
-      New connections: \u_core.u_tx.mask [4:0] = 5'11111
-  Optimizing cells in module \apb_uart.
-Performed a total of 6 changes.
-
-8.20.5. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
-Removed a total of 0 cells.
-
-8.20.6. Executing OPT_SHARE pass.
-
-8.20.7. Executing OPT_DFF pass (perform DFF optimizations).
-
-8.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
-Finding unused cells or wires in module \apb_uart..
-Removed 0 unused cells and 2 unused wires.
-<suppressed ~1 debug messages>
-
-8.20.9. Executing OPT_EXPR pass (perform const folding).
-Optimizing module apb_uart.
-<suppressed ~8 debug messages>
-
-8.20.10. Rerunning OPT passes. (Maybe there is more to do..)
-
-8.20.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module \apb_uart..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-Removed 0 multiplexer ports.
-<suppressed ~41 debug messages>
-
-8.20.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
-  Optimizing cells in module \apb_uart.
-Performed a total of 0 changes.
-
-8.20.13. Executing OPT_MERGE pass (detect identical cells).
-Finding identical cells in module `\apb_uart'.
+Computing hashes of 338 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 337 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
 <suppressed ~3 debug messages>
 Removed a total of 1 cells.
 
-8.20.14. Executing OPT_SHARE pass.
+14.18.3. Executing OPT_DFF pass (perform DFF optimizations).
 
-8.20.15. Executing OPT_DFF pass (perform DFF optimizations).
-
-8.20.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.18.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
-Removed 0 unused cells and 6 unused wires.
+Removed 0 unused cells and 33 unused wires.
 <suppressed ~1 debug messages>
 
-8.20.17. Executing OPT_EXPR pass (perform const folding).
+14.18.5. Finished fast OPT passes.
+
+14.19. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+14.20. Executing OPT pass (performing simple optimizations).
+
+14.20.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
+<suppressed ~3 debug messages>
 
-8.20.18. Rerunning OPT passes. (Maybe there is more to do..)
+14.20.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 337 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
 
-8.20.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+14.20.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
 Running muxtree optimizer on module \apb_uart..
   Creating internal representation of mux trees.
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~40 debug messages>
+<suppressed ~94 debug messages>
 
-8.20.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+14.20.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \apb_uart.
+    Consolidated identical input bits for $mux cell $flatten\u_core.\u_rx.\u_ctrl.$procmux$486:
+      Old ports: A=3'101, B=3'000, Y=$flatten\u_core.\u_rx.\u_ctrl.$11\state_nx[2:0]
+      New ports: A=1'1, B=1'0, Y=$flatten\u_core.\u_rx.\u_ctrl.$11\state_nx[2:0] [0]
+      New connections: $flatten\u_core.\u_rx.\u_ctrl.$11\state_nx[2:0] [2:1] = { $flatten\u_core.\u_rx.\u_ctrl.$11\state_nx[2:0] [0] 1'0 }
+    Consolidated identical input bits for $mux cell $flatten\u_core.\u_rx.\u_ctrl.$procmux$509:
+      Old ports: A={ 2'10 \u_core.u_rx.u_ctrl.bit_end }, B=3'000, Y=$flatten\u_core.\u_rx.\u_ctrl.$9\state_nx[2:0]
+      New ports: A={ 1'1 \u_core.u_rx.u_ctrl.bit_end }, B=2'00, Y={ $flatten\u_core.\u_rx.\u_ctrl.$9\state_nx[2:0] [2] $flatten\u_core.\u_rx.\u_ctrl.$9\state_nx[2:0] [0] }
+      New connections: $flatten\u_core.\u_rx.\u_ctrl.$9\state_nx[2:0] [1] = 1'0
+    Consolidated identical input bits for $mux cell $flatten\u_core.\u_rx.\u_ctrl.$procmux$520:
+      Old ports: A=3'011, B=3'100, Y=$flatten\u_core.\u_rx.\u_ctrl.$8\state_nx[2:0]
+      New ports: A=2'01, B=2'10, Y={ $flatten\u_core.\u_rx.\u_ctrl.$8\state_nx[2:0] [2] $flatten\u_core.\u_rx.\u_ctrl.$8\state_nx[2:0] [0] }
+      New connections: $flatten\u_core.\u_rx.\u_ctrl.$8\state_nx[2:0] [1] = $flatten\u_core.\u_rx.\u_ctrl.$8\state_nx[2:0] [0]
+    Consolidated identical input bits for $mux cell $flatten\u_core.\u_rx.\u_ctrl.$procmux$533:
+      Old ports: A=3'100, B=3'011, Y=$flatten\u_core.\u_rx.\u_ctrl.$7\state_nx[2:0]
+      New ports: A=2'10, B=2'01, Y={ $flatten\u_core.\u_rx.\u_ctrl.$7\state_nx[2:0] [2] $flatten\u_core.\u_rx.\u_ctrl.$7\state_nx[2:0] [0] }
+      New connections: $flatten\u_core.\u_rx.\u_ctrl.$7\state_nx[2:0] [1] = $flatten\u_core.\u_rx.\u_ctrl.$7\state_nx[2:0] [0]
+    Consolidated identical input bits for $mux cell $flatten\u_core.\u_rx.\u_ctrl.$procmux$576:
+      Old ports: A={ 1'0 $auto$wreduce.cc:514:run$1061 [1:0] }, B=3'000, Y=$flatten\u_core.\u_rx.\u_ctrl.$4\state_nx[2:0]
+      New ports: A=$auto$wreduce.cc:514:run$1061 [1:0], B=2'00, Y=$flatten\u_core.\u_rx.\u_ctrl.$4\state_nx[2:0] [1:0]
+      New connections: $flatten\u_core.\u_rx.\u_ctrl.$4\state_nx[2:0] [2] = 1'0
+    Consolidated identical input bits for $mux cell $flatten\u_core.\u_tx.\u_ctrl.$procmux$657:
+      Old ports: A=3'110, B=3'000, Y=$flatten\u_core.\u_tx.\u_ctrl.$11\state_nx[2:0]
+      New ports: A=1'1, B=1'0, Y=$flatten\u_core.\u_tx.\u_ctrl.$11\state_nx[2:0] [1]
+      New connections: { $flatten\u_core.\u_tx.\u_ctrl.$11\state_nx[2:0] [2] $flatten\u_core.\u_tx.\u_ctrl.$11\state_nx[2:0] [0] } = { $flatten\u_core.\u_tx.\u_ctrl.$11\state_nx[2:0] [1] 1'0 }
+    Consolidated identical input bits for $mux cell $flatten\u_core.\u_tx.\u_ctrl.$procmux$668:
+      Old ports: A=3'000, B=3'110, Y=$flatten\u_core.\u_tx.\u_ctrl.$10\state_nx[2:0]
+      New ports: A=1'0, B=1'1, Y=$flatten\u_core.\u_tx.\u_ctrl.$10\state_nx[2:0] [1]
+      New connections: { $flatten\u_core.\u_tx.\u_ctrl.$10\state_nx[2:0] [2] $flatten\u_core.\u_tx.\u_ctrl.$10\state_nx[2:0] [0] } = { $flatten\u_core.\u_tx.\u_ctrl.$10\state_nx[2:0] [1] 1'0 }
+    Consolidated identical input bits for $pmux cell $flatten\u_core.\u_tx.\u_dp.$procmux$651:
+      Old ports: A=8'11111111, B=24'000111110011111101111111, Y=\u_core.u_tx.u_dp.mask
+      New ports: A=3'111, B=9'000001011, Y=\u_core.u_tx.u_dp.mask [7:5]
+      New connections: \u_core.u_tx.u_dp.mask [4:0] = 5'11111
+  Optimizing cells in module \apb_uart.
+Performed a total of 8 changes.
+
+14.20.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 337 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 336 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+14.20.6. Executing OPT_SHARE pass.
+
+14.20.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+14.20.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+<suppressed ~8 debug messages>
+
+14.20.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.20.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \apb_uart..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~93 debug messages>
+
+14.20.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \apb_uart.
 Performed a total of 0 changes.
 
-8.20.21. Executing OPT_MERGE pass (detect identical cells).
+14.20.13. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\apb_uart'.
+Computing hashes of 335 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
 Removed a total of 0 cells.
 
-8.20.22. Executing OPT_SHARE pass.
+14.20.14. Executing OPT_SHARE pass.
 
-8.20.23. Executing OPT_DFF pass (perform DFF optimizations).
+14.20.15. Executing OPT_DFF pass (perform DFF optimizations).
 
-8.20.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.20.16. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
 
-8.20.25. Executing OPT_EXPR pass (perform const folding).
+14.20.17. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
 
-8.20.26. Finished OPT passes. (There is nothing left to do.)
+14.20.18. Rerunning OPT passes. (Maybe there is more to do..)
 
-8.21. Executing TECHMAP pass (map to technology primitives).
+14.20.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \apb_uart..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~93 debug messages>
 
-8.21.1. Executing Verilog-2005 frontend: /home/long/oss-cad-suite/lib/../share/yosys/techmap.v
-Parsing Verilog input from `/home/long/oss-cad-suite/lib/../share/yosys/techmap.v' to AST representation.
+14.20.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \apb_uart.
+Performed a total of 0 changes.
+
+14.20.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\apb_uart'.
+Computing hashes of 335 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Removed a total of 0 cells.
+
+14.20.22. Executing OPT_SHARE pass.
+
+14.20.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.20.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \apb_uart..
+
+14.20.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module apb_uart.
+
+14.20.26. Finished fast OPT passes. (There is nothing left to do.)
+
+14.21. Executing TECHMAP pass (map to technology primitives).
+
+14.21.1. Executing Verilog-2005 frontend: /nix/store/f1q0w7rd0a4ny4hqvfxlhs4cmariidcy-yosys-0.62/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/nix/store/f1q0w7rd0a4ny4hqvfxlhs4cmariidcy-yosys-0.62/bin/../share/yosys/techmap.v' to AST representation.
 Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
 Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
 Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
@@ -1125,221 +1186,185 @@ Generating RTLIL representation for module `\_90_lcu_brent_kung'.
 Generating RTLIL representation for module `\_90_alu'.
 Generating RTLIL representation for module `\_90_macc'.
 Generating RTLIL representation for module `\_90_alumacc'.
-Generating RTLIL representation for module `\$__div_mod_u'.
-Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
 Generating RTLIL representation for module `\_90_div'.
 Generating RTLIL representation for module `\_90_mod'.
-Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `$__div_mod_floor'.
 Generating RTLIL representation for module `\_90_divfloor'.
 Generating RTLIL representation for module `\_90_modfloor'.
 Generating RTLIL representation for module `\_90_pow'.
 Generating RTLIL representation for module `\_90_pmux'.
 Generating RTLIL representation for module `\_90_demux'.
 Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
 Successfully finished Verilog frontend.
 
-8.21.2. Continuing TECHMAP pass.
+14.21.2. Continuing TECHMAP pass.
 Using extmapper simplemap for cells of type $and.
-Using extmapper simplemap for cells of type $adff.
-Using extmapper simplemap for cells of type $eq.
-Using extmapper simplemap for cells of type $reduce_or.
-Using extmapper simplemap for cells of type $logic_not.
-Using extmapper simplemap for cells of type $reduce_and.
-Using extmapper simplemap for cells of type $ne.
+Using template $paramod$32a7b7b86c07519b7537abc18e96f0331f97914d\_90_alu for cells of type $alu.
+Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
+Using template $paramod$6831557730818fb92b11a295f9eb33ff8fa62af1\_90_alu for cells of type $alu.
+Using template $paramod$b85fbb3374a1d9ba7ee4f4d6323c30f939df3ada\_90_alu for cells of type $alu.
 Using extmapper simplemap for cells of type $reduce_bool.
 Using extmapper simplemap for cells of type $adffe.
-Using extmapper simplemap for cells of type $not.
-Using extmapper maccmap for cells of type $macc.
-  add \u_core.baud [11:0] (12 bits, unsigned)
-  add 13'1111111111111 (13 bits, unsigned)
-  add bits \u_core.u_baud.sum [4] (1 bits)
-  packed 1 (1) bits / 1 words into adder tree
-Using extmapper simplemap for cells of type $or.
-Using extmapper simplemap for cells of type $logic_and.
-Using extmapper simplemap for cells of type $logic_or.
-Using template $paramod$025d767fc934a3e7d59a671de523743ebaa07759\_90_alu for cells of type $alu.
-Using template $paramod$3ef7d3dd227da7627a99c5e5a6a4deb817573e39\_90_alu for cells of type $alu.
-Using template $paramod$constmap:82d13b1faa4b21cb1487e5b4ddefba1164cb15a1$paramod$40ccfd5a7f1418017a9af25543d0c43a198b5946\_90_shift_shiftx for cells of type $shift.
-Analyzing pattern of constant bits for this cell:
-Creating constmapped module `$paramod$constmap:9d7c541a436e2c9bb59914d3a53cc61c099f37b0$paramod$40ccfd5a7f1418017a9af25543d0c43a198b5946\_90_shift_shiftx'.
-
-8.21.12. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
-Running muxtree optimizer on module $paramod$constmap:9d7c541a436e2c9bb59914d3a53cc61c099f37b0$paramod$40ccfd5a7f1418017a9af25543d0c43a198b5946\_90_shift_shiftx..
-  Creating internal representation of mux trees.
-  Evaluating internal representation of mux trees.
-  Analyzing evaluation results.
-    dead port 2/2 on $mux $procmux$2035.
-    dead port 2/2 on $mux $procmux$2029.
-    dead port 2/2 on $mux $procmux$2023.
-Removed 3 multiplexer ports.
-<suppressed ~351 debug messages>
-
-8.21.13. Executing OPT_EXPR pass (perform const folding).
-Optimizing module $paramod$constmap:9d7c541a436e2c9bb59914d3a53cc61c099f37b0$paramod$40ccfd5a7f1418017a9af25543d0c43a198b5946\_90_shift_shiftx.
-<suppressed ~2 debug messages>
-Removed 0 unused cells and 9 unused wires.
-Using template $paramod$constmap:9d7c541a436e2c9bb59914d3a53cc61c099f37b0$paramod$40ccfd5a7f1418017a9af25543d0c43a198b5946\_90_shift_shiftx for cells of type $shift.
-Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $adff.
 Using extmapper simplemap for cells of type $mux.
-Using template $paramod$d066be84df89d36f73a08cc506728c5d3fb9157b\_90_alu for cells of type $alu.
-Using template $paramod$8f780356cb6cdb52f6a744190131b65634639c4e\_90_alu for cells of type $alu.
-Using extmapper simplemap for cells of type $reduce_xor.
-Using template $paramod$d629d85c8826a74239b9178d1930215a43b0ceb0\_90_pmux for cells of type $pmux.
+Using template $paramod$57f63e8a3282e053be0430389b09fa050ac7dca0\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod$constmap:1b6115d36d46c0296d0024e3e3623593810ba834$paramod$3b3a66a7766bf28794ddcd35314b025da1fe57c8\_90_shift_ops_shr_shl_sshl_sshr for cells of type $shl.
+Using template $paramod$a285b5a57fe61eabc57c91b8c412748ee1151a85\_90_pmux for cells of type $pmux.
 Using template $paramod$85df5dc01c7df96a7d8e5f1fdf76ce9ac452af63\_90_pmux for cells of type $pmux.
-Using template $paramod$b85fbb3374a1d9ba7ee4f4d6323c30f939df3ada\_90_alu for cells of type $alu.
+Using template $paramod$constmap:ee5af906ae0d3d414c6a0471604c553ef70c8e09$paramod$92adee9538f2381d8e5006822c900eb986d754e8\_90_shift_shiftx for cells of type $shiftx.
+Using extmapper simplemap for cells of type $reduce_xor.
+Using extmapper simplemap for cells of type $ne.
 Using template $paramod$fb2ccc7567b9f572f99303d62bd705e69acf8cd5\_90_pmux for cells of type $pmux.
-Using template $paramod$32a7b7b86c07519b7537abc18e96f0331f97914d\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_or.
 Using extmapper simplemap for cells of type $pos.
-Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
-Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001100 for cells of type $lcu.
-Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001101 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000011 for cells of type $fa.
 Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000011 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000100 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000101 for cells of type $fa.
 Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000101 for cells of type $lcu.
-Using template $paramod$2780480d52179e2db572a6e5133edf36e733d32e\_90_alu for cells of type $alu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001100 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001100 for cells of type $lcu.
 No more expansions possible.
-<suppressed ~1268 debug messages>
+<suppressed ~1570 debug messages>
 
-8.22. Executing OPT pass (performing simple optimizations).
+14.22. Executing OPT pass (performing simple optimizations).
 
-8.22.1. Executing OPT_EXPR pass (perform const folding).
+14.22.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
-<suppressed ~653 debug messages>
+<suppressed ~440 debug messages>
 
-8.22.2. Executing OPT_MERGE pass (detect identical cells).
+14.22.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\apb_uart'.
-<suppressed ~435 debug messages>
-Removed a total of 145 cells.
+Computing hashes of 1054 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 985 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 978 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+<suppressed ~228 debug messages>
+Removed a total of 76 cells.
 
-8.22.3. Executing OPT_DFF pass (perform DFF optimizations).
+14.22.3. Executing OPT_DFF pass (perform DFF optimizations).
 
-8.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.22.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
-Removed 55 unused cells and 717 unused wires.
-<suppressed ~56 debug messages>
+Removed 37 unused cells and 580 unused wires.
+<suppressed ~38 debug messages>
 
-8.22.5. Finished fast OPT passes.
+14.22.5. Finished fast OPT passes.
 
-8.23. Executing ABC pass (technology mapping using ABC).
+14.23. Executing ABC pass (technology mapping using ABC).
 
-8.23.1. Extracting gate netlist of module `\apb_uart' to `<abc-temp-dir>/input.blif'..
-Extracted 1050 gates and 1202 wires to a netlist network with 150 inputs and 145 outputs.
+14.23.1. Extracting gate netlist of module `\apb_uart' to `<abc-temp-dir>/input.blif'..
 
-8.23.1.1. Executing ABC.
-Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
-ABC: ABC command line: "source <abc-temp-dir>/abc.script".
-ABC: 
+14.23.1.1. Executed ABC.
+Extracted 822 gates and 960 wires to a netlist network with 136 inputs and 126 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
 ABC: + read_blif <abc-temp-dir>/input.blif 
-ABC: + read_library <abc-temp-dir>/stdcells.genlib 
-ABC: Entered genlib library with 13 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + read_library /tmp/yosys-abc-uY8i5Y/stdcells.genlib 
 ABC: + strash 
 ABC: + dretime 
 ABC: + map 
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
-8.23.1.2. Re-integrating ABC results.
-ABC RESULTS:               XOR cells:       56
-ABC RESULTS:               NOT cells:       41
-ABC RESULTS:               NOR cells:       32
-ABC RESULTS:              NAND cells:       60
-ABC RESULTS:              XNOR cells:       15
-ABC RESULTS:             ORNOT cells:       40
-ABC RESULTS:               MUX cells:       48
-ABC RESULTS:            ANDNOT cells:      366
-ABC RESULTS:               AND cells:       22
-ABC RESULTS:                OR cells:      237
-ABC RESULTS:        internal signals:      907
-ABC RESULTS:           input signals:      150
-ABC RESULTS:          output signals:      145
+14.23.1.2. Re-integrating ABC results.
+ABC RESULTS:               AND cells:       24
+ABC RESULTS:            ANDNOT cells:      284
+ABC RESULTS:               MUX cells:       41
+ABC RESULTS:              NAND cells:       35
+ABC RESULTS:               NOR cells:       23
+ABC RESULTS:               NOT cells:       15
+ABC RESULTS:                OR cells:      178
+ABC RESULTS:             ORNOT cells:       44
+ABC RESULTS:              XNOR cells:       13
+ABC RESULTS:               XOR cells:       29
+ABC RESULTS:        internal signals:      698
+ABC RESULTS:           input signals:      136
+ABC RESULTS:          output signals:      126
 Removing temp directory.
+Removing global temp directory.
 
-8.24. Executing OPT pass (performing simple optimizations).
+14.24. Executing OPT pass (performing simple optimizations).
 
-8.24.1. Executing OPT_EXPR pass (perform const folding).
+14.24.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module apb_uart.
-<suppressed ~21 debug messages>
 
-8.24.2. Executing OPT_MERGE pass (detect identical cells).
+14.24.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\apb_uart'.
-<suppressed ~9 debug messages>
-Removed a total of 3 cells.
+Computing hashes of 805 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 801 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+Computing hashes of 800 cells of `\apb_uart'.
+Finding duplicate cells in `\apb_uart'.
+<suppressed ~15 debug messages>
+Removed a total of 5 cells.
 
-8.24.3. Executing OPT_DFF pass (perform DFF optimizations).
+14.24.3. Executing OPT_DFF pass (perform DFF optimizations).
 
-8.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+14.24.4. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
-Removed 1 unused cells and 756 unused wires.
-<suppressed ~35 debug messages>
+Removed 0 unused cells and 658 unused wires.
+<suppressed ~123 debug messages>
 
-8.24.5. Finished fast OPT passes.
+14.24.5. Finished fast OPT passes.
 
-8.25. Executing HIERARCHY pass (managing design hierarchy).
+14.25. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `apb_uart'. Setting top module to apb_uart.
 
-8.25.1. Analyzing design hierarchy..
+14.25.1. Analyzing design hierarchy..
 Top module:  \apb_uart
 
-8.25.2. Analyzing design hierarchy..
+14.25.2. Analyzing design hierarchy..
 Top module:  \apb_uart
 Removed 0 unused modules.
 
-8.26. Printing statistics.
+14.26. Printing statistics.
 
 === apb_uart ===
 
-   Number of wires:               1025
-   Number of wire bits:           1319
-   Number of public wires:         129
-   Number of public wire bits:     423
-   Number of ports:                 16
-   Number of port bits:             92
-   Number of memories:               0
-   Number of memory bits:            0
-   Number of processes:              0
-   Number of cells:               1041
-     $_ANDNOT_                     366
-     $_AND_                         22
-     $_DFFE_PN0P_                   71
-     $_DFFE_PN1P_                    7
-     $_DFF_PN0_                     37
-     $_DFF_PN1_                      7
-     $_MUX_                         48
-     $_NAND_                        60
-     $_NOR_                         29
-     $_NOT_                         40
-     $_ORNOT_                       40
-     $_OR_                         237
-     $_XNOR_                        15
-     $_XOR_                         56
-     $scopeinfo                      6
+        +----------Local Count, excluding submodules.
+        | 
+      855 wires
+     1504 wire bits
+      209 public wires
+      847 public wire bits
+       16 ports
+       92 port bits
+      800 cells
+      284   $_ANDNOT_
+       24   $_AND_
+       72   $_DFFE_PN0P_
+        7   $_DFFE_PN1P_
+       24   $_DFF_PN0_
+        4   $_DFF_PN1_
+       41   $_MUX_
+       35   $_NAND_
+       21   $_NOR_
+       14   $_NOT_
+       44   $_ORNOT_
+      176   $_OR_
+       13   $_XNOR_
+       29   $_XOR_
+       12   $scopeinfo
 
-8.27. Executing CHECK pass (checking for obvious problems).
+14.27. Executing CHECK pass (checking for obvious problems).
 Checking module apb_uart...
 Found and reported 0 problems.
 
-9. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfbbn_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfbbn_2' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfrtn_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfbbp_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfrbp_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfrbp_2' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfrtp_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfrtp_2' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfrtp_4' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfsbp_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfsbp_2' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfstp_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfstp_2' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfstp_4' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfxbp_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfxbp_2' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfxtp_1' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfxtp_2' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sdfxtp_4' because it does not contain ff output 'IQ' - skipping.
-Warning: Inference failed on expression '(D&DE&!SCE)|(IQ&!DE&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sedfxbp_1' because it does not evaluate to an enable flop - skipping.
-Warning: Inference failed on expression '(D&DE&!SCE)|(IQ&!DE&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sedfxbp_2' because it does not evaluate to an enable flop - skipping.
-Warning: Inference failed on expression '(D&DE&!SCE)|(IQ&!DE&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sedfxtp_1' because it does not evaluate to an enable flop - skipping.
-Warning: Inference failed on expression '(D&DE&!SCE)|(IQ&!DE&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sedfxtp_2' because it does not evaluate to an enable flop - skipping.
-Warning: Inference failed on expression '(D&DE&!SCE)|(IQ&!DE&!SCE)|(SCD&SCE)' in next_state attribute of cell 'sky130_fd_sc_hd__sedfxtp_4' because it does not evaluate to an enable flop - skipping.
+15. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
   cell sky130_fd_sc_hd__dfxtp_1 (noninv, pins=3, area=20.02) is a direct match for cell type $_DFF_P_.
   cell sky130_fd_sc_hd__dfrtn_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_NN0_.
   cell sky130_fd_sc_hd__dfrtp_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_PN0_.
@@ -1371,23 +1396,23 @@ Warning: Inference failed on expression '(D&DE&!SCE)|(IQ&!DE&!SCE)|(SCD&SCE)' in
     unmapped dff cell: $_DFFSR_PPN_
     unmapped dff cell: $_DFFSR_PPP_
 
-9.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+15.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~24 debug messages>
 Mapping DFF cells in module `\apb_uart':
-  mapped 108 $_DFF_PN0_ cells to \sky130_fd_sc_hd__dfrtp_1 cells.
-  mapped 14 $_DFF_PN1_ cells to \sky130_fd_sc_hd__dfstp_2 cells.
+  mapped 96 $_DFF_PN0_ cells to \sky130_fd_sc_hd__dfrtp_1 cells.
+  mapped 11 $_DFF_PN1_ cells to \sky130_fd_sc_hd__dfstp_2 cells.
 
-10. Executing ABC pass (technology mapping using ABC).
+16. Executing ABC pass (technology mapping using ABC).
 
-10.1. Extracting gate netlist of module `\apb_uart' to `<abc-temp-dir>/input.blif'..
-Extracted 991 gates and 1142 wires to a netlist network with 151 inputs and 135 outputs.
+16.1. Extracting gate netlist of module `\apb_uart' to `<abc-temp-dir>/input.blif'..
 
-10.1.1. Executing ABC.
-Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
-ABC: ABC command line: "source <abc-temp-dir>/abc.script".
-ABC: 
+16.1.1. Executed ABC.
+Extracted 760 gates and 897 wires to a netlist network with 137 inputs and 121 outputs.
+Running ABC script: <abc-temp-dir>/abc.script
+ABC: ======== ABC command line "source <abc-temp-dir>/abc.script"
 ABC: + read_blif <abc-temp-dir>/input.blif 
-ABC: + read_lib -w /home/long/Workspace/UART_FINAL/abp_uart_spi/syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib 
-ABC: Parsing finished successfully.  Parsing time =     0.08 sec
+ABC: + read_lib -w /p/syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.18 sec
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_12" without logic function.
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_3" without logic function.
 ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_4" without logic function.
@@ -1482,9 +1507,9 @@ ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_2
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_1".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_2".
 ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_4".
-ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/home/long/Workspace/UART_FINAL/abp_uart_spi/syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib" has 334 cells (94 skipped: 63 seq; 13 tri-state; 18 no func; 0 dont_use).  Time =     0.13 sec
-ABC: Memory =   19.85 MB. Time =     0.13 sec
-ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
+ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/p/syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib" has 334 cells (94 skipped: 63 seq; 13 tri-state; 18 no func; 0 dont_use; 0 with 2 outputs; 0 with 3+ outputs).  Time =     0.21 sec
+ABC: Memory =   20.01 MB. Time =     0.21 sec
+ABC: Warning: Detected 9 multi-output cells (for example, "sky130_fd_sc_hd__fa_1").
 ABC: + strash 
 ABC: + &get -n 
 ABC: + &fraig -x 
@@ -1501,144 +1526,142 @@ ABC: + &nf -D 40000
 ABC: + &put 
 ABC: + write_blif <abc-temp-dir>/output.blif 
 
-10.1.2. Re-integrating ABC results.
-ABC RESULTS:   sky130_fd_sc_hd__clkinv_1 cells:       13
-ABC RESULTS:   sky130_fd_sc_hd__o2111ai_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__or3b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__a31o_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__maj3_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__a2111oi_0 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__a2bb2oi_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__o22a_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__o22ai_1 cells:        3
-ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        3
-ABC RESULTS:   sky130_fd_sc_hd__nor4b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        5
+16.1.2. Re-integrating ABC results.
+ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a21o_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       30
+ABC RESULTS:   sky130_fd_sc_hd__a221oi_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__a222oi_1 cells:        8
+ABC RESULTS:   sky130_fd_sc_hd__a22o_1 cells:       37
+ABC RESULTS:   sky130_fd_sc_hd__a22oi_1 cells:        8
+ABC RESULTS:   sky130_fd_sc_hd__a2bb2oi_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a311oi_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:       12
 ABC RESULTS:   sky130_fd_sc_hd__a32o_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__and3b_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__a222oi_1 cells:       10
-ABC RESULTS:   sky130_fd_sc_hd__a2bb2o_1 cells:        4
-ABC RESULTS:   sky130_fd_sc_hd__a21boi_0 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        7
-ABC RESULTS:   sky130_fd_sc_hd__o31ai_1 cells:        4
-ABC RESULTS:   sky130_fd_sc_hd__o21bai_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__o41ai_1 cells:        4
-ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:        7
-ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        9
-ABC RESULTS:   sky130_fd_sc_hd__nand3b_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:       10
-ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:       23
-ABC RESULTS:   sky130_fd_sc_hd__and3_1 cells:       17
-ABC RESULTS:   sky130_fd_sc_hd__a22oi_1 cells:       16
-ABC RESULTS:   sky130_fd_sc_hd__a32oi_1 cells:        1
-ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:       15
-ABC RESULTS:   sky130_fd_sc_hd__o311ai_0 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:       26
-ABC RESULTS:   sky130_fd_sc_hd__o221a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a41o_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a41oi_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__and3_1 cells:       20
+ABC RESULTS:   sky130_fd_sc_hd__and3b_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__and4_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__clkinv_1 cells:       11
+ABC RESULTS:   sky130_fd_sc_hd__lpflow_inputiso1p_1 cells:        9
+ABC RESULTS:   sky130_fd_sc_hd__lpflow_isobufsrc_1 cells:       10
+ABC RESULTS:   sky130_fd_sc_hd__maj3_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:       13
+ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       45
+ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:       17
+ABC RESULTS:   sky130_fd_sc_hd__nand3b_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        5
 ABC RESULTS:   sky130_fd_sc_hd__nand4b_1 cells:        2
-ABC RESULTS:   sky130_fd_sc_hd__mux2_1 cells:        8
-ABC RESULTS:   sky130_fd_sc_hd__a211oi_1 cells:        6
-ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:       13
-ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:       54
-ABC RESULTS:   sky130_fd_sc_hd__lpflow_inputiso1p_1 cells:        6
-ABC RESULTS:   sky130_fd_sc_hd__nand2b_1 cells:       13
-ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:        5
-ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        6
-ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:       60
-ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:       37
-ABC RESULTS:   sky130_fd_sc_hd__lpflow_isobufsrc_1 cells:       16
-ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       75
-ABC RESULTS:   sky130_fd_sc_hd__a22o_1 cells:       31
-ABC RESULTS:        internal signals:      856
-ABC RESULTS:           input signals:      151
-ABC RESULTS:          output signals:      135
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:       52
+ABC RESULTS:   sky130_fd_sc_hd__nor2b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:       40
+ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:       10
+ABC RESULTS:   sky130_fd_sc_hd__nor4b_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__o2111ai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:       16
+ABC RESULTS:   sky130_fd_sc_hd__o21bai_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o22ai_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o2bb2ai_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__o31ai_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__or3b_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__or4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__or4b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:       21
+ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:        9
+ABC RESULTS:        internal signals:      639
+ABC RESULTS:           input signals:      137
+ABC RESULTS:          output signals:      121
 Removing temp directory.
+Removing global temp directory.
 
-11. Executing HILOMAP pass (mapping to constant drivers).
+17. Executing HILOMAP pass (mapping to constant drivers).
 
-12. Executing SETUNDEF pass (replace undef values with defined constants).
+18. Executing SETUNDEF pass (replace undef values with defined constants).
 
-13. Executing OPT_CLEAN pass (remove unused cells and wires).
+19. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \apb_uart..
-Removed 31 unused cells and 1262 unused wires.
-<suppressed ~110 debug messages>
+Removed 100 unused cells and 1155 unused wires.
+<suppressed ~254 debug messages>
 
-14. Printing statistics.
+20. Printing statistics.
 
 === apb_uart ===
 
-   Number of wires:                564
-   Number of wire bits:            731
-   Number of public wires:          51
-   Number of public wire bits:     218
-   Number of ports:                 16
-   Number of port bits:             92
-   Number of memories:               0
-   Number of memory bits:            0
-   Number of processes:              0
-   Number of cells:                669
-     sky130_fd_sc_hd__a2111oi_0      1
-     sky130_fd_sc_hd__a211oi_1       6
-     sky130_fd_sc_hd__a21boi_0       1
-     sky130_fd_sc_hd__a21oi_1       54
-     sky130_fd_sc_hd__a222oi_1      10
-     sky130_fd_sc_hd__a22o_1        31
-     sky130_fd_sc_hd__a22oi_1       16
-     sky130_fd_sc_hd__a2bb2o_1       4
-     sky130_fd_sc_hd__a2bb2oi_1      1
-     sky130_fd_sc_hd__a31o_1         1
-     sky130_fd_sc_hd__a31oi_1       13
-     sky130_fd_sc_hd__a32o_1         2
-     sky130_fd_sc_hd__a32oi_1        1
-     sky130_fd_sc_hd__and2_0         7
-     sky130_fd_sc_hd__and3_1        17
-     sky130_fd_sc_hd__and3b_1        2
-     sky130_fd_sc_hd__clkinv_1      13
-     sky130_fd_sc_hd__conb_1        17
-     sky130_fd_sc_hd__dfrtp_1      108
-     sky130_fd_sc_hd__dfstp_2       14
-     sky130_fd_sc_hd__lpflow_inputiso1p_1      6
-     sky130_fd_sc_hd__lpflow_isobufsrc_1     16
-     sky130_fd_sc_hd__maj3_1         1
-     sky130_fd_sc_hd__mux2_1         8
-     sky130_fd_sc_hd__mux2i_1        5
-     sky130_fd_sc_hd__nand2_1       60
-     sky130_fd_sc_hd__nand2b_1      13
-     sky130_fd_sc_hd__nand3_1       15
-     sky130_fd_sc_hd__nand3b_1       1
-     sky130_fd_sc_hd__nand4_1        7
-     sky130_fd_sc_hd__nand4b_1       2
-     sky130_fd_sc_hd__nor2_1        75
-     sky130_fd_sc_hd__nor2b_1        1
-     sky130_fd_sc_hd__nor3_1        26
-     sky130_fd_sc_hd__nor3b_1        5
-     sky130_fd_sc_hd__nor4_1         9
-     sky130_fd_sc_hd__nor4b_1        1
-     sky130_fd_sc_hd__o2111ai_1      1
-     sky130_fd_sc_hd__o211ai_1       1
-     sky130_fd_sc_hd__o21a_1         3
-     sky130_fd_sc_hd__o21ai_0       37
-     sky130_fd_sc_hd__o21bai_1       1
-     sky130_fd_sc_hd__o221a_1        1
-     sky130_fd_sc_hd__o22a_1         2
-     sky130_fd_sc_hd__o22ai_1        3
-     sky130_fd_sc_hd__o311ai_0       2
-     sky130_fd_sc_hd__o31ai_1        4
-     sky130_fd_sc_hd__o41ai_1        4
-     sky130_fd_sc_hd__or3_1          6
-     sky130_fd_sc_hd__or3b_1         1
-     sky130_fd_sc_hd__xnor2_1       23
-     sky130_fd_sc_hd__xor2_1        10
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      461        - wires
+      624        - wire bits
+       56        - public wires
+      208        - public wire bits
+       16        - ports
+       92        - port bits
+      564 5.48E+03 cells
+        2   15.014   sky130_fd_sc_hd__a211oi_1
+        5   37.536   sky130_fd_sc_hd__a21o_1
+       30  150.144   sky130_fd_sc_hd__a21oi_1
+        3   26.275   sky130_fd_sc_hd__a221oi_1
+        8   80.077   sky130_fd_sc_hd__a222oi_1
+       37  324.061   sky130_fd_sc_hd__a22o_1
+        8   60.058   sky130_fd_sc_hd__a22oi_1
+        2   17.517   sky130_fd_sc_hd__a2bb2oi_1
+        1    8.758   sky130_fd_sc_hd__a311oi_1
+       12   75.072   sky130_fd_sc_hd__a31oi_1
+        2   20.019   sky130_fd_sc_hd__a32o_1
+        2   20.019   sky130_fd_sc_hd__a41o_1
+        2   17.517   sky130_fd_sc_hd__a41oi_1
+        3   18.768   sky130_fd_sc_hd__and2_0
+       20   125.12   sky130_fd_sc_hd__and3_1
+        3   26.275   sky130_fd_sc_hd__and3b_1
+        1    8.758   sky130_fd_sc_hd__and4_1
+       11    41.29   sky130_fd_sc_hd__clkinv_1
+       17   63.811   sky130_fd_sc_hd__conb_1
+       96  2.4E+03   sky130_fd_sc_hd__dfrtp_1
+       11  289.027   sky130_fd_sc_hd__dfstp_2
+        9   56.304   sky130_fd_sc_hd__lpflow_inputiso1p_1
+       10    62.56   sky130_fd_sc_hd__lpflow_isobufsrc_1
+        2   20.019   sky130_fd_sc_hd__maj3_1
+       13  130.125   sky130_fd_sc_hd__mux2i_1
+       45  168.912   sky130_fd_sc_hd__nand2_1
+        2   12.512   sky130_fd_sc_hd__nand2b_1
+       17   85.082   sky130_fd_sc_hd__nand3_1
+        3   22.522   sky130_fd_sc_hd__nand3b_1
+        5    31.28   sky130_fd_sc_hd__nand4_1
+        2   17.517   sky130_fd_sc_hd__nand4b_1
+       52  195.187   sky130_fd_sc_hd__nor2_1
+        1    6.256   sky130_fd_sc_hd__nor2b_1
+       40  200.192   sky130_fd_sc_hd__nor3_1
+        4   30.029   sky130_fd_sc_hd__nor3b_1
+       10    62.56   sky130_fd_sc_hd__nor4_1
+        3   26.275   sky130_fd_sc_hd__nor4b_1
+        1    8.758   sky130_fd_sc_hd__o2111ai_1
+        2   15.014   sky130_fd_sc_hd__o211ai_1
+        1    7.507   sky130_fd_sc_hd__o21a_1
+       16   80.077   sky130_fd_sc_hd__o21ai_0
+        2   15.014   sky130_fd_sc_hd__o21bai_1
+        2   12.512   sky130_fd_sc_hd__o22ai_1
+        4   35.034   sky130_fd_sc_hd__o2bb2ai_1
+        4   30.029   sky130_fd_sc_hd__o31ai_1
+        3   18.768   sky130_fd_sc_hd__or3_1
+        2   17.517   sky130_fd_sc_hd__or3b_1
+        2   15.014   sky130_fd_sc_hd__or4_1
+        1    10.01   sky130_fd_sc_hd__or4b_1
+       21  183.926   sky130_fd_sc_hd__xnor2_1
+        9   78.826   sky130_fd_sc_hd__xor2_1
 
-   Chip area for module '\apb_uart': 6297.289600
-     of which used for sequential elements: 3070.444800 (48.76%)
+   Chip area for module '\apb_uart': 5482.758400
+     of which used for sequential elements: 2691.331200 (49.09%)
 
-15. Executing Verilog backend.
+21. Executing Verilog backend.
 Dumping module `\apb_uart'.
 
-Warnings: 24 unique messages, 24 total
-End of script. Logfile hash: ca4093a331, CPU: user 0.76s system 0.02s, MEM: 45.17 MB peak
-Yosys 0.47+56 (git sha1 bbb6bbd12, clang++ 14.0.0-1ubuntu1.1 -fPIC -O3)
-Time spent: 38% 2x abc (0 sec), 11% 2x stat (0 sec), ...
+End of script. Logfile hash: 20bd546578, CPU: user 0.39s system 0.09s, MEM: 57.13 MB peak
+Yosys 0.62 (git sha1 7326bb7d6641500ecb285c291a54a662cb1e76cf, clang++ 21.1.2 -fPIC -O3)
+Time spent: 38% 2x abc (0 sec), 17% 1x dfflibmap (0 sec), ...

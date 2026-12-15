@@ -157,7 +157,7 @@ Diện tích chỉ tăng 13% sau P&R (`main`: +27%) vì cây clock và buffer ho
 | Buffer, inverter và diode antenna khác | 26 | 105.1 | 1.1% | 98.8 |
 | **Tổng** | **1 008** | **9 372.7** | **100%** | **11 676.2** |
 
-Số trong [../syn/out/stat.txt](../syn/out/stat.txt) (6 297 µm², chỉ `apb_uart`) là của RTL trước khi tối ưu; thư mục `syn/` chưa được chạy lại.
+Số trong [../syn/out/stat.txt](../syn/out/stat.txt) là của riêng module chấm điểm `apb_uart` (không có cầu SPI và wrapper TT): 564 cell, 5 483 µm², 107 flip-flop, chạy lại ngày 15/12/2026 bằng Yosys 0.62 và OpenSTA trong image LibreLane. `main` chạy cùng công cụ: 604 cell, 5 559 µm², 106 flip-flop. Chênh lệch nhỏ (−1.4%) vì phần giảm lớn nhất, thanh ghi dịch của cầu SPI, nằm ngoài `apb_uart`; `apb_uart` có thêm 1 flip-flop `first` của bộ sinh baud.
 
 ## Kiểm chứng sau layout
 

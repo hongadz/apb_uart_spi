@@ -609,26 +609,28 @@ Chạy lại bằng script trên cho số liệu khớp với báo cáo LibreLan
 
 | Corner | Ký sinh | Setup WNS (ns) | Hold WNS (ns) | TNS | Kết quả |
 |---|---|---|---|---|---|
-| `ss_100C_1v60` | max | +22.62 | +0.86 | 0 | Đạt |
-| `tt_025C_1v80` | nom | +23.17 | +0.32 | 0 | Đạt |
-| `ff_n40C_1v95` | min | +23.37 | +0.11 | 0 | Đạt |
+| `ss_100C_1v60` | max | +22.65 | +0.68 | 0 | Đạt |
+| `tt_025C_1v80` | nom | +23.19 | +0.24 | 0 | Đạt |
+| `ff_n40C_1v95` | min | +23.37 | +0.056 | 0 | Đạt |
 
-LibreLane kiểm tra đủ 9 tổ hợp (3 corner cell × 3 góc ký sinh). Xấu nhất là setup +22.62 ns (`max_ss_100C_1v60`) và hold +0.107 ns (`min_ff_n40C_1v95`). Số liệu là của lần chạy ngày 14/12/2026, sau khi tối ưu diện tích RTL.
+LibreLane kiểm tra đủ 9 tổ hợp (3 corner cell × 3 góc ký sinh). Xấu nhất là setup +22.65 ns (`max_ss_100C_1v60`) và hold +0.056 ns (`min_ff_n40C_1v95`). Số liệu là của lần chạy ngày 15/12/2026 trên nhánh `opt/rtl-area-v2` (RTL tối ưu lần 2, config flow đã tối ưu).
 
 So với trước layout (`apb_uart`, corner ss, `syn/out/sta.log`):
 
 | | Trước layout | Sau layout |
 |---|---|---|
-| Setup WNS (ss) | +19.85 ns | +22.62 ns |
-| Hold WNS (ss) | +0.21 ns | +0.86 ns |
-| Hold WNS (ff) | — | +0.107 ns |
-| Max slew | Vi phạm trên net `presetn` (slew 2.82 ns, giới hạn 1.5 ns) | 0 vi phạm |
+| Setup WNS (ss) | +18.80 ns | +22.65 ns |
+| Hold WNS (ss) | +0.21 ns | +0.68 ns |
+| Hold WNS (ff) | — | +0.056 ns |
+| Max slew | Vi phạm trên net `presetn` (slew 2.48 ns, giới hạn 1.5 ns) | 0 vi phạm |
+
+Cột "Trước layout" là `syn/` chạy lại ngày 15/12/2026 bằng Yosys 0.62 và OpenSTA trong image `ghcr.io/librelane/librelane:3.0.17` (`main` chạy cùng cách: setup +19.50 ns, hold +0.21 ns). Đường setup xấu nhất trước layout là `paddr` → `pslverr` (giải mã lỗi APB trong `apb_slave`/`uart_regs`).
 | Max cap | — | 0 vi phạm |
 
 Giải thích:
 - **Setup tốt hơn** dù có thêm trễ dây, vì SDC của Tiny Tapeout dùng uncertainty 0.25 ns thay cho 0.5 ns, và đường xấu nhất bây giờ là `spi_cs_n` → `spi_miso` (chỉ 1.07 ns logic), không còn là đường `paddr` → `prdata` của bus APB.
-- **Hold**: sau CTS skew khác 0 nên hold khó hơn. Trước khi sửa có 6 đường hold âm ở corner ff (−0.021 ns); resizer chèn 153 buffer delay nên hold đạt ở mọi corner.
-- **Max slew** của net reset (`presetn` trước layout, `rst_n` trong wrapper; nối tới 129 flip-flop có reset) được sửa bằng cây buffer trong bước repair design. Ở lần chạy đầu vẫn còn khoảng 170 vi phạm slew ở corner ss; phải loại cell delay yếu khỏi danh sách buffer (`EXTRA_EXCLUDED_CELLS`) và bật `RUN_POST_GRT_DESIGN_REPAIR` (xem [pd/README.md](pd/README.md#cấu-hình-đã-chỉnh)).
+- **Hold**: sau CTS skew khác 0 nên hold khó hơn. Trước khi sửa có 5 đường hold âm ở corner ff (−0.021 ns); resizer chèn 26 buffer delay nên hold đạt ở mọi corner (`main`: 153 buffer, với hold margin lớn hơn).
+- **Max slew** của net reset (`presetn` trước layout, `rst_n` trong wrapper; nối tới mọi flip-flop của thiết kế, 146 cái trong wrapper) được sửa bằng cây buffer trong bước repair design. Ở lần chạy đầu vẫn còn khoảng 170 vi phạm slew ở corner ss; phải loại cell delay yếu khỏi danh sách buffer (`EXTRA_EXCLUDED_CELLS`) và bật `RUN_POST_GRT_DESIGN_REPAIR` (xem [pd/README.md](pd/README.md#cấu-hình-đã-chỉnh)).
 
 ### 16.4. Signoff
 

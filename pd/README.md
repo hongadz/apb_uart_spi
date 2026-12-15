@@ -40,7 +40,7 @@ Bảng PPA (công suất, tần số, diện tích) chi tiết ở [PPA.md](PPA.
 | Tap cell / filler | 225 / 2 111 |
 | Chiều dài dây | 19 136 µm |
 
-Số ở đây lớn hơn `syn/out/stat.txt` (chỉ `apb_uart`) vì có thêm cầu `spi2apb` và wrapper TT. `syn/out/stat.txt` (6 297 µm²) là của RTL trước khi tối ưu, chưa chạy lại.
+Số ở đây lớn hơn `syn/out/stat.txt` (chỉ `apb_uart`) vì có thêm cầu `spi2apb` và wrapper TT. `syn/out/stat.txt`: 5 483 µm², 107 flip-flop (chạy lại ngày 15/12/2026; `main`: 5 559 µm²).
 
 ## Timing theo corner
 
