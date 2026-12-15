@@ -11,7 +11,7 @@ Khối UART giao tiếp qua bus APB4, viết bằng Verilog theo đặc tả APB
 - Bắt tay phần cứng `cts_n` / `rts_n`
 - Ngắt `irq` có thể bật riêng cho TX xong, RX xong và lỗi
 - Soft reset qua thanh ghi CTRL
-- Một clock duy nhất (`pclk`), reset không đồng bộ (trừ vài thanh ghi dữ liệu luôn được xoá hoặc ghi trước khi dùng: thanh ghi dịch của cầu SPI, bộ đếm lùi của baud_gen, `data`/`perr`/`ferr`/`par_acc` của bộ thu), mọi khối con dùng xung cho phép `tick`
+- Một clock duy nhất (`pclk`), reset `presetn` không đồng bộ cho mọi flip-flop, mọi khối con dùng xung cho phép `tick`
 
 ## Sơ đồ khối
 

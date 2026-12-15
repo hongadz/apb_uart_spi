@@ -12,7 +12,7 @@
 //            sổ: MISO = 0, MOSI bỏ qua.
 //     STAT : giữ (pwdata ổn định trong giao dịch ghi).
 //   Lệnh ghi hoặc lệnh lỗi: sr = 0 sau byte lệnh nên MISO = 0 trong pha DATA.
-//   sr không cần reset: mọi bit đều được xoá hoặc ghi trước khi được dùng.
+//   sr reset về 0 theo presetn như mọi flip-flop khác (đặc tả: presetn tác động không đồng bộ).
 //
 //   DATA_W = 32: cầu đầy đủ 32 bit. DATA_W < 32 chỉ đúng khi slave luôn trả
 //   prdata[31:DATA_W] = 0 và bỏ qua pwdata[31:DATA_W] (pwdata[31:DATA_W] = 0).
@@ -89,9 +89,11 @@ module spi2apb_dp #(
         end
     end
 
-    // thanh ghi dịch dùng chung, không reset
-    always @(posedge clk) begin
-        if (dp_cmd) begin
+    // thanh ghi dịch dùng chung
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            sr <= {DATA_W{1'b0}};
+        end else if (dp_cmd) begin
             sr <= {DATA_W{1'b0}};
         end else if (dp_shift) begin
             sr <= {sr[DATA_W-2:0], mosi_s};

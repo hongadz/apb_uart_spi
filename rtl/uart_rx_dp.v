@@ -7,11 +7,8 @@
 //   armed   : đã thấy rx = 1 ở IDLE (chống bắt lại khi đường dây giữ 0)
 //   data, perr, ferr, rx_valid, busy: kết quả ra
 //
-//   par_acc, data, perr, ferr không có reset và không xoá khi soft reset / rx_dis:
-//   chúng được xoá ở dp_accept (start hợp lệ) trước khi được ghi, và uart_regs
-//   chỉ chốt data/perr/ferr khi rx_valid = 1, tức sau một khung đầy đủ. Mọi lệnh
-//   dp_accept, dp_sample_* đều đã che bằng run = ~srst & rx_en ở controller, nên
-//   trong soft reset hoặc rx_dis các thanh ghi này tự giữ giá trị.
+//   par_acc, data, perr, ferr: reset theo presetn, xoá khi soft reset (par_acc xoá cả khi rx_dis), và xoá
+//   ở dp_accept (start hợp lệ) trước khi ghi. uart_regs chỉ chốt data/perr/ferr khi rx_valid = 1.
 // -----------------------------------------------------------------------------
 module uart_rx_dp (
     input  wire       clk,
@@ -88,9 +85,13 @@ module uart_rx_dp (
         end
     end
 
-    // ---- parity tích luỹ (không reset) ----
-    always @(posedge clk) begin
-        if (dp_accept) begin
+    // ---- parity tích luỹ ----
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            par_acc <= 1'b0;
+        end else if (clr_all) begin
+            par_acc <= 1'b0;
+        end else if (dp_accept) begin
             par_acc <= 1'b0;
         end else if (dp_sample_data) begin
             par_acc <= par_acc ^ rx_s;
@@ -142,9 +143,13 @@ module uart_rx_dp (
         end
     end
 
-    // ---- dữ liệu (không reset; xoá ở start hợp lệ) ----
-    always @(posedge clk) begin
-        if (dp_accept) begin
+    // ---- dữ liệu (soft reset xoá, rx_dis giữ kết quả cũ, xoá ở start hợp lệ) ----
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            data <= 8'd0;
+        end else if (dp_srst) begin
+            data <= 8'd0;
+        end else if (dp_accept) begin
             data <= 8'd0;
         end else if (dp_sample_data) begin
             if (rx_s) begin
@@ -157,9 +162,13 @@ module uart_rx_dp (
         end
     end
 
-    // ---- lỗi parity: chẵn thì XOR(dữ liệu, parity) phải = 0; lẻ phải = 1 (không reset) ----
-    always @(posedge clk) begin
-        if (dp_accept) begin
+    // ---- lỗi parity: chẵn thì XOR(dữ liệu, parity) phải = 0; lẻ phải = 1 ----
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            perr <= 1'b0;
+        end else if (dp_srst) begin
+            perr <= 1'b0;
+        end else if (dp_accept) begin
             perr <= 1'b0;
         end else if (dp_sample_par) begin
             perr <= par_acc ^ rx_s ^ ~parity_type;
@@ -168,9 +177,13 @@ module uart_rx_dp (
         end
     end
 
-    // ---- lỗi khung: có stop bit bằng 0 (không reset) ----
-    always @(posedge clk) begin
-        if (dp_accept) begin
+    // ---- lỗi khung: có stop bit bằng 0 ----
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ferr <= 1'b0;
+        end else if (dp_srst) begin
+            ferr <= 1'b0;
+        end else if (dp_accept) begin
             ferr <= 1'b0;
         end else if (dp_sample_stop) begin
             ferr <= ferr | ~rx_s;
