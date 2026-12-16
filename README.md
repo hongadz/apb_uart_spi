@@ -130,7 +130,74 @@ iverilog -g2012 -c sim/filelist.f
 vlog -f sim/filelist.f
 ```
 
-Testbench và Makefile mô phỏng chưa có.
+### Testbench của giảng viên (`apb-uart-sinh-vien/public-tests/`) trên Questa Starter
+
+RTL hiện tại qua toàn bộ 20 test công khai (P1.1 đến P7.1) với 3 seed 1, 7 và 2026, **PASS 60/60**. Các lần chạy dùng Questa Altera Starter FPGA Edition 2025.2, là bản miễn phí, chạy bằng `make regress` trong `public-tests/`.
+
+Testbench của giảng viên viết cho Questa bản đầy đủ. Trên bản Starter có ba chỗ không chạy được, nên đã sửa `Makefile` và `tb/coverage.sv`:
+
+- **Covergroup cần license `svverification`, bản Starter không có nên vsim dừng.** Makefile tự nhận bản Starter (`vsim -version` có chữ "Starter") và biên dịch với `+define+NO_COVERGROUP`. Khi đó `coverage.sv` thay covergroup bằng bộ đếm thường nhưng giữ nguyên các hàm `sample_*()`. Không test nào đọc kết quả covergroup, nên tiêu chí PASS/FAIL không đổi. Trên Questa bản đầy đủ, covergroup vẫn chạy như cũ.
+- **Trên Windows, vlog báo lỗi `mkstemp C:/WINDOWS/questatmp`.** Makefile export TMP/TEMP dạng `C:/...` để sửa lỗi này.
+- **RTL ở chỗ khác với testbench gốc.** Makefile lấy RTL từ `../../rtl` và bỏ `spi2apb*`, `tt_um_*`, vì hai phần này không thuộc `apb_uart`.
+
+Questa còn không mở được đường dẫn có ký tự Unicode. Hai lần chạy đầu phải ánh xạ repo sang ổ ảo `Q:` bằng `subst`. Sau khi thư mục `Đại học` được đổi tên thành `University`, regression chạy thẳng từ thư mục gốc, kể cả khi đường dẫn còn dấu cách (`Digital Design`).
+
+Với mỗi seed, `make regress` chạy lần lượt các test trong `suites/public.txt`, mỗi test có thư mục `run_<test>_<seed>/` riêng. Một test được tính là PASS khi đạt đủ ba điều kiện:
+
+- vlog biên dịch testbench cùng RTL mà không có Warning hay Error.
+- vsim trả về mã 0.
+- `sim.log` có dòng `PASS <test>` và không có dòng `FAIL`, `** Error` hay `** Fatal`.
+
+| Ngày | Cách chạy | Kết quả | Thời gian |
+|---|---|---|---|
+| 15/12/2026 | qua ổ `Q:` | PASS 60/60 | ~23 phút |
+| 16/12/2026 | qua ổ `Q:` | PASS 60/60 | 813 s |
+| 16/12/2026 (đêm) | trực tiếp, không `subst` | PASS 60/60 | 995 s |
+
+Lần chạy cuối thực hiện 1.697.109 phép kiểm tra, 0 lỗi. Log nằm ở `regress_public.log`, bảng tổng hợp ở `run_regress_20261216_235204_public/summary.csv`.
+
+Ngày 15/12/2026 đã chạy thử trên module stub rỗng: các test đều FAIL và assertion `ap_pready_const` báo lỗi. Vậy các assertion SVA vẫn hoạt động trên bản Starter. Bộ test ẩn H (`hidden-enc`) chưa chạy trên bản Starter.
+
+#### Hướng dẫn chạy
+
+Cần có:
+
+- Questa (bản Starter hoặc bản đầy đủ), với `vsim` và `vlog` trong PATH. Ví dụ với bản Altera: `C:\altera_lite\25.1std\questa_fse\win64`.
+- `make` và bash. Trên Windows có thể dùng MSYS2: thêm `C:\msys64\usr\bin` vào PATH.
+- Đường dẫn tới repo không chứa ký tự có dấu. Dấu cách thì không sao.
+
+Mọi lệnh đều chạy trong `apb-uart-sinh-vien/public-tests/`. Makefile tự nhận bản Starter, nên không cần truyền thêm cờ nào.
+
+```sh
+cd apb-uart-sinh-vien/public-tests
+
+# Chạy cả bộ test công khai với 3 seed, khoảng 15-25 phút
+make regress SUITE=public SEEDS="1 7 2026"
+
+# Chạy một test với một seed, log ở run_P1.1_1/
+make sim TEST=P1.1 SEED=1
+
+# Kiểm tra testbench: trên module rỗng thì mọi test phải FAIL
+make regress RTL=tb/stub/apb_uart.v
+
+# Xoá các thư mục run_* và file tạm
+make clean
+```
+
+Muốn đọc kết quả thì xem các file sau:
+
+- **Dòng cuối trong output của `make regress`:** in `PASS=<n> FAIL=<m>` và đường dẫn tới `run_regress_<thời gian>_<suite>/summary.csv`. Mỗi test là một dòng trong file này, gồm các cột `test, seed, checks, errors, result, seconds`.
+- **Khi một test FAIL:** lỗi biên dịch nằm ở `run_<test>_<seed>/vlog.log`, lỗi mô phỏng nằm ở `run_<test>_<seed>/sim.log`.
+- **Thêm `STOP_ON_FAIL=1`** nếu muốn regression dừng ngay ở test FAIL đầu tiên.
+
+Nếu đường dẫn có ký tự có dấu và không đổi tên được thì ánh xạ repo sang ổ ảo trong PowerShell hoặc cmd, rồi chạy từ ổ đó:
+
+```bat
+subst Q: "<thư mục repo>"
+cd /d Q:\apb-uart-sinh-vien\public-tests
+make regress SUITE=public SEEDS="1 7 2026"
+subst Q: /D
+```
 
 ## Physical design (Tiny Tapeout)
 
