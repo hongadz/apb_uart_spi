@@ -10,4 +10,5 @@ tb/scoreboard.sv
 tb/coverage.sv
 tb/tests_pkg_plan.sv
 tb/checker.sv
+tb/doi/doi_checker.sv
 tb/tb_top.sv

@@ -171,7 +171,7 @@ irq = (tx_done_ie & tx_done) | (rx_done_ie & rx_done) | (err_ie & (parity_err | 
 
 ## 5. Cầu SPI → APB (`spi2apb` trong `tt_um_hust_apb_uart`)
 
-Phần này hiện **chưa có trong hồi quy của repo**. Chỉ có `Long/tb/tb_spi_spec.sv` nằm ngoài repo, chạy bằng script riêng. Mọi mục SPI dưới đây là việc cần làm.
+Mọi mục SPI dưới đây đã có test trong suite `spi` (`dv/tb/spi/`, top `tb_tt_top`). Lần chạy ngày 17/12/2026 trên Questa Starter 2025.2 PASS 75/75 (25 test × seed 1, 7, 2026). Môi trường ở mục 5.1 là thiết kế ban đầu. Bản đã làm được mô tả trong `dv/README.md`.
 
 ### 5.1 Môi trường cần thêm
 
@@ -226,6 +226,8 @@ Phần này hiện **chưa có trong hồi quy của repo**. Chỉ có `Long/tb/
 | Covergroup chức năng | Dạng khung × tốc độ (24 × 10); dạng khung × δ (24 × 3); mã lỗi E1–E5 × thanh ghi; nguồn irq × IER; `pstrb` × thanh ghi | `coverage.sv` |
 | Covergroup SPI (mới) | rw × a[3:0] (32); `cmd_err`; điểm huỷ khung ∈ {<8, 8–47, ≥48}; `pslverr` × E-code | thêm vào `coverage.sv` |
 
+Kết quả đo trên Questa Starter 2025.2 (17/12/2026) nằm trong [do_phu_va_cai_loi.md](do_phu_va_cai_loi.md) mục 1. Covergroup chức năng không đo được trên bản Starter vì thiếu license `svverification`.
+
 ---
 
 ## 7. Độ nhạy của testbench (cài lỗi vào RTL)
@@ -248,6 +250,8 @@ Mọi test mới PASS trên RTL hiện tại. Để chắc rằng test không "d
 | M12 | Bộ phát không xoá bộ đếm tick khi bắt đầu khung | TX-20, TX-05 | sườn ở 102 chu kỳ sau start, không phải bội số của L = 109 |
 
 Ghi chú: ban đầu SPI-20 chỉ gửi 64 sườn nên không bắt được M9, vì bộ đếm bit 6 bit chưa tràn. SPI-20 đã được tăng lên 136 sườn.
+
+M1–M12 được chạy trên Questa 10.7c. Trên Questa Starter 2025.2 có thêm 12 lỗi m1–m12: m1–m9 và m12 chạy cả bộ `doi` lên từng bản lỗi, m10–m11 dùng để kiểm assertion của đội. Bảng và test đầu tiên bắt được mỗi lỗi nằm trong [do_phu_va_cai_loi.md](do_phu_va_cai_loi.md) mục 2.
 
 ## 8. Câu hỏi cần chốt với đặc tả
 
@@ -291,3 +295,13 @@ make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top "$V" SEEDS="1 7 202
 make regress SUITE=plan_p3 FILES_F=files_plan.f "$V"
 make sim TEST=SPI-07 FILES_F=files_spi.f TOP=tb_tt_top "$V"     # một test
 ```
+
+Trên Questa Starter 2025.2 (Windows) không cần `VSIM_SUPP`. Chạy từ PowerShell, mỗi lúc một vsim:
+
+```powershell
+make regress SUITE=doi     FILES_F=files_doi.f  "TOP=tb_top doi_top" "SEEDS=1 7 2026"
+make regress SUITE=plan    FILES_F=files_plan.f "TOP=tb_top doi_top" "SEEDS=1 7 2026"
+make regress SUITE=plan_p3 FILES_F=files_plan.f "TOP=tb_top doi_top"
+```
+
+`doi_top` gắn `doi_checker` (9 assertion của đội, xem [assertions.md](assertions.md)) vào `tb_top` bằng `bind`. Bỏ `doi_top` thì test vẫn chạy, chỉ thiếu các assertion đó. Suite `spi` cần cả 16 tệp RTL, kể cả `spi2apb*` và `tt_um_*`, truyền qua biến `RTL`. Kết quả từng test ở [ket_qua_mo_phong.md](ket_qua_mo_phong.md).
