@@ -88,4 +88,23 @@ D1.01 được chạy với `TOP="tb_top doi_top"`, tức có gắn `doi_checker
 
 ### 2.3 Mười hai lỗi M1–M12 đội đã cài trước đó
 
-Mục 7 của `docs/testplan.md` ghi 12 lỗi khác, gồm cả cầu SPI. Mỗi lỗi được kiểm bằng test nhắm riêng vào nó trên Questa 10.7c. Hai bộ lỗi không trùng nhau. Tổng cộng có 24 lỗi cài thử (m1–m12 và M1–M12), và lỗi nào cũng bị ít nhất một test hoặc assertion của đội bắt.
+Mục 7 của `docs/testplan.md` ghi 12 lỗi khác, gồm cả cầu SPI. Mỗi lỗi được kiểm bằng test nhắm riêng vào nó. Hai bộ lỗi không trùng nhau. Tổng cộng có 24 lỗi cài thử (m1–m12 và M1–M12), và lỗi nào cũng bị ít nhất một test hoặc assertion của đội bắt.
+
+M1–M12 ban đầu được chạy trên Questa 10.7c, nhưng các bản RTL lỗi không được giữ lại. Ngày 17/12/2026, chúng được dựng lại theo mô tả trong testplan và chạy lại trên Questa Starter 2025.2, seed 1. Mỗi bản sửa một dòng, riêng M11 sửa hai dòng vì phải đổi cả hai trạng thái stop. Cả 22 lần chạy test đích đều FAIL đúng chỗ như testplan ghi. Dữ liệu ở `docs/results/mutants_M1-M12_starter.csv`.
+
+| # | Lỗi cài (tệp: dòng gốc → dòng lỗi) | Test đích: thông báo đầu tiên |
+|---|---|---|
+| M1 | `spi2apb.v`: `spi_miso = miso_q & ~spi_cs_n` → `spi_miso = miso_q` | SPI-14, SPI-11: `SVA ap_miso_idle_at_cs_rise vi phạm` |
+| M2 | `spi2apb_ctrl.v`: `req_wr` ở `at_47` → `bit_cnt == 46` | SPI-08: lệnh ghi huỷ sau 48 sườn không có tác dụng; SPI-09: huỷ sau 47 bit đã có tác dụng |
+| M3 | `spi2apb_ctrl.v`: `req_wr` bỏ `& ~cmd_err` | SPI-05: lệnh ghi IER có cmd_err đã có tác dụng; SPI-25: MISO sai bit 55 |
+| M4 | `uart_regs.v`: `addr_ok` bỏ `addr[1:0] == 0` | ERR-03: `pslverr = 0, kỳ vọng 1 (đọc 0x005)` |
+| M5 | `uart_baud_gen.v`: `carry = sum[4]` → `carry = 1'b0` | TX-05: bit 0 dài 10 416 chu kỳ, đặc tả 10 417; RST-07: 640 thay vì 651 |
+| M6 | `uart_regs.v`: E3 của CTRL bỏ `& ~ctrl_srst` | ERR-07, RST-06: `pslverr = 1, kỳ vọng 0 (ghi 0x00c)` |
+| M7 | `uart_regs.v`: E4 thêm `\| rx_done` | ERR-10: `pslverr = 1, kỳ vọng 0 (ghi 0x008)` |
+| M8 | `uart_regs.v`: `rx_new = rx_valid & ~(rx_done & ~rd_rx)` → `rx_valid & ~rx_done` | RX-09: khung hai bị mất mà không có overrun |
+| M9 | `spi2apb_ctrl.v`: `rise_ok` bỏ `& ~ph_done` | SPI-20: bit thừa sau bit 56 đã tạo lệnh đọc RXDATA |
+| M10 | `uart_regs.v`: `addr_ok` bỏ `idx != 7` | P2.1, D2.01: `pslverr = 0, kỳ vọng 1` tại 0x01C; SPI-04: MISO sai bit 55 |
+| M11 | `uart_rx_ctrl.v`: stop bit cuối về IDLE ở `bit_end` thay vì `samp` (2 dòng) | RX-20 (δ = +2 %), RX-02, D4.04: khung sau đọc sai |
+| M12 | `uart_tx_dp.v`: `dp_start` không xoá `tick_cnt` | TX-20: sườn ở 638 chu kỳ, không phải bội số của L = 217; TX-05: bit 0 dài 9 766 chu kỳ |
+
+Các bản RTL M1–M12 được lưu ở `apb-uart-sinh-vien/public-tests/run_step7_doi/mutants/M1-M12/`. Vì Windows không phân biệt chữ hoa và chữ thường trong tên thư mục, chúng không thể nằm cạnh `m1`–`m12`.

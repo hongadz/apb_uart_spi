@@ -101,8 +101,12 @@ Questa Altera Starter FPGA Edition-64 2025.2 trên Windows, RTL hiện tại, ng
 | plan (21 test), có `doi_checker` | 1, 7, 2026 | 63/63 PASS | 27 145 758 |
 | plan_p3 (2 test), có `doi_checker` | 1 | 2/2 PASS | 201 426 |
 | spi (25 test) | 1, 7, 2026 | 75/75 PASS | 9 864 |
+| lockstep `tb_ls_core` + `tb_ls_tt`, REF = `fb65615` | 1, 2, 3, 7, 42, 2026 | 12/12 PASS, 0 sai khác, 0 chu kỳ có X | 2 triệu chu kỳ mỗi lần |
+| M1–M12 (12 bản RTL cài lỗi, dựng lại), test đích | 1 | 22/22 test đích FAIL đúng chỗ | |
+| plan + plan_p3 + spi (48 test), `+BAUD_IDX` = 7, 8, 9 (230 400 / 460 800 / 921 600); plan, plan_p3 có `doi_checker` | 1 | 3 × 48/48 PASS | 27 201 671 |
+| all (20 test P + 108 test H mã hoá) | 2026 | 128/128 PASS | 13 204 207 |
 
-Chưa chạy lại trên bản Starter: các lần `+BAUD_IDX` = 7, 8, 9 và lockstep.
+Lockstep lấy REF = `fb65615`, tức RTL ngay trước hai lần refactor giảm diện tích (`fd3d8a2`, `e841cc1`) và lần cho mọi flip-flop reset theo `presetn` (`6e83172`). Không lấy `main` vì RTL ở `main` giống hệt RTL hiện tại. Bản Starter chỉ lấy được license khi `SALT_LICENSE_FILE` có trong môi trường, nên script được gọi từ PowerShell: `$env:REF="fb65615"; & "C:\Program Files\Git\bin\bash.exe" dv/lockstep/run_lockstep.sh`. Toàn bộ mất 169 s, log ở `docs/results/lockstep_fb65615.txt`.
 
 D1.03 phát hiện lỗi bộ đồng bộ `rx` reset về 1, khiến bộ thu nhận khung rác khi presetn thả ra giữa khung. Lỗi này đã được sửa trong `rtl/apb_uart_core.v`.
 

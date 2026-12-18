@@ -17,6 +17,7 @@ Sản phẩm bước 6 của `apb-uart-sinh-vien/HD-testplan-testbench.html`: b�
 |---|---|---|---:|---:|---:|---:|---:|
 | Bộ `public` (20 test P của giảng viên) | 16/12/2026 | 1, 7, 2026 | 60 | 60 | 1.697.109 | 0 | 985 s |
 | Bộ `all`: 20 test P và 108 test H mã hoá (bước 8) | 17/12/2026 | 1, 7 | 256 | 256 | 26.335.688 | 0 | 8094 s |
+| Bộ `all` với seed 2026 | 17/12/2026 | 2026 | 128 | 128 | 13.204.207 | 0 | 1347 s |
 | Bộ `doi` (39 test D), gắn `doi_checker` | 17/12/2026 | 1, 7, 2026 | 117 | 117 | 5.716.677 | 0 | 4520 s |
 | Bộ `plan` (21 test mang mã mục kiểm), gắn `doi_checker` | 17/12/2026 | 1, 7, 2026 | 63 | 63 | 27.145.758 | 0 | 2826 s |
 | Bộ `plan_p3` (2 test ngoài yêu cầu), gắn `doi_checker` | 17/12/2026 | 1 | 2 | 2 | 201.426 | 0 | 121 s |
@@ -24,7 +25,7 @@ Sản phẩm bước 6 của `apb-uart-sinh-vien/HD-testplan-testbench.html`: b�
 | Bộ `public` trên testbench của đội (bước 3) | 17/12/2026 | 1 | 20 | 20 | 565.703 | 0 | 405 s |
 | **Tổng** | | | **593** | **593** | **61.672.225** | **0** | 17.983 s |
 
-Không lần chạy nào FAIL. Ngoài các bộ trên, phần tự kiểm gói H trên module rỗng `tb/stub/apb_uart.v` đã chạy 46 test; cả 46 đều FAIL như mong đợi ([results/hidden_stub_s1_partial.csv](results/hidden_stub_s1_partial.csv)).
+Không lần chạy nào FAIL. Ngoài các bộ trên, phần tự kiểm gói H trên module rỗng `tb/stub/apb_uart.v` đã chạy đủ 108 test; cả 108 đều FAIL như mong đợi ([results/hidden_stub_s1.csv](results/hidden_stub_s1.csv)).
 
 ## Bộ `public` (20 test P của giảng viên)
 

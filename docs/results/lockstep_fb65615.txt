@@ -1,0 +1,14 @@
+SUMMARY core seed=1 cycles=2000000 mismatches=0 x_out=0 | apb_ops=5759 pslverr_cyc=1927 rd_nonzero=994 ticks=131396 tx_frames=540 rx_done=170 parity_err=5 frame_err=49 soft_rst=99 resets=10
+SUMMARY core seed=2 cycles=2000000 mismatches=0 x_out=0 | apb_ops=5079 pslverr_cyc=1642 rd_nonzero=946 ticks=119009 tx_frames=572 rx_done=148 parity_err=7 frame_err=53 soft_rst=89 resets=7
+SUMMARY core seed=3 cycles=2000000 mismatches=0 x_out=0 | apb_ops=5745 pslverr_cyc=1894 rd_nonzero=1068 ticks=131801 tx_frames=561 rx_done=167 parity_err=10 frame_err=39 soft_rst=98 resets=8
+SUMMARY core seed=7 cycles=2000000 mismatches=0 x_out=0 | apb_ops=4395 pslverr_cyc=1454 rd_nonzero=861 ticks=101786 tx_frames=463 rx_done=133 parity_err=10 frame_err=56 soft_rst=67 resets=9
+SUMMARY core seed=42 cycles=2000000 mismatches=0 x_out=0 | apb_ops=5496 pslverr_cyc=1812 rd_nonzero=1064 ticks=132534 tx_frames=621 rx_done=179 parity_err=10 frame_err=52 soft_rst=81 resets=8
+SUMMARY core seed=2026 cycles=2000000 mismatches=0 x_out=0 | apb_ops=4498 pslverr_cyc=1509 rd_nonzero=891 ticks=111825 tx_frames=483 rx_done=148 parity_err=7 frame_err=52 soft_rst=60 resets=8
+SUMMARY tt seed=1 cycles=2000000 mismatches=0 x_out=0 | spi_frames=955 aborted=76 fast_sclk=189 chaos=22 apb_wr=504 apb_rd=340 pslverr=229 miso1_cyc=12825 tx_frames=185 rx_done=44 resets=7
+SUMMARY tt seed=2 cycles=2000000 mismatches=0 x_out=0 | spi_frames=1017 aborted=119 fast_sclk=198 chaos=16 apb_wr=504 apb_rd=374 pslverr=196 miso1_cyc=12977 tx_frames=235 rx_done=51 resets=9
+SUMMARY tt seed=3 cycles=2000000 mismatches=0 x_out=0 | spi_frames=1227 aborted=126 fast_sclk=225 chaos=29 apb_wr=612 apb_rd=460 pslverr=261 miso1_cyc=15889 tx_frames=193 rx_done=55 resets=10
+SUMMARY tt seed=7 cycles=2000000 mismatches=0 x_out=0 | spi_frames=1334 aborted=168 fast_sclk=280 chaos=28 apb_wr=705 apb_rd=452 pslverr=305 miso1_cyc=17404 tx_frames=243 rx_done=52 resets=7
+SUMMARY tt seed=42 cycles=2000000 mismatches=0 x_out=0 | spi_frames=1366 aborted=130 fast_sclk=271 chaos=44 apb_wr=716 apb_rd=488 pslverr=283 miso1_cyc=17573 tx_frames=315 rx_done=63 resets=10
+SUMMARY tt seed=2026 cycles=2000000 mismatches=0 x_out=0 | spi_frames=1262 aborted=136 fast_sclk=248 chaos=25 apb_wr=650 apb_rd=481 pslverr=313 miso1_cyc=15476 tx_frames=254 rx_done=60 resets=6
+LOCKSTEP REF=fb65615: tất cả PASS
+rc=0  169 s

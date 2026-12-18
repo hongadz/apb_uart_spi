@@ -17,7 +17,7 @@ File hướng dẫn `apb-uart-sinh-vien/HD-testplan-testbench.html` chia việc 
 | 5 | Assertion cấp cổng | [docs/assertions.md](docs/assertions.md), [dv/tb/doi/doi_checker.sv](dv/tb/doi/doi_checker.sv) | **Xong**: 9 assertion mới và 7 assertion SPI, mỗi cái ghi mục đặc tả |
 | 6 | Chạy mô phỏng và gỡ lỗi | [docs/ket_qua_mo_phong.md](docs/ket_qua_mo_phong.md) | **Xong**: bảng E5, 593 lần chạy, không lần nào FAIL |
 | 7 | Độ phủ mã và tự cài lỗi | [docs/do_phu_va_cai_loi.md](docs/do_phu_va_cai_loi.md) | **Xong**: độ phủ 100 %; 12 lỗi cài thử, bắt được cả 12 |
-| 8 | Chạy bộ kiểm mã hoá 108 test H | [docs/results/hidden_all_PH_s1-7.csv](docs/results/hidden_all_PH_s1-7.csv) | **Xong**: PASS 256/256 (seed 1 và 7). Phần tự kiểm trên module rỗng mới chạy 46/108 |
+| 8 | Chạy bộ kiểm mã hoá 108 test H | [docs/results/hidden_all_PH_s1-7.csv](docs/results/hidden_all_PH_s1-7.csv) | **Xong**: PASS 256/256 (seed 1 và 7). Tự kiểm trên module rỗng: 108/108 test H FAIL như mong đợi |
 
 ## Chi tiết từng bước
 
@@ -98,7 +98,7 @@ Phần tự kiểm khung trên module rỗng (`make regress RTL=tb/stub/apb_uart
 
 **Đã làm:** [docs/do_phu_va_cai_loi.md](docs/do_phu_va_cai_loi.md).
 - **Độ phủ:** suite `doi` đạt 100 % statement, branch và FSM state ở mọi module của `apb_uart`. Suite `spi` đạt 100 % ở `spi2apb_ctrl`, `spi2apb_dp` và `tt_um_hust_apb_uart`. Không có dòng chưa phủ nào cần giải thích.
-- **Cài lỗi:** 10 lỗi m1–m9 và m12 nằm ở đủ 8 mục mà file hướng dẫn khuyên kiểm (4.3, 4.5, 5.1, 5.2, 6.1, 6.2, 6.4, 7); riêng m1 nằm ở thanh ghi CFG (mục 4). Bộ `doi` bắt được 10/10, còn bộ `public` chỉ bắt 8/10. Thêm 2 lỗi m10, m11 để kiểm assertion. Ngoài ra còn 12 lỗi M1–M12 đã làm trước đó trên Questa 10.7c.
+- **Cài lỗi:** 10 lỗi m1–m9 và m12 nằm ở đủ 8 mục mà file hướng dẫn khuyên kiểm (4.3, 4.5, 5.1, 5.2, 6.1, 6.2, 6.4, 7); riêng m1 nằm ở thanh ghi CFG (mục 4). Bộ `doi` bắt được 10/10, còn bộ `public` chỉ bắt 8/10. Thêm 2 lỗi m10, m11 để kiểm assertion. Ngoài ra còn 12 lỗi M1–M12 làm trước đó trên Questa 10.7c. Chúng đã được dựng lại và chạy lại trên bản Starter: 22/22 lần chạy test đích FAIL đúng chỗ.
 - **Covergroup chức năng:** không đo được trên bản Starter, vì thiếu license `svverification`.
 
 ### Bước 8: bộ test mã hoá
@@ -110,19 +110,27 @@ Phần tự kiểm khung trên module rỗng (`make regress RTL=tb/stub/apb_uart
 - `summary.csv` lưu ở [docs/results/hidden_all_PH_s1-7.csv](docs/results/hidden_all_PH_s1-7.csv).
 - Gói mã hoá chạy được trên bản Starter 2025.2, dù file hướng dẫn mới thử nó trên Questa Sim-64 2025.1_2.
 
-## Còn chưa làm
+## Việc làm thêm ngoài 8 bước
+
+Các việc này được làm ngày 17/12/2026, theo thứ tự từ nhanh đến chậm:
+
+| Việc | Kết quả | Dữ liệu |
+|---|---|---|
+| Lockstep (`dv/lockstep/`): so RTL hiện tại với RTL ở `fb65615`, tức trước hai lần refactor giảm diện tích và lần sửa reset | 12/12 PASS (2 testbench × 6 seed × 2 triệu chu kỳ), 0 sai khác, 0 chu kỳ có X, mất 169 s | [docs/results/lockstep_fb65615.txt](docs/results/lockstep_fb65615.txt) |
+| Dựng lại và chạy lại 12 lỗi M1–M12 trên bản Starter | 22/22 lần chạy test đích FAIL đúng chỗ như testplan ghi | [docs/results/mutants_M1-M12_starter.csv](docs/results/mutants_M1-M12_starter.csv) |
+| `plan`, `plan_p3`, `spi` với `+BAUD_IDX` = 7, 8, 9 (230 400 / 460 800 / 921 600 baud), seed 1 | 3 × 48/48 PASS, 27 201 671 phép kiểm | [docs/results/baud_idx_7-8-9_s1.csv](docs/results/baud_idx_7-8-9_s1.csv) |
+| Bộ `all` với seed 2026 | PASS 128/128 (20 P + 108 H), mọi nhóm G1–G7 đủ, 13 204 207 phép kiểm, 1 347 s | [docs/results/hidden_all_PH_s2026.csv](docs/results/hidden_all_PH_s2026.csv) |
+| Tự kiểm gói H trên module rỗng: chạy nốt 62 test còn lại (H3.25–H7.04) | 62/62 FAIL như mong đợi; gộp với 46 test trước là 108/108 FAIL, tổng 19 670 s | [docs/results/hidden_stub_s1.csv](docs/results/hidden_stub_s1.csv) |
+
+## Không làm được
 
 | Việc | Lý do |
 |---|---|
-| Tự kiểm gói H trên module rỗng: 62/108 test còn lại | Trên module rỗng, mỗi test G3 và G4 phải chờ watchdog khoảng 1 giờ. 46 test đã chạy đều FAIL như mong đợi ([docs/results/hidden_stub_s1_partial.csv](docs/results/hidden_stub_s1_partial.csv)) |
-| Bộ `all` với seed 2026 | File hướng dẫn chỉ yêu cầu seed 1 và 7 |
-| Covergroup chức năng | Cần Questa bản đầy đủ (license `svverification`) |
-| `plan`, `plan_p3`, `spi` với `+BAUD_IDX` = 7, 8, 9 | Đã chạy trên Questa 10.7c (3 × 46/46 PASS), chưa chạy lại trên bản Starter |
-| Lockstep (`dv/lockstep/`) và 12 lỗi M1–M12 | Đã làm trên Questa 10.7c, chưa làm lại trên bản Starter |
+| Covergroup chức năng | Bản Starter không có license `svverification`. Cần Questa bản đầy đủ |
 
 ## Nơi lưu kết quả
 
-- **Trong repo:** `docs/results/` chứa `summary.csv` của mọi bộ và bảng độ phủ.
+- **Trong repo:** `docs/results/` chứa `summary.csv` của mọi bộ, bảng độ phủ, log lockstep (`lockstep_fb65615.txt`) và kết quả M1–M12 (`mutants_M1-M12_starter.csv`).
 - **Chỉ trên máy đã chạy (`.gitignore`):**
   - `apb-uart-sinh-vien/public-tests/run_*`: log của `public`, `all` và lần chạy trên module rỗng.
   - `apb-uart-sinh-vien/public-tests/run_team_suites/logs/`: `sim.log` và `vlog.log` của các bộ test của đội.

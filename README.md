@@ -142,13 +142,17 @@ Phần này ghi lại việc chạy các bước 6, 7 và 8 trong `apb-uart-sinh
 | 7 | `doi` (39 test D), có đo độ phủ | 1, 7, 2026 | **PASS 117/117**, độ phủ 100 % | 4 262 s |
 | 7 | `doi` trên 10 bản RTL cài lỗi (m1–m9, m12) | 1 | **bắt được 10/10 lỗi** | |
 | 8 | `all` (20 test P + 108 test H, mã hoá) | 1, 7 | **PASS 256/256** | 8 130 s |
-| 8 | `hidden` trên module rỗng | 1 | 46/46 test đã chạy đều FAIL (dừng giữa chừng) | |
+| 8 | `all` (20 test P + 108 test H, mã hoá) | 2026 | **PASS 128/128** | 1 347 s |
+| 8 | `hidden` trên module rỗng (108 test H) | 1 | **108/108 FAIL** như mong đợi | 19 670 s |
 | đội | `plan` (21 test) | 1, 7, 2026 | **PASS 63/63** | 747 s |
 | đội | `plan_p3` (2 test) | 1 | **PASS 2/2** | 26 s |
 | đội | `spi` (25 test) | 1, 7, 2026 | **PASS 75/75** | 385 s |
 | 5 | `doi`, `plan`, `plan_p3` có gắn 9 assertion của đội (`doi_checker`) | 1, 7, 2026 | **PASS 182/182**, không assertion nào báo sai | 7 467 s |
 | 7 | `spi` có đo độ phủ | 1, 7, 2026 | **PASS 75/75**, `spi2apb_*` và wrapper phủ 100 % | 1 032 s |
 | 3 | 20 test P chạy bằng testbench của đội (`files_doi.f` + `doi_checker`) | 1 | **PASS 20/20** | 405 s |
+| đội | lockstep so với RTL ở `fb65615` (2 testbench × 6 seed × 2 triệu chu kỳ) | 1, 2, 3, 7, 42, 2026 | **PASS 12/12**, 0 sai khác | 169 s |
+| 7 | 12 lỗi M1–M12 dựng lại, chạy test đích | 1 | **22/22 test đích FAIL đúng chỗ** | |
+| đội | `plan`, `plan_p3`, `spi` với `+BAUD_IDX` = 7, 8, 9 | 1 | **PASS 3 × 48/48** | 1 387 s |
 
 Sản phẩm của từng bước trong file hướng dẫn được tổng kết ở [example_tests_summary.md](example_tests_summary.md):
 - Bước 1: bảng yêu cầu ở [docs/bang_yeu_cau.md](docs/bang_yeu_cau.md).
@@ -156,10 +160,6 @@ Sản phẩm của từng bước trong file hướng dẫn được tổng kế
 - Bước 6: bảng kết quả E5 ở [docs/ket_qua_mo_phong.md](docs/ket_qua_mo_phong.md).
 - Bước 7: độ phủ và cài lỗi ở [docs/do_phu_va_cai_loi.md](docs/do_phu_va_cai_loi.md).
 - `summary.csv` của mọi bộ test ở [docs/results/](docs/results/).
-
-Còn hai việc chưa làm:
-- Chạy đủ 108 test H trên module rỗng.
-- Chạy bộ `all` với seed 2026.
 
 #### Sửa để chạy được trên bản Starter
 
@@ -229,7 +229,7 @@ Công thức D1 lấy mốc 95 %, nên D1 đạt tối đa. Có hai điểm cầ
 | m9 | ngắt (7) | `err_ie` không tính `overrun` | D6.01: `irq = 1 khi overrun (err_ie)` | **không bắt được** |
 | m12 | bộ chia baud (4.3) | bộ tích luỹ phần lẻ không cộng dồn | D1.03: độ rộng bit lệch 3,22 % | P3.1 |
 
-Bộ `doi` bắt được cả 10 lỗi. Bộ `public` bắt được 8, bỏ sót m4 và m9. Lỗi m12 được thêm sau, vì m1–m9 chưa có lỗi nào ở mục 4.3. Hai lỗi m10, m11 dùng để kiểm assertion của đội, xem [docs/do_phu_va_cai_loi.md](docs/do_phu_va_cai_loi.md). Bảng này bổ sung cho 12 lỗi M1–M12 mà đội đã cài trước đó, ghi ở mục 7 của `docs/testplan.md`.
+Bộ `doi` bắt được cả 10 lỗi. Bộ `public` bắt được 8, bỏ sót m4 và m9. Lỗi m12 được thêm sau, vì m1–m9 chưa có lỗi nào ở mục 4.3. Hai lỗi m10, m11 dùng để kiểm assertion của đội, xem [docs/do_phu_va_cai_loi.md](docs/do_phu_va_cai_loi.md). Bảng này bổ sung cho 12 lỗi M1–M12 mà đội đã cài trước đó, ghi ở mục 7 của `docs/testplan.md`. M1–M12 cũng đã được dựng lại và chạy lại trên bản Starter: 22/22 lần chạy test đích FAIL đúng chỗ.
 
 Lần đầu, phần độ phủ và phần cài lỗi được chạy song song. Một số test FAIL chỉ vì không lấy được license (xem lưu ý license ở cuối mục). Mọi số liệu ở trên lấy từ các lần chạy lại tuần tự.
 
@@ -243,7 +243,7 @@ Lần đầu, phần độ phủ và phần cài lỗi được chạy song song
 
 Theo công thức `A = Σ w_g · đạt_g / số test_g` của tiêu chí chấm, điểm phần A ước tính là **40/40** ở cả seed 1 và seed 7. Khi chấm, ban tổ chức dùng seed riêng, nên đây vẫn chỉ là ước tính.
 
-Phần tự kiểm gói trên module rỗng (`RTL=tb/stub/apb_uart.v`) đã chạy 46 test, từ H1.01 tới H3.24, và cả 46 đều FAIL như mong đợi. Phần này dừng giữa chừng vì trên module rỗng, mỗi test H nhóm G3 phải chờ watchdog tới khoảng 1 giờ (H3.23: 3 654 s). Chạy đủ 108 test có thể mất cả ngày.
+Phần tự kiểm gói trên module rỗng (`RTL=tb/stub/apb_uart.v`) đã chạy đủ 108 test H, seed 1, và cả 108 đều FAIL như mong đợi, tức gói kiểm mã hoá thực sự bắt được một DUT không làm gì. Phần này chạy làm hai đợt: 46 test đầu (H1.01–H3.24) ngày 17/12 buổi sáng, 62 test còn lại (H3.25–H7.04) từ 19:45 đến 22:00 cùng ngày. Tổng cộng 19 670 s; test lâu nhất là H3.23 (3 654 s), vì trên module rỗng test phải chờ watchdog. Kết quả gộp ở [docs/results/hidden_stub_s1.csv](docs/results/hidden_stub_s1.csv).
 
 #### Bộ test riêng của đội: `plan`, `plan_p3`, `spi`
 
@@ -259,10 +259,12 @@ Mọi thư mục dưới đây nằm trong `apb-uart-sinh-vien/public-tests/`. C
 | Thư mục | Nội dung |
 |---|---|
 | `run_regress_20261216_235204_public/` | bước 6 |
-| `run_step7_doi/` | bước 7: `summary_cov.csv`, `cov_summary.txt`, `cov.txt`, `merged.ucdb`; `mutants/` chứa 12 bản RTL cài lỗi (m1–m12) và `summary.csv` của từng bản |
+| `run_step7_doi/` | bước 7: `summary_cov.csv`, `cov_summary.txt`, `cov.txt`, `merged.ucdb`; `mutants/` chứa 12 bản RTL cài lỗi m1–m12 và `summary.csv` của từng bản; `mutants/M1-M12/` chứa 12 bản lỗi M1–M12 của testplan (để riêng vì Windows không phân biệt `M1` với `m1`) |
 | `run_step7_public/` | độ phủ của bộ `public` |
-| `run_regress_20261217_061238_all/` | bước 8, bộ `all` |
-| `run_regress_20261217_082810_hidden/` | bước 8, lần chạy trên module rỗng |
+| `run_regress_20261217_061238_all/` | bước 8, bộ `all`, seed 1 và 7 |
+| `run_regress_20261217_192324_all/` | bước 8, bộ `all`, seed 2026 |
+| `run_regress_20261217_082810_hidden/` | bước 8, đợt 1 trên module rỗng (46 test) |
+| `run_regress_20261217_194551_hidden_rest/` | bước 8, đợt 2 trên module rỗng (62 test); `logs/` chứa `sim.log` của từng test |
 | `run_team_suites/` | `summary.csv` của `plan`, `plan_p3`, `spi`; `spi_merged.ucdb`, `spi_cov.txt` (độ phủ `spi`); `logs/` chứa `sim.log` và `vlog.log` của các lần chạy có `doi_checker` (`*_sva`), `spi` có độ phủ (`*_cov`) và 20 test P trên testbench của đội (`*_doitb`) |
 
 #### Hướng dẫn chạy
