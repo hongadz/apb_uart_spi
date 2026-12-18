@@ -56,6 +56,7 @@ Test cố ý dùng tốc độ riêng (ERR-07 9 600, ERR-12 2 400, SPI-06/22 2 4
 | `tb/spi/spi_master.sv`, `tt_if.sv` | master SPI mode 0, khung 56 bit, ghi lại thời điểm từng sườn SCLK; có thể huỷ khung ở bit bất kỳ |
 | `tb/spi/tt_checker.sv` | SVA: MISO = 0 khi cs_n = 1, MISO ổn định khi SCLK = 1, `uio_oe` = 0, `uo_out` không X, chân sau reset |
 | `tb/spi/tests_pkg_spi.sv`, `t_spi.sv` | 25 test SPI-01…SPI-25; kỳ vọng thanh ghi lấy từ `RegModel` của giảng viên |
+| `tb/spi/t_meas.sv` | test đo đạc, không thuộc suite `spi`: `MEAS-BAUD` (baud tối đa D = 1), `MEAS-PWR` / `MEAS-IDLE` (tải để đo công suất, ghi VCD khi chạy với `+VCD=<file>`). Chạy bằng `pd/local/meas.sh` |
 | `files_spi.f`, `suites/spi.txt` | danh sách file và mã test của suite `spi` |
 
 ## Lockstep với RTL tham chiếu
@@ -66,6 +67,7 @@ Test cố ý dùng tốc độ riêng (ERR-07 9 600, ERR-12 2 400, SPI-06/22 2 4
 |------|---------|
 | `tb_ls_core.sv` | `apb_uart_core` mới và cũ cạnh nhau: lệnh APB ngẫu nhiên (BAUD với `div_int` nhỏ, CFG, IER, TXDATA, CTRL start/soft_rst, đọc, địa chỉ sai), `rx` ngẫu nhiên / khung UART / nối vòng từ `tx`, `cts_n`, `presetn` giữa chừng; so mọi cổng ra |
 | `tb_ls_tt.sv` | `tt_um_hust_apb_uart` mới và cũ: khung SPI 56 bit với cùng phân bố lệnh, huỷ khung, SCLK nhanh hơn đặc tả, sườn SCLK thừa, đoạn đảo chân hỗn loạn; so `uo_out`, `uio_out`, `uio_oe` |
+| `tb_ls_fmax.sv` | như `tb_ls_tt.sv` nhưng chu kỳ clock đổi được (`+HALF=<ns>`), so sánh ngay trước sườn lên kế tiếp; dùng với netlist sau P&R + SDF để kiểm Fmax (`pd/local/meas.sh … fmax`) |
 | `ls_ops.svh` | bộ sinh lệnh thanh ghi dùng chung |
 | `run_lockstep.sh` | lấy RTL tham chiếu bằng `git show`, đổi tên module thành `*_ref`, biên dịch và chạy mọi seed |
 

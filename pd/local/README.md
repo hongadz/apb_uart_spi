@@ -14,6 +14,7 @@ Chạy lại `main` bằng cách này cho ra report và netlist trùng từng by
 | `fmax.sh`, `fmax_sta.tcl` | đo tần số tối đa của layout bằng OpenSTA trong Docker (9 corner, chỉ đổi chu kỳ clock), ghi `pd/reports/fmax.rpt` |
 | `lec.ys` | kiểm tra tương đương hình thức RTL ↔ netlist sau P&R bằng Yosys trong Docker |
 | `gl_sdf.sh` | như trên nhưng có timing: netlist + SDF từng corner (mặc định ss, tt, ff), kiểm setup/hold mọi flip-flop trừ tầng đầu `sync2` |
+| `meas.sh`, `power_vcd.tcl` | đo bằng mô phỏng netlist + SDF (Questa) và OpenSTA: baud tối đa (`MEAS-BAUD`), lockstep ở tần số cao (`tb_ls_fmax.sv`), công suất theo VCD (`MEAS-PWR`, `MEAS-IDLE`); tóm tắt `pd/local/out_meas/meas.rpt` |
 
 ## Cài một lần
 
@@ -77,10 +78,22 @@ Kết quả ở `pd/local/out/proj/runs/wokwi/` (thư mục `final/` có `metric
 | `reports/sta_postpnr_summary.rpt` | `56-openroad-stapostpnr/summary.rpt` |
 | `reports/power_nom_ss.rpt`, `power_nom_ff.rpt` | `56-openroad-stapostpnr/{nom_ss_100C_1v60, nom_ff_n40C_1v95}/power.rpt` |
 | `reports/fmax.rpt` | `bash pd/local/fmax.sh > pd/reports/fmax.rpt` |
+| `reports/meas.rpt`, `power_vcd_<corner>.rpt`, `power_idle_nom_tt_025C_1v80.rpt` | `pd/local/out_meas/` sau `bash pd/local/meas.sh <public-tests> all` (dòng đầu `meas.rpt` đổi sang đường dẫn tương đối) |
 | `reports/setup_max_ss.rpt`, `hold_min_ff.rpt`, `checks_max_ss.rpt`, `power_nom_tt.rpt` | `56-openroad-stapostpnr/{max_ss_100C_1v60/max.rpt, min_ff_n40C_1v95/min.rpt, max_ss_100C_1v60/checks.rpt, nom_tt_025C_1v80/power.rpt}` |
 | `reports/sta_prepnr_summary.rpt` | `12-openroad-staprepnr/summary.rpt` |
 | `reports/yosys_stat.rpt` | `06-yosys-synthesis/reports/stat.rpt` |
 | `reports/drc.magic.rpt`, `lvs.netgen.rpt`, `manufacturability.rpt` | `63-magic-drc/reports/`, `67-netgen-lvs/reports/`, `73-misc-reportmanufacturability/` |
+
+Đo baud tối đa, Fmax bằng mô phỏng và công suất theo VCD (sau `run_pd.sh`; cần Questa 10.7c và `public-tests/` đã chép `dv/` đè lên, khoảng 5 phút trên máy 32 luồng):
+
+```bash
+bash pd/local/meas.sh <public-tests> all                                  # mọi phép đo, chạy song song
+bash pd/local/meas.sh <public-tests> fmax max_ss_100C_1v60 7.0             # một lần lockstep ở chu kỳ 7.0 ns
+bash pd/local/meas.sh <public-tests> pwr nom_tt_025C_1v80 MEAS-PWR 1000    # VCD 1 ms, rồi:
+bash pd/local/meas.sh <public-tests> power nom_tt_025C_1v80 pd/local/out_meas/MEAS-PWR_nom_tt_025C_1v80/MEAS-PWR.vcd
+```
+
+Mỗi job dùng bản chép riêng của thư viện đã biên dịch (nhiều `vsim` cùng mở một thư viện trên Windows có thể lỗi "Cannot open page file"). VCD tải liên tục 1 ms khoảng 170 MB mỗi corner.
 
 Tần số tối đa và tương đương hình thức (sau `run_pd.sh`; dùng image LibreLane, không cần cài gì thêm):
 

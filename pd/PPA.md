@@ -9,18 +9,18 @@ Cột "Trước" là bản ngày 15/12/2026 (commit `a84ceee`, chỉ dùng cell 
 
 | Max baudrate | Max frequency | Power (PVT: SS, TT, FF) | Area |
 |---|---|---|---|
-| **1.5625 Mbaud** ở 25 MHz (D = 1, f<sub>clk</sub>/16). Lên tới ~8.75 Mbaud nếu chạy ở Fmax (lý thuyết, f<sub>clk</sub>/16) | **140.1 MHz** (corner xấu nhất ss, 100 °C, 1.60 V; đường flip-flop → flip-flop). tt: 274.0 MHz, ff: 414.9 MHz | Ở 25 MHz: **SS 208.7 µW**, **TT 262.7 µW**, **FF 306.7 µW** | **8 224 µm²** ☑ chỉ standard cell (không tính filler; có 225 tap cell). Die 17 955 µm², core 16 493 µm² |
+| **1 562 500 baud** ở 25 MHz (D = 1, f<sub>clk</sub>/16). Đo trên netlist sau P&R + SDF ở ss/tt/ff: bit trên chân `tx` dài 640.01–640.09 ns (1 562 282–1 562 474 baud), RX nhận đúng ở lệch ±2 % | **140.1 MHz** (STA, corner xấu nhất ss, 100 °C, 1.60 V; mọi đường flip-flop → flip-flop). tt: 274.0 MHz, ff: 414.9 MHz. Mô phỏng netlist + SDF ở ss chạy đúng ở 142.9 MHz | Ở 25 MHz, hoạt động lấy từ mô phỏng (VCD): **SS 211.8 µW**, **TT 266.3 µW**, **FF 311.2 µW** | **8 224 µm²** ☑ chỉ standard cell (không tính filler; có 225 tap cell). Die 17 955 µm², core 16 493 µm² |
 
-- **Max baudrate:** bộ chia phân số có D = div_int + div_frac/16 ≥ 1 (div_int = 0 bị E5 chặn), mỗi bit 16·D chu kỳ, nên baud tối đa là f<sub>clk</sub>/16. Test `TX-06` (D = 1 và 2: độ rộng từng bit đúng, khung nhận về qua RX đúng) và `RX-20` (100 khung liền nhau ở 115 200 … 921 600 baud, lệch ±2 %) đều PASS. Netlist sau P&R tương đương hình thức với RTL (xem [Kiểm chứng](#kiểm-chứng-sau-layout)).
-- **Max frequency:** đo bằng STA trên layout này ([reports/fmax.rpt](reports/fmax.rpt), script [local/fmax.sh](local/fmax.sh)), xem [Tần số tối đa](#tần-số-tối-đa-đo-bằng-sta).
-- **Power:** `report_power` của OpenSTA ở corner `nom`, hệ số chuyển mạch mặc định của công cụ (không lấy từ mô phỏng).
+- **Max baudrate:** bộ chia phân số có D = div_int + div_frac/16 ≥ 1 (div_int = 0 bị E5 chặn), mỗi bit 16·D chu kỳ, nên baud tối đa là f<sub>clk</sub>/16. Đo bằng test `MEAS-BAUD` ([../dv/tb/spi/t_meas.sv](../dv/tb/spi/t_meas.sv)) trên netlist sau P&R có SDF ở ss, tt, ff ([local/meas.sh](local/meas.sh), [reports/meas.rpt](reports/meas.rpt)): BAUD = 0x0001, khung 8N1 và 8E2; TX 64 ký tự, độ rộng bit đo trên chân `tx` 640.01–640.09 ns (danh định 640 ns); RX 96 ký tự từ UART ngoài ở 1 562 500 baud lệch −2 %, 0, +2 %, đọc lại qua SPI. 0 lỗi, 0 vi phạm timing ở cả 3 corner. Trên RTL, `TX-06` (D = 1 và 2) và `RX-20` (100 khung liền nhau ở 115 200 … 921 600 baud, lệch ±2 %) cũng PASS.
+- **Max frequency:** STA trên layout này ([reports/fmax.rpt](reports/fmax.rpt), script [local/fmax.sh](local/fmax.sh)), kiểm lại bằng mô phỏng lockstep netlist + SDF so với RTL ([../dv/lockstep/tb_ls_fmax.sv](../dv/lockstep/tb_ls_fmax.sv)): ở corner ss chạy đúng, 0 vi phạm timing ở 138.9 và 142.9 MHz. Xem [Tần số tối đa](#tần-số-tối-đa).
+- **Power:** OpenSTA `report_power` ở corner `nom`, hoạt động (switching activity) của mọi pin (3 053/3 053) lấy từ VCD của mô phỏng netlist + SDF ở chính corner đó, với tải `MEAS-PWR`: RP2040 điều khiển qua SPI, UART phát và nhận liên tục ở 115 200 baud, cửa sổ 1 ms ([reports/power_vcd_nom_tt_025C_1v80.rpt](reports/power_vcd_nom_tt_025C_1v80.rpt) và hai corner kia). Xem [Power](#power).
 - **Area:** chỉ tính standard cell, gồm tap cell, không tính filler/decap. Sau tổng hợp (trước P&R): 7 052 µm².
 
 ## Tóm tắt
 
 | | Giá trị | Trước | `main` |
 |---|---|---|---|
-| **Power** | 0.26 mW (tt, 25 °C, 1.80 V, ở 25 MHz) | 0.27 mW | 0.50 mW |
+| **Power** | 0.27 mW (tt, 25 °C, 1.80 V, ở 25 MHz, hoạt động từ mô phỏng; 0.26 mW với hệ số chuyển mạch mặc định) | 0.27 mW (hệ số mặc định) | 0.50 mW |
 | **Performance** | Đạt 25 MHz ở cả 9 corner. Setup slack nhỏ nhất +22.88 ns, hold slack nhỏ nhất +0.059 ns. Fmax đo được 140.1 MHz (ss) | +22.65 / +0.056 ns, 127.1 MHz | +22.62 / +0.107 ns |
 | **Area** | Die 17 955 µm² (161.00 × 111.52 µm). Cell **8 224 µm²**, mật độ **49.9%** | 9 373 µm², 56.8% | 11 676 µm², 70.8% |
 
@@ -111,6 +111,23 @@ Các biến này được chọn từ 22 lần chạy thử (mỗi lần đổi 
 
 ## Power
 
+### Theo hoạt động từ mô phỏng (VCD)
+
+[local/meas.sh](local/meas.sh) mô phỏng netlist sau P&R có SDF ở từng corner (Questa 10.7c), ghi VCD của mọi net và chân cell của DUT, rồi OpenSTA (`read_vcd`, [local/power_vcd.tcl](local/power_vcd.tcl)) gán hoạt động cho 3 053/3 053 pin và chạy `report_power` ở corner `nom` tương ứng, 25 MHz.
+
+| Corner | Tải liên tục (`MEAS-PWR`) | Rảnh (`MEAS-IDLE`) |
+|---|---|---|
+| ss, 100 °C, 1.60 V | **211.8 µW** | 208.9 µW |
+| tt, 25 °C, 1.80 V | **266.3 µW** | 262.6 µW |
+| ff, −40 °C, 1.95 V | **311.2 µW** | 306.6 µW |
+
+- **Tải liên tục:** CPU (SPI) ghi TXDATA + start_tx, chờ chân `tx_done` rồi phát tiếp; UART ngoài phát liên tục vào `rx` (tuân `rts_n`); CPU đọc STAT rồi RXDATA mỗi khi `irq` lên. 115 200 baud 8N1, cửa sổ 1 ms (7 ký tự phát, 8 ký tự đọc; SPI gần như luôn bận). VCD lấy từ mô phỏng có SDF của chính corner đó.
+- **Rảnh:** đã cấu hình, chỉ clock chạy; VCD của mô phỏng tt dùng cho cả 3 corner.
+- Tải và rảnh chỉ chênh khoảng 1.5 %: cây clock (82 / 103 / 121 µW ở ss / tt / ff) và chân clock của 146 flip-flop tiêu thụ như nhau bất kể dữ liệu, vì thiết kế không có clock gating; bộ sinh baud cũng đếm mỗi chu kỳ.
+- Báo cáo: [reports/power_vcd_nom_ss_100C_1v60.rpt](reports/power_vcd_nom_ss_100C_1v60.rpt), [power_vcd_nom_tt_025C_1v80.rpt](reports/power_vcd_nom_tt_025C_1v80.rpt), [power_vcd_nom_ff_n40C_1v95.rpt](reports/power_vcd_nom_ff_n40C_1v95.rpt), [power_idle_nom_tt_025C_1v80.rpt](reports/power_idle_nom_tt_025C_1v80.rpt), tóm tắt ở [reports/meas.rpt](reports/meas.rpt).
+
+### Theo hệ số chuyển mạch mặc định
+
 Báo cáo `report_power` của OpenSTA ở corner `nom`, ở 25 MHz ([reports/power_nom_ss.rpt](reports/power_nom_ss.rpt), [power_nom_tt.rpt](reports/power_nom_tt.rpt), [power_nom_ff.rpt](reports/power_nom_ff.rpt)). Hệ số chuyển mạch (switching activity) là giá trị mặc định của công cụ, không lấy từ mô phỏng, nên đây là số ước lượng.
 
 | Corner | Internal | Switching | Leakage | **Tổng** | Trước | `main` |
@@ -148,7 +165,9 @@ Bảng trên lấy corner `max_*` cho setup và `min_*` cho hold. Bảng đủ 9
 - **Hold** sát nhất ở corner ff (+0.059 ns); trước layout có 5 vi phạm hold (xấu nhất −0.023 ns), resizer chèn 24 buffer để sửa.
 - Không có vi phạm max slew, max cap, max fanout (giới hạn fanout 16).
 
-### Tần số tối đa (đo bằng STA)
+### Tần số tối đa
+
+#### STA
 
 [local/fmax.sh](local/fmax.sh) chạy OpenSTA trên chính layout này (netlist sau P&R, SPEF, SDC signoff), chỉ đổi chu kỳ clock, ở cả 9 corner. Chu kỳ nhỏ nhất được kiểm lại: tại P<sub>min</sub> slack ≥ 0, tại P<sub>min</sub> − 0.01 ns slack < 0; không có vi phạm min pulse width/min period. Kết quả đầy đủ ở [reports/fmax.rpt](reports/fmax.rpt). Bảng dưới lấy corner ký sinh xấu nhất (`max_*`) của mỗi corner cell:
 
@@ -161,7 +180,27 @@ Bảng trên lấy corner `max_*` cho setup và `min_*` cho hold. Bảng đủ 9
 - **Fmax lõi = 140.1 MHz** (corner xấu nhất). Ở 25 MHz thiết kế còn dư khoảng 5.6 lần. Đường reg→reg tới hạn ở ss: `pwdata[8]` (thanh ghi của cầu SPI→APB) → giải mã ghi APB → `u_uart.u_baud.acc[2]`.
 - **Mọi đường:** giới hạn bởi đường tổ hợp `spi_cs_n` → `spi_miso` cộng 16 ns delay ngoài cố định của SDC (8 ns vào + 8 ns ra), nên con số 58 MHz phụ thuộc chủ yếu vào giả định delay ngoài, không phải tốc độ logic (logic trên đường đó khoảng 1.1–1.4 ns).
 - **Harden lại ở tần số cao hơn** (11 lần thử trên config trước, chu kỳ 5.5–7.5 ns, có thử `SYNTH_STRATEGY DELAY 1/4` và cây clock mặc định): không lần nào đạt setup ở cả 9 corner; khi giữ cây clock nhỏ thì còn vi phạm hold ở corner ss. Lần tốt nhất (`DELAY 4`, cây clock mặc định, harden ở 6.5 ns) đo được 149.5 MHz ở ss nhưng diện tích cell 11 471 µm² (+39% so với bản này). Đường tới hạn khi đó là `paddr` → giải mã địa chỉ APB → `clr` → bộ sinh baud; muốn nhanh hơn phải sửa đường ghi APB trong RTL.
-- **Baud tối đa** là f<sub>clk</sub>/16 (16 mẫu mỗi bit, D ≥ 1): 1.5625 Mbaud ở 25 MHz, khoảng 8.75 Mbaud ở 140.1 MHz (lý thuyết, chưa mô phỏng ở tần số đó).
+- **Baud tối đa** là f<sub>clk</sub>/16 (16 mẫu mỗi bit, D ≥ 1): 1 562 500 baud ở 25 MHz (đo bằng mô phỏng, xem [Bảng PPA](#bảng-ppa)), khoảng 8.75 Mbaud ở 140.1 MHz (lý thuyết, chưa mô phỏng ở tần số đó).
+
+#### Kiểm bằng mô phỏng netlist + SDF
+
+`bash pd/local/meas.sh <public-tests> fmax <corner> <chu kỳ>` chạy lockstep netlist sau P&R + SDF so với RTL `main` ([../dv/lockstep/tb_ls_fmax.sv](../dv/lockstep/tb_ls_fmax.sv)), 300 000 chu kỳ mỗi lần; chân vào đổi 1/4 chu kỳ sau sườn lên, đầu ra so trước sườn lên kế tiếp; tắt timing check ở tầng đầu `sync2`. Kết quả ở [reports/meas.rpt](reports/meas.rpt).
+
+| SDF | Chu kỳ | Tần số | Sai khác ở chân ra | Vi phạm timing |
+|---|---|---|---|---|
+| max_ss_100C_1v60 | 7.20 ns | 138.9 MHz | 0 | 0 |
+| max_ss_100C_1v60 | 7.00 ns | 142.9 MHz | 0 | 0 |
+| max_ss_100C_1v60 | 6.60 / 6.20 / 5.80 ns | 151.5 / 161.3 / 172.4 MHz | 0 | 0 |
+| max_ss_100C_1v60 | 5.60 ns | 178.6 MHz | 0 | 0 |
+| max_ss_100C_1v60 | 5.40 ns | 185.2 MHz | 0 | 7 (`$removal` ở chân reset) |
+| max_ss_100C_1v60 | 5.00 ns | 200.0 MHz | 0 | 26 |
+| max_ss_100C_1v60 | 4.60 ns | 217.4 MHz | 1 543 | 33 |
+| max_tt_025C_1v80 | 3.70 ns | 270.3 MHz | 0 | 0 |
+| max_ff_n40C_1v95 | 2.45 ns | 408.2 MHz | 0 | 0 |
+
+- Mô phỏng xác nhận Fmax của STA: ở 140 MHz (corner ss), 270 MHz (tt), 408 MHz (ff) netlist chạy đúng và không vi phạm timing.
+- Mô phỏng còn chạy đúng tới 178.6 MHz ở ss, nhưng con số này không dùng làm Fmax: mô phỏng chỉ kiểm các đường được kích thích (300 000 chu kỳ có khoảng 25 lần ghi APB, nên hiếm khi đi qua đường tới hạn ghi APB → bộ sinh baud), và SDF không có derate ±5 % và uncertainty 0.25 ns như SDC. STA kiểm mọi đường nên 140.1 MHz là con số bảo đảm.
+- Vi phạm đầu tiên (185 MHz) là `$removal` ở chân reset của flip-flop: testbench thả `rst_n` theo tỉ lệ chu kỳ nên khi chu kỳ ngắn, reset nhả quá sát sườn clock.
 
 ## Area
 
@@ -213,13 +252,14 @@ Lần chạy bằng `pd/local/run_pd.sh` cho netlist (`nl`, `pnl`) và `metrics.
 | GLS có timing (SDF, `pd/local/gl_sdf.sh`) ở corner ss / tt / ff: suite `spi` (25 test, seed 1) | Không có lỗi chức năng (0 FAIL ở cả 3 corner). ss: 24 PASS; tt: 24 PASS; ff: 25/25 PASS. Test còn lại (SPI-14 ở ss và tt) chỉ báo assertion `ap_miso_idle` của `tt_checker`, giả định đường tổ hợp `cs_n → miso` không có delay (xem dưới). Bản 15/12: ss 0 PASS, tt và ff 24 PASS, cùng lý do |
 | GLS có timing: lockstep netlist + SDF so với RTL `main`, 3 corner × seed 1, 2 × 1 triệu chu kỳ | 0 sai khác, 0 chu kỳ có X, 0 vi phạm setup/hold/recovery/removal (trừ tầng đầu `sync2`, nơi vi phạm là đúng bản chất vì nhận chân vào bất đồng bộ) |
 | `TX-06`, `RX-20` (suite `plan`, `tb_top` nối `apb_uart`, RTL, Questa 10.7c) | PASS: baud tối đa D = 1 (f<sub>clk</sub>/16) và 921 600 baud ±2 % |
+| `MEAS-BAUD` trên netlist sau P&R + SDF ở ss / tt / ff ([local/meas.sh](local/meas.sh)) | PASS ở cả 3 corner: BAUD = 0x0001, TX 64 ký tự (bit 640.01–640.09 ns), RX 96 ký tự ở 1 562 500 baud lệch −2/0/+2 %, 0 vi phạm timing |
+| Lockstep netlist + SDF ở tần số cao (`tb_ls_fmax.sv`, 300 000 chu kỳ) | ss: 0 sai khác, 0 vi phạm tới 178.6 MHz (gồm 138.9, 142.9 MHz); tt 270.3 MHz, ff 408.2 MHz: 0 sai khác, 0 vi phạm |
 
 Về hai assertion `ap_miso_idle` và `ap_miso_idle_at_cs_rise`: MISO = `miso_q & ~spi_cs_n` là cổng tổ hợp ra chân. Ví dụ ở SPI-14, corner tt (bản 15/12): `cs_n` lên ở 256 619.6 ns, sườn clock ở 256 620.0 ns, MISO về 0 ở khoảng 256 620.5 ns (0.8 ns sau `cs_n`). `ap_miso_idle` lấy mẫu ở sườn clock nên thấy MISO = 1; `ap_miso_idle_at_cs_rise` chỉ cho 1 ns, không đủ ở corner ss (khoảng 1.3 ns). Đây là giới hạn của assertion viết cho mô phỏng không delay, không phải lỗi mạch.
 
 ## Hướng tối ưu tiếp
 
 - **Clock gating** cho các thanh ghi ít đổi (TXDATA, CFG, BAUD, IER, thanh ghi dịch SPI, RXDATA): flip-flop chiếm 57% công suất, phần lớn là công suất clock ở chân flip-flop.
-- **Công suất theo hoạt động thực:** lấy VCD/SAIF từ mô phỏng thay cho hệ số chuyển mạch mặc định.
 - **Fmax:** đường giới hạn là đường ghi APB (`paddr`/`pwdata` → giải mã → `clr`/thanh ghi của bộ sinh baud); chỉ đổi config không vượt được khoảng 150 MHz.
 
 ## Nguồn số liệu
@@ -227,9 +267,10 @@ Về hai assertion `ap_miso_idle` và `ap_miso_idle_at_cs_rise`: MISO = `miso_q 
 | Số liệu | File |
 |---|---|
 | Mọi chỉ số | [reports/metrics.csv](reports/metrics.csv) |
-| Công suất | [reports/power_nom_ss.rpt](reports/power_nom_ss.rpt), [power_nom_tt.rpt](reports/power_nom_tt.rpt), [power_nom_ff.rpt](reports/power_nom_ff.rpt) |
+| Công suất (hệ số mặc định) | [reports/power_nom_ss.rpt](reports/power_nom_ss.rpt), [power_nom_tt.rpt](reports/power_nom_tt.rpt), [power_nom_ff.rpt](reports/power_nom_ff.rpt) |
 | Timing | [reports/sta_postpnr_summary.rpt](reports/sta_postpnr_summary.rpt), [reports/setup_max_ss.rpt](reports/setup_max_ss.rpt), [reports/hold_min_ff.rpt](reports/hold_min_ff.rpt) |
-| Tần số tối đa | [reports/fmax.rpt](reports/fmax.rpt) (`bash pd/local/fmax.sh`) |
+| Tần số tối đa | [reports/fmax.rpt](reports/fmax.rpt) (`bash pd/local/fmax.sh`); kiểm bằng mô phỏng trong [reports/meas.rpt](reports/meas.rpt) |
+| Baud tối đa, công suất theo VCD | [reports/meas.rpt](reports/meas.rpt), `reports/power_vcd_*.rpt`, `reports/power_idle_nom_tt_025C_1v80.rpt` (`bash pd/local/meas.sh <public-tests> all`) |
 | Diện tích sau tổng hợp | [reports/yosys_stat.rpt](reports/yosys_stat.rpt) |
 | Phân bổ diện tích sau P&R | `design__instance__area__class:*` trong [reports/metrics.csv](reports/metrics.csv) |
 | Các lần chạy thử cấu hình | chạy bằng `pd/local/run_pd.sh` sau khi đổi `config/config.json` |

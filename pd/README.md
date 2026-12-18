@@ -26,6 +26,8 @@ Bảng PPA (công suất, tần số, diện tích) chi tiết ở [PPA.md](PPA.
 | Lockstep netlist sau P&R so với RTL `main` (`dv/lockstep/tb_ls_tt.sv`, 3 seed × 1 triệu chu kỳ) | 0 sai khác, 0 chu kỳ có X ở chân ra |
 | Tương đương hình thức RTL ↔ netlist sau P&R (Yosys, [local/lec.ys](local/lec.ys)) | 167/167 điểm (mọi flip-flop và chân ra) được chứng minh |
 | GLS có timing (SDF) ở ss / tt / ff: suite `spi` và lockstep (`local/gl_sdf.sh`) | Không lỗi chức năng: `spi` 24 / 24 / 25 PASS, test còn lại (SPI-14) chỉ báo assertion MISO giả định không delay; lockstep 0 sai khác, 0 X, 0 vi phạm timing ngoài tầng đầu `sync2`. Chi tiết ở [PPA.md](PPA.md#kiểm-chứng-sau-layout) |
+| Baud tối đa trên netlist + SDF ở ss / tt / ff (`MEAS-BAUD`, `local/meas.sh`) | PASS: BAUD = 0x0001 (1 562 500 baud), bit trên chân `tx` 640.01–640.09 ns, RX đúng ở lệch ±2 % |
+| Lockstep netlist + SDF ở tần số cao (`dv/lockstep/tb_ls_fmax.sv`) | ss: 0 sai khác, 0 vi phạm ở 138.9 và 142.9 MHz (và tới 178.6 MHz); tt 270.3 MHz, ff 408.2 MHz đạt |
 
 ## Diện tích và số cell
 
@@ -59,6 +61,8 @@ Setup/hold slack nhỏ nhất (ns), trích từ [reports/sta_postpnr_summary.rpt
 - Clock skew sau CTS khoảng 0.29–0.36 ns (setup), trước CTS coi là 0. Gốc cây clock (`clkbuf_0_clk`, `clkbuf_2`, 16 tải) có slew 0.69 ns ở corner ss, dưới giới hạn 0.75 ns; muốn biên lớn hơn thì đổi `CTS_ROOT_BUFFER` sang `clkbuf_4` (xem [PPA.md](PPA.md)).
 
 ## Công suất
+
+Ở 25 MHz, hoạt động của mọi pin lấy từ VCD của mô phỏng netlist + SDF ở chính corner đó (RP2040 điều khiển qua SPI, UART phát và nhận liên tục ở 115 200 baud, cửa sổ 1 ms; `local/meas.sh`): **ss 211.8 µW**, **tt 266.3 µW**, **ff 311.2 µW** ([reports/meas.rpt](reports/meas.rpt), `reports/power_vcd_*.rpt`). Khi rảnh: 208.9 / 262.6 / 306.6 µW.
 
 Ở 25 MHz, corner `nom`, hệ số chuyển mạch mặc định của OpenSTA: **ss 208.7 µW**, **tt 262.7 µW**, **ff 306.7 µW** ([reports/power_nom_ss.rpt](reports/power_nom_ss.rpt), [power_nom_tt.rpt](reports/power_nom_tt.rpt), [power_nom_ff.rpt](reports/power_nom_ff.rpt); bản 15/12: 219.1 / 273.8 / 319.1 µW; `main` tt: 495.9 µW).
 Ở tt: flip-flop chiếm 57%, cây clock 39%, logic tổ hợp 3%; leakage khoảng 10 nW. Cây clock giảm từ 263 (`main`) xuống 103 µW nhờ dùng buffer clock nhỏ; xem [PPA.md](PPA.md).
@@ -126,6 +130,7 @@ Tên corner có dạng `<min|nom|max>_<process>_<nhiệt độ>_<điện áp>`, 
 | `reports/checks_max_ss.rpt` | Vi phạm slew/cap/fanout |
 | `reports/power_nom_ss.rpt`, `power_nom_tt.rpt`, `power_nom_ff.rpt` | Công suất ở 3 corner (25 MHz) |
 | `reports/fmax.rpt` | Tần số tối đa đo bằng STA ở 9 corner (`local/fmax.sh`) |
+| `reports/meas.rpt`, `power_vcd_*.rpt`, `power_idle_nom_tt_025C_1v80.rpt` | Đo bằng mô phỏng netlist + SDF (`local/meas.sh`): baud tối đa, lockstep ở tần số cao, công suất theo VCD |
 | `reports/yosys_stat.rpt` | Thống kê cell sau tổng hợp |
 | `reports/drc.magic.rpt`, `lvs.netgen.rpt`, `manufacturability.rpt` | DRC, LVS, tổng kết antenna/DRC/LVS |
 | `test/` | Testbench cocotb của Tiny Tapeout, đã trỏ tới `../../rtl` |

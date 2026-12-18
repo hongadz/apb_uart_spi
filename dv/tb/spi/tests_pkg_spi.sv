@@ -186,10 +186,14 @@ package tests_spi_pkg;
 
   // ----- Thân test -----
   `include "spi/t_spi.sv"
+  `include "spi/t_meas.sv"
 
   task automatic run_test(input string name, output bit found);
     found = 1'b1;
     case (name)
+      "MEAS-BAUD": t_meas_baud();
+      "MEAS-PWR": t_meas_pwr(1'b0);
+      "MEAS-IDLE": t_meas_pwr(1'b1);
       "SPI-01": t_spi_01();
       "SPI-02": t_spi_02();
       "SPI-03": t_spi_03();

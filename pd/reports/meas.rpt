@@ -1,0 +1,25 @@
+# pd/local/meas.sh all — 18/12/2026, netlist pd/local/out/proj/runs/wokwi/final/nl, SDF pd/local/out/proj/runs/wokwi/final/sdf
+[MEAS-BAUD max_ss_100C_1v60] MEAS-BAUD RESULT: BAUD=0x0001 D=1; TX 64 frames, bit width on tx pin 640.0447 .. 640.0894 ns (nominal 640.0 ns) = 1562282 .. 1562391 baud; RX 96 frames at 1562500 baud -2/0/+2 % PASS MEAS-BAUD checks=1284 errors=0  vi_pham_timing=0 sdf=1
+[MEAS-BAUD min_ff_n40C_1v95] MEAS-BAUD RESULT: BAUD=0x0001 D=1; TX 64 frames, bit width on tx pin 640.0108 .. 640.0216 ns (nominal 640.0 ns) = 1562447 .. 1562474 baud; RX 96 frames at 1562500 baud -2/0/+2 % PASS MEAS-BAUD checks=1284 errors=0  vi_pham_timing=0 sdf=1
+[MEAS-BAUD nom_tt_025C_1v80] MEAS-BAUD RESULT: BAUD=0x0001 D=1; TX 64 frames, bit width on tx pin 640.0186 .. 640.0372 ns (nominal 640.0 ns) = 1562409 .. 1562455 baud; RX 96 frames at 1562500 baud -2/0/+2 % PASS MEAS-BAUD checks=1284 errors=0  vi_pham_timing=0 sdf=1
+[MEAS-IDLE nom_tt_025C_1v80] MEAS-PWR RESULT: window end t=1069581.0 ns, window 1000 us; TX 0 frames, CPU read 0 frames in window PASS MEAS-IDLE checks=3 errors=0  vi_pham_timing=0 sdf=1
+[MEAS-PWR nom_ff_n40C_1v95] MEAS-PWR RESULT: window end t=1069581.0 ns, window 1000 us; TX 7 frames, CPU read 8 frames in window PASS MEAS-PWR checks=35 errors=0  vi_pham_timing=0 sdf=1
+[MEAS-PWR nom_ss_100C_1v60] MEAS-PWR RESULT: window end t=1069581.0 ns, window 1000 us; TX 7 frames, CPU read 8 frames in window PASS MEAS-PWR checks=35 errors=0  vi_pham_timing=0 sdf=1
+[MEAS-PWR nom_tt_025C_1v80] MEAS-PWR RESULT: window end t=1069581.0 ns, window 1000 us; TX 7 frames, CPU read 8 frames in window PASS MEAS-PWR checks=35 errors=0  vi_pham_timing=0 sdf=1
+[fmax max_ff_n40C_1v95 T=2.45 ns 408.16 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=4.60 ns 217.39 MHz] mismatches=1543 x_out=0 vi_pham_timing=33 LOCKSTEP_FAIL sdf=1
+[fmax max_ss_100C_1v60 T=5.00 ns 200.00 MHz] mismatches=0 x_out=0 vi_pham_timing=26 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=5.40 ns 185.19 MHz] mismatches=0 x_out=0 vi_pham_timing=7 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=5.60 ns 178.57 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=5.80 ns 172.41 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=6.20 ns 161.29 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=6.60 ns 151.52 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=7.00 ns 142.86 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[fmax max_ss_100C_1v60 T=7.20 ns 138.89 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[fmax max_tt_025C_1v80 T=3.70 ns 270.27 MHz] mismatches=0 x_out=0 vi_pham_timing=0 LOCKSTEP_PASS sdf=1
+[power_vcd_nom_ff_n40C_1v95.rpt] vcd 3053 unannotated 0 total=0.3112 mW
+[power_vcd_nom_ss_100C_1v60.rpt] vcd 3053 unannotated 0 total=0.2118 mW
+[power_vcd_nom_tt_025C_1v80.rpt] vcd 3053 unannotated 0 total=0.2663 mW
+[power_idle_nom_ff_n40C_1v95.rpt] vcd 3053 unannotated 0 total=0.3066 mW
+[power_idle_nom_ss_100C_1v60.rpt] vcd 3053 unannotated 0 total=0.2089 mW
+[power_idle_nom_tt_025C_1v80.rpt] vcd 3053 unannotated 0 total=0.2626 mW

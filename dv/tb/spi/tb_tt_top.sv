@@ -43,5 +43,15 @@ module tb_tt_top;
 
   initial tests_spi_pkg::run(tt, uart);
 
+  // VCD của DUT (net cấp netlist và chân của từng cell) trong cửa sổ đo công suất: +VCD=<file>
+  initial begin
+    string f;
+    if ($value$plusargs("VCD=%s", f)) begin
+      wait (tests_spi_pkg::g_vcd_on === 1'b1);
+      $dumpfile(f);
+      $dumpvars(2, dut);
+    end
+  end
+
 endmodule
 `default_nettype wire
