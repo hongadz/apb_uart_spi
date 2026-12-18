@@ -75,11 +75,11 @@ Một lệnh ghi bị báo `pslverr` sẽ không thay đổi thanh ghi nào.
 |----|-----------|
 | E1 | Địa chỉ không hợp lệ: `paddr[11:5] != 0`, không căn word, hoặc offset `0x1C` |
 | E2 | Ghi vào thanh ghi chỉ đọc (RXDATA, STAT) |
-| E3 | Ghi TXDATA, hoặc ghi CTRL với `start_tx = 1`, khi `tx_done = 0` (trừ khi có `soft_rst`) |
+| E3 | Khi `tx_done = 0`: ghi TXDATA với `pstrb[0] = 1`, hoặc ghi CTRL với `start_tx = 1` (trừ khi có `soft_rst`) |
 | E4 | Ghi CFG (byte 0) hoặc BAUD khi bộ phát hay bộ thu đang bận |
 | E5 | Ghi BAUD với `div_int = 0` |
 
 ## Bắt tay phần cứng
 
 - `cts_n`: chỉ được xét trước start bit. Bộ phát chờ `cts_n = 0` mới bắt đầu khung.
-- `rts_n`: bằng 1 trong reset, sau đó `rts_n = rx_dis | rx_done` (lấy từ flip-flop).
+- `rts_n`: bằng 1 trong reset và trong 2 chu kỳ của soft reset; ngoài ra `rts_n = rx_dis | rx_done`, tổ hợp, cùng chu kỳ với STAT.

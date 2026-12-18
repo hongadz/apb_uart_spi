@@ -2,7 +2,7 @@
 
 Tài liệu này đi qua từng module trong `rtl/`: module làm gì, các thanh ghi và tín hiệu chính, và những chỗ thời gian cần chú ý. Bit của từng thanh ghi xem tại [register_map.md](register_map.md). Khung SPI xem tại [spi_protocol.md](spi_protocol.md).
 
-Code ứng với commit `475fccd` (đặc tả APB-UART 1.2).
+Code ứng với commit `6e83172`, lần sửa RTL gần nhất (đặc tả APB-UART 1.2).
 
 ## 1. Cây module
 
@@ -234,19 +234,23 @@ IDLE ─tick & rx_s=0 & armed→ START ─┬─samp & rx_s=1→ IDLE        (st
 
 ## 10. Kiểm chứng
 
-Testbench của thầy viết bằng SystemVerilog, không dùng UVM, gồm thư mục `public-tests/` với 20 test P và 108 test H đã mã hoá. Đặt `rtl/` cạnh `public-tests/` rồi chạy:
+Testbench của thầy viết bằng SystemVerilog, không dùng UVM, nằm trong `apb-uart-sinh-vien/public-tests/` với 20 test P và 108 test H đã mã hoá. Makefile tự lấy RTL từ `rtl/` ở gốc repo:
 
 ```bash
-cd public-tests
+cd apb-uart-sinh-vien/public-tests
 make regress SUITE=public SEEDS="1 7 2026"                  # 20 test P
 make regress SUITE=all FILES_F=files_hidden.f SEEDS="1 7"   # 20 P + 108 H, cần Questa ≥ 2025.1
 ```
 
 | Bộ test | Kết quả |
 |---------|---------|
-| 20 test P × seed 1, 7, 2026 (Questa 10.7c) | **60/60 PASS**, vlog không có warning |
+| 20 test P × seed 1, 7, 2026 | **60/60 PASS**, vlog không có warning |
 | 39 test D của đội × seed 1, 7, 2026 ([dv/](../dv/README.md)) | **117/117 PASS** |
-| 108 test H | chưa chạy: file mã hoá cần Questa 2025.1 trở lên kèm license có tính năng kiểm chứng SV |
+| 20 test P + 108 test H × seed 1, 7, 2026 | **384/384 PASS** |
+| 21 test `plan` × seed 1, 7, 2026 và 2 test `plan_p3` × seed 1 | **65/65 PASS** |
+| 25 test `spi` (cầu SPI và wrapper) × seed 1, 7, 2026 | **75/75 PASS** |
+
+Các kết quả trên chạy bằng Questa Altera Starter 2025.2, ngày 16 và 17/12/2026. Chi tiết từng test ở [ket_qua_mo_phong.md](ket_qua_mo_phong.md), độ phủ và cài lỗi ở [do_phu_va_cai_loi.md](do_phu_va_cai_loi.md).
 
 ### Lịch sử sửa theo testbench (commit `475fccd`)
 

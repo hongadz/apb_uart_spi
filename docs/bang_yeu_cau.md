@@ -9,7 +9,7 @@ Quy ước:
 - **Thời điểm:** T là chu kỳ `pclk` (40 ns). "Pha truy cập" là chu kỳ có `psel` = `penable` = 1. L = 16·div_int + div_frac là số chu kỳ của một bit.
 - **Test:** `Px.y` là test của giảng viên. `Dx.yy` là bộ `doi`. Tên dạng `REG-04` là bộ `plan`. `ap_*` là assertion, chạy suốt mọi test (xem `docs/assertions.md`).
 
-80 dòng, chia theo nhóm: thanh ghi và APB 16 dòng, lỗi `pslverr` 13, ngắt 6, reset 7, bộ phát 16, bộ thu 19, tích hợp 3.
+81 dòng, chia theo nhóm: thanh ghi và APB 16 dòng, lỗi `pslverr` 13, ngắt 6, reset 7, bộ phát 16, bộ thu 20, tích hợp 3.
 
 ## 1. Thanh ghi và giao tiếp APB (mục 2, 4, 5.1)
 
@@ -103,7 +103,7 @@ Một lệnh ghi bị báo `pslverr` thì không thanh ghi nào được thay đ
 | ID | Mục | Điều kiện ban đầu | Kích thích | Quan sát | Kỳ vọng | Thời điểm kiểm | Test |
 |---|---|---|---|---|---|---|---|
 | RX-01 | 6.2 | 24 dạng × 7 tốc độ | Bên ngoài phát chùm khung, δ ∈ {−2 %, 0, +2 %} | RXDATA, STAT | Dữ liệu đúng, không cờ lỗi | Sau mỗi `rx_done` | P4.1, D4.01–07 |
-| RX-02 | 6.2 | 8E2 và 8N1 | δ = ±3 % (8E2), ±4 % (8N1) | RXDATA, STAT | Nhận đúng | Sau mỗi `rx_done` | RX-02 |
+| RX-02 | 6.2 | 24 dạng khung ở 9 600 và 115 200 baud | δ = ±3 %, mỗi dạng 2 khung liền nhau | RXDATA, STAT | Nhận đúng | Sau mỗi `rx_done` | RX-02 |
 | RX-03 | 6.2 | Đường nghỉ | Xung thấp 0,05; 0,20; 0,30; 0,39 bit | STAT | Không tạo khung, STAT = 0x1 | Sau một độ dài khung | P4.2, D4.09 |
 | RX-04 | 6.2 | Đang thu | Glitch ở 1/4 bit dữ liệu | RXDATA | Dữ liệu đúng | Sau `rx_done` | RX-04 |
 | RX-05 | 6.2 | Parity bật | Tiêm lỗi parity | STAT, RXDATA | `parity_err`=1, `rx_done`=1, dữ liệu vẫn vào RXDATA | Sau `rx_done` | P4.3, D4.10 |
@@ -120,6 +120,7 @@ Một lệnh ghi bị báo `pslverr` thì không thanh ghi nào được thay đ
 | RX-16 | 6.2 | Rảnh | Giữ `rx` = 0 trong 3 độ dài khung | STAT | Đúng một khung có `frame_err`; không khung giả khi `rx` lên lại | Sau khi `rx` lên lại | D4.12 |
 | RX-17 | 2, 6.2 | `rx`=0 | Thả `presetn` | STAT | Không nhận khung rác | Sau một độ dài khung | D1.03 |
 | RX-18 | 6.4 | Rảnh | Nhận khung, đọc RXDATA; bật `rx_dis` | `rts_n`, STAT | `rts_n` = `rx_dis` \| `rx_done` | Pha truy cập của mỗi lệnh đọc STAT | P5.2, D5.02, `ap_rts_eq` |
+| RX-19 | 4.3, 6.2 | 24 dạng × 230 400, 460 800, 921 600 baud | δ ∈ {−2 %, 0, +2 %}, mỗi dạng 2 khung liền nhau | RXDATA, STAT | Dữ liệu đúng, không cờ lỗi | Sau mỗi `rx_done` | RX-19 |
 | RX-20 | 4.3, 6.2 | 115 200 … 921 600 baud × δ ∈ {−2 %, 0, +2 %} | 100 khung liền không nghỉ | RXDATA, STAT | Đủ khung, dữ liệu đúng, không cờ lỗi | Sau mỗi `rx_done` | RX-20 |
 
 ## 7. Tích hợp (mục 1, 6)

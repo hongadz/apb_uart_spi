@@ -192,15 +192,15 @@ Thư mục `syn/` trong repository của bạn đã được thiết lập sẵn
 ├── rtl/                 # Toàn bộ RTL
 ├── tb/                  # Testbench mô phỏng
 └── syn/
-    ├── lib/             # Chứa các file .lib và .v của sky130 (không commit)
+    ├── lib/             # Chứa các file .lib và .v của sky130 (có trong repo)
     ├── synth.ys         # Script điều khiển Yosys tổng hợp
     ├── apb_uart.sdc     # Ràng buộc timing SDC
     ├── sta.tcl          # Script OpenSTA
     ├── run.sh           # Script chạy trọn gói Yosys + STA
-    └── out/             # Chứa netlist, file log, report timing (không commit)
+    └── out/             # Chứa netlist, file log, report timing (có trong repo)
 ```
 
-Copy các file thư viện cần thiết từ volare vào `syn/lib/`:
+Repo đã có sẵn các file này. Nếu muốn lấy lại từ volare thì chép vào `syn/lib/`:
 ```bash
 cd ~/Workspace/UART_FINAL/abp_uart_spi
 mkdir -p syn/lib syn/out
@@ -234,6 +234,9 @@ hierarchy -check -top apb_uart
 # ---- 3. Tổng hợp chung (chưa gắn thư viện) ----
 synth -top apb_uart -flatten
 
+# Dừng với lỗi nếu còn bất kỳ latch nào (Cổng G2)
+select -assert-none t:$dlatch t:$adlatch t:$dlatchsr t:$_DLATCH_* t:$_DLATCHSR_*
+
 # ---- 4. Ánh xạ flip-flop sang cell DFF sky130 ----
 dfflibmap -liberty syn/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
 
@@ -256,7 +259,7 @@ write_verilog -noattr -noexpr syn/out/apb_uart_syn.v
 |---|---|---|
 | 1 | `read_verilog -sv` | `-sv` đọc SystemVerilog. Module top `apb_uart` không cần `spi2apb.v` hay `tt_um_hust_apb_uart.v` |
 | 2 | `hierarchy -check` | Báo lỗi ngay nếu thiếu module con hoặc sai tên port |
-| 3 | `synth -flatten` | Thực hiện `proc`, `opt`, `fsm`, `memory`, `techmap`; cờ `-flatten` gộp thành 1 module để tối ưu xuyên biên và STA dễ đọc |
+| 3 | `synth -flatten`, `select -assert-none` | Thực hiện `proc`, `opt`, `fsm`, `memory`, `techmap`; cờ `-flatten` gộp thành 1 module để tối ưu xuyên biên và STA dễ đọc. `select -assert-none` dừng Yosys với lỗi nếu còn latch (cổng G2) |
 | 4 | `dfflibmap` | Map DFF chuẩn vào `sky130_fd_sc_hd__dfrtp_1` (clock cạnh lên, reset mức thấp bất đồng bộ) |
 | 5 | `abc -D 40000` | ABC mapping logic vào cell sky130 với trễ mục tiêu ≤ 40000 **ps** (40 ns) |
 | 6 | `hilomap` | Hằng số `1'b0` và `1'b1` được nối qua cell `conb_1` |
@@ -462,26 +465,34 @@ Trên máy của bạn:
 ### Các bước thực hiện:
 
 ```bash
-cd ~/Workspace/UART_FINAL/abp_uart_spi
+cd ~/Workspace/UART_FINAL/abp_uart_spi/apb-uart-sinh-vien/public-tests
 
-# 1. Tạo thư mục work nếu chưa có
-vlib work
+# 1. Tạo thư viện work trong run_netlist/ (run_*/ đã nằm trong .gitignore)
+mkdir -p run_netlist && vlib run_netlist/work
 
 # 2. Biên dịch cell thư viện sky130 (functional mode)
-vlog -work work +define+FUNCTIONAL +define+UNIT_DELAY=#1 \
-     syn/lib/primitives.v syn/lib/sky130_fd_sc_hd.v
+vlog -quiet -suppress 2892 -work run_netlist/work +define+FUNCTIONAL +define+UNIT_DELAY=#1 \
+     ../../syn/lib/primitives.v ../../syn/lib/sky130_fd_sc_hd.v
 
 # 3. Biên dịch netlist Yosys đã tổng hợp
-vlog -work work syn/out/apb_uart_syn.v
+vlog -quiet -work run_netlist/work ../../syn/out/apb_uart_syn.v
 
-# 4. Biên dịch testbench (ví dụ tb/tb_apb_uart.v) và chạy mô phỏng
-vlog -work work -sv tb/tb_apb_uart.v
-vsim -c -do "run -all; quit -f" work.tb_apb_uart
+# 4. Biên dịch testbench của giảng viên (Questa Starter: thêm +define+NO_COVERGROUP)
+vlog -sv -mfcu -quiet -work run_netlist/work -f files.f
+
+# 5. Chạy 20 test P; mỗi test phải in một dòng "PASS <mã>"
+cd run_netlist
+for t in $(grep -vE '^\s*(#|$)' ../suites/public.txt | awk '{print $1}'); do
+    vsim -c -quiet -suppress 2685,2718 -lib work tb_top +TEST=$t +SEED=1 \
+         -do "onfinish stop; run -all; quit -f" | grep -E "^# (PASS|FAIL) "
+done
 ```
 
+- `-suppress 2892`: Bỏ qua lỗi "Net type was not explicitly declared" của thư viện cell sky130 (file đặt `default_nettype none`).
 - `+define+FUNCTIONAL`: Bật mô hình chức năng của các cell chuẩn Sky130 (không cần SDF).
 - `+define+UNIT_DELAY=#1`: Gán trễ đơn vị 1 tick cho mỗi cổng logic để tránh race condition trong mô phỏng netlist.
 - Netlist giữ nguyên tên module `apb_uart` và toàn bộ port so với RTL, nên testbench tương thích hoàn toàn.
+- Kết quả ngày 18/12/2026 trên Questa Starter 2025.2, seed 1: 20/20 test P PASS.
 
 ---
 
@@ -501,8 +512,9 @@ echo "[1/3] Bắt đầu tổng hợp bằng Yosys..."
 yosys -q -l syn/out/yosys.log -s syn/synth.ys
 
 echo "[2/3] Kiểm tra Latch..."
-if grep -qi "latch inferred" syn/out/yosys.log; then
-    echo "LỖI: Phát hiện Latch trong netlist!"
+# synth.ys đã dừng nếu có latch (select -assert-none); kiểm tra thêm trên netlist
+if grep -qE "sky130_fd_sc_hd__(dlx|dlr|dlcl)" syn/out/apb_uart_syn.v; then
+    echo "LỖI: netlist có cell latch!"
     exit 1
 fi
 echo "=> Netlist sạch latch."
@@ -622,10 +634,10 @@ So với trước layout (`apb_uart`, corner ss, `syn/out/sta.log`):
 | Setup WNS (ss) | +18.80 ns | +22.65 ns |
 | Hold WNS (ss) | +0.21 ns | +0.68 ns |
 | Hold WNS (ff) | — | +0.056 ns |
-| Max slew | Vi phạm trên net `presetn` (slew 2.48 ns, giới hạn 1.5 ns) | 0 vi phạm |
+| Max slew | Vi phạm, xấu nhất trên net `presetn` (slew 2.48 ns, giới hạn 1.5 ns) | 0 vi phạm |
+| Max cap | Vi phạm ở 10 chân, xấu nhất là `presetn` (0.35 pF, giới hạn 0.21 pF) | 0 vi phạm |
 
-Cột "Trước layout" là `syn/` chạy lại ngày 15/12/2026 bằng Yosys 0.62 và OpenSTA trong image `ghcr.io/librelane/librelane:3.0.17` (`main` chạy cùng cách: setup +19.50 ns, hold +0.21 ns). Đường setup xấu nhất trước layout là `paddr` → `pslverr` (giải mã lỗi APB trong `apb_slave`/`uart_regs`).
-| Max cap | — | 0 vi phạm |
+Cột "Trước layout" là `syn/` chạy lại ngày 15/12/2026 bằng Yosys 0.62 và OpenSTA trong image `ghcr.io/librelane/librelane:3.0.17` (`main` chạy cùng cách: setup +19.50 ns, hold +0.21 ns). Đường setup xấu nhất trước layout là `paddr` → `pslverr` (giải mã lỗi APB trong `apb_slave`/`uart_regs`). `main` trong mục này là bản trước khi gộp nhánh `opt/rtl-area-v2` (commit `8ac26b7`); `main` hiện tại đã gồm các tối ưu đó.
 
 Giải thích:
 - **Setup tốt hơn** dù có thêm trễ dây, vì SDC của Tiny Tapeout dùng uncertainty 0.25 ns thay cho 0.5 ns, và đường xấu nhất bây giờ là `spi_cs_n` → `spi_miso` (chỉ 1.07 ns logic), không còn là đường `paddr` → `prdata` của bus APB.
@@ -643,5 +655,5 @@ Giải thích:
 | LVS (Netgen) | `Circuits match uniquely` |
 | Antenna | 0 vi phạm |
 | Test cocotb RTL và gate-level (netlist sau P&R) | 4/4 PASS |
-| Công suất (tt, 25 MHz) | 0.50 mW (xem [pd/PPA.md](pd/PPA.md#power)) |
-| Diện tích | Die 17 955 µm², cell 11 676 µm², mật độ 70.8% (trước tối ưu RTL: 13 519 µm², 82%) |
+| Công suất (tt, 25 MHz) | 0.27 mW (trước tối ưu: 0.50 mW; xem [pd/PPA.md](pd/PPA.md#power)) |
+| Diện tích | Die 17 955 µm², cell 9 373 µm², mật độ 56.8% (`main` ở `8ac26b7`: 11 676 µm², 70.8%; trước lần tối ưu đầu: 13 519 µm², 82%) |

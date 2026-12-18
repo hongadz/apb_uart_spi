@@ -3,7 +3,7 @@
 Sản phẩm bước 6 của `apb-uart-sinh-vien/HD-testplan-testbench.html`: bảng kết quả mô phỏng gồm mã test, seed, PASS/FAIL, đường dẫn `sim.log`, phiên bản Questa và ngày chạy.
 
 - **Phiên bản Questa:** Questa Altera Starter FPGA Edition-64 2025.2 (vsim 2025.05, bản win64 ngày 31/5/2025), chạy trên Windows 11.
-- **RTL:** các tệp trong `rtl/` ở nhánh `example_test`. Suite `spi` dùng đủ 16 tệp; các suite khác chỉ dùng 12 tệp của `apb_uart`, bỏ `spi2apb*` và `tt_um_*`.
+- **RTL:** các tệp trong `rtl/`, lần sửa cuối ở commit `6e83172`. Suite `spi` dùng đủ 16 tệp; các suite khác chỉ dùng 12 tệp của `apb_uart`, bỏ `spi2apb*` và `tt_um_*`.
 - **Tiêu chí PASS** (Makefile của khung): vlog không có Warning hay Error, vsim trả mã 0, và `sim.log` có dòng `PASS <test>` mà không có `FAIL`, `** Error` hay `** Fatal`.
 - **Đường dẫn `sim.log`:**
   - Bộ của giảng viên nằm trong `apb-uart-sinh-vien/public-tests/`.
@@ -17,13 +17,13 @@ Sản phẩm bước 6 của `apb-uart-sinh-vien/HD-testplan-testbench.html`: b�
 |---|---|---|---:|---:|---:|---:|---:|
 | Bộ `public` (20 test P của giảng viên) | 16/12/2026 | 1, 7, 2026 | 60 | 60 | 1.697.109 | 0 | 985 s |
 | Bộ `all`: 20 test P và 108 test H mã hoá (bước 8) | 17/12/2026 | 1, 7 | 256 | 256 | 26.335.688 | 0 | 8094 s |
-| Bộ `all` với seed 2026 | 17/12/2026 | 2026 | 128 | 128 | 13.204.207 | 0 | 1347 s |
+| Bộ `all` với seed 2026 | 17/12/2026 | 2026 | 128 | 128 | 13.204.207 | 0 | 1325 s |
 | Bộ `doi` (39 test D), gắn `doi_checker` | 17/12/2026 | 1, 7, 2026 | 117 | 117 | 5.716.677 | 0 | 4520 s |
 | Bộ `plan` (21 test mang mã mục kiểm), gắn `doi_checker` | 17/12/2026 | 1, 7, 2026 | 63 | 63 | 27.145.758 | 0 | 2826 s |
 | Bộ `plan_p3` (2 test ngoài yêu cầu), gắn `doi_checker` | 17/12/2026 | 1 | 2 | 2 | 201.426 | 0 | 121 s |
 | Bộ `spi` (25 test cho cầu SPI → APB và wrapper) | 17/12/2026 | 1, 7, 2026 | 75 | 75 | 9.864 | 0 | 1032 s |
 | Bộ `public` trên testbench của đội (bước 3) | 17/12/2026 | 1 | 20 | 20 | 565.703 | 0 | 405 s |
-| **Tổng** | | | **593** | **593** | **61.672.225** | **0** | 17.983 s |
+| **Tổng** | | | **721** | **721** | **74.876.432** | **0** | 19.308 s |
 
 Không lần chạy nào FAIL. Ngoài các bộ trên, phần tự kiểm gói H trên module rỗng `tb/stub/apb_uart.v` đã chạy đủ 108 test; cả 108 đều FAIL như mong đợi ([results/hidden_stub_s1.csv](results/hidden_stub_s1.csv)).
 
@@ -193,6 +193,143 @@ Không lần chạy nào FAIL. Ngoài các bộ trên, phần tự kiểm gói H
 | H7.02 | PASS | PASS | 440.878 | `run_H7.02_1/sim.log` |
 | H7.03 | PASS | PASS | 434.878 | `run_H7.03_1/sim.log` |
 | H7.04 | PASS | PASS | 382.219 | `run_H7.04_1/sim.log` |
+
+## Bộ `all` với seed 2026
+
+- Ngày chạy: 17/12/2026. Seed: 2026. Kết quả: **PASS 128/128**, 13.204.207 phép kiểm, 0 lỗi, tổng 1325 s.
+- Lệnh (trong `apb-uart-sinh-vien/public-tests`): `make regress SUITE=all FILES_F=files_hidden.f SEEDS=2026`
+- Dữ liệu gốc: [results/hidden_all_PH_s2026.csv](results/hidden_all_PH_s2026.csv). Log của một lần chạy: `apb-uart-sinh-vien/public-tests/run_<test>_2026/sim.log`.
+
+| Test | seed 2026 | checks | sim.log |
+|---|---|---:|---|
+| P1.1 | PASS | 49 | `run_P1.1_2026/sim.log` |
+| P1.2 | PASS | 28 | `run_P1.2_2026/sim.log` |
+| P1.3 | PASS | 164 | `run_P1.3_2026/sim.log` |
+| P2.1 | PASS | 66 | `run_P2.1_2026/sim.log` |
+| P2.2 | PASS | 157.245 | `run_P2.2_2026/sim.log` |
+| P2.3 | PASS | 56 | `run_P2.3_2026/sim.log` |
+| P3.1 | PASS | 20.661 | `run_P3.1_2026/sim.log` |
+| P3.2 | PASS | 6.896 | `run_P3.2_2026/sim.log` |
+| P3.3 | PASS | 5.413 | `run_P3.3_2026/sim.log` |
+| P3.4 | PASS | 3.307 | `run_P3.4_2026/sim.log` |
+| P4.1 | PASS | 160 | `run_P4.1_2026/sim.log` |
+| P4.2 | PASS | 36 | `run_P4.2_2026/sim.log` |
+| P4.3 | PASS | 72 | `run_P4.3_2026/sim.log` |
+| P4.4 | PASS | 104 | `run_P4.4_2026/sim.log` |
+| P4.5 | PASS | 46 | `run_P4.5_2026/sim.log` |
+| P5.1 | PASS | 34 | `run_P5.1_2026/sim.log` |
+| P5.2 | PASS | 15 | `run_P5.2_2026/sim.log` |
+| P6.1 | PASS | 39.307 | `run_P6.1_2026/sim.log` |
+| P6.2 | PASS | 3.324 | `run_P6.2_2026/sim.log` |
+| P7.1 | PASS | 328.720 | `run_P7.1_2026/sim.log` |
+| H1.01 | PASS | 3.342 | `run_H1.01_2026/sim.log` |
+| H1.02 | PASS | 144 | `run_H1.02_2026/sim.log` |
+| H1.03 | PASS | 768 | `run_H1.03_2026/sim.log` |
+| H1.04 | PASS | 1.200 | `run_H1.04_2026/sim.log` |
+| H1.05 | PASS | 126 | `run_H1.05_2026/sim.log` |
+| H1.06 | PASS | 3.292 | `run_H1.06_2026/sim.log` |
+| H1.07 | PASS | 302 | `run_H1.07_2026/sim.log` |
+| H1.08 | PASS | 600 | `run_H1.08_2026/sim.log` |
+| H1.09 | PASS | 361 | `run_H1.09_2026/sim.log` |
+| H1.10 | PASS | 121 | `run_H1.10_2026/sim.log` |
+| H1.11 | PASS | 75 | `run_H1.11_2026/sim.log` |
+| H1.12 | PASS | 160 | `run_H1.12_2026/sim.log` |
+| H2.01 | PASS | 348 | `run_H2.01_2026/sim.log` |
+| H2.02 | PASS | 60 | `run_H2.02_2026/sim.log` |
+| H2.03 | PASS | 39.320 | `run_H2.03_2026/sim.log` |
+| H2.04 | PASS | 78.614 | `run_H2.04_2026/sim.log` |
+| H2.05 | PASS | 39.317 | `run_H2.05_2026/sim.log` |
+| H2.06 | PASS | 34 | `run_H2.06_2026/sim.log` |
+| H2.07 | PASS | 39.333 | `run_H2.07_2026/sim.log` |
+| H2.08 | PASS | 32 | `run_H2.08_2026/sim.log` |
+| H2.09 | PASS | 39.335 | `run_H2.09_2026/sim.log` |
+| H2.10 | PASS | 56 | `run_H2.10_2026/sim.log` |
+| H3.01 | PASS | 17.914 | `run_H3.01_2026/sim.log` |
+| H3.02 | PASS | 17.824 | `run_H3.02_2026/sim.log` |
+| H3.03 | PASS | 17.740 | `run_H3.03_2026/sim.log` |
+| H3.04 | PASS | 17.725 | `run_H3.04_2026/sim.log` |
+| H3.05 | PASS | 17.368 | `run_H3.05_2026/sim.log` |
+| H3.06 | PASS | 17.101 | `run_H3.06_2026/sim.log` |
+| H3.07 | PASS | 16.300 | `run_H3.07_2026/sim.log` |
+| H3.08 | PASS | 50.262 | `run_H3.08_2026/sim.log` |
+| H3.09 | PASS | 74.828 | `run_H3.09_2026/sim.log` |
+| H3.10 | PASS | 19.039 | `run_H3.10_2026/sim.log` |
+| H3.11 | PASS | 20.995 | `run_H3.11_2026/sim.log` |
+| H3.12 | PASS | 9.854 | `run_H3.12_2026/sim.log` |
+| H3.13 | PASS | 3.338 | `run_H3.13_2026/sim.log` |
+| H3.14 | PASS | 5.737 | `run_H3.14_2026/sim.log` |
+| H3.15 | PASS | 3.319 | `run_H3.15_2026/sim.log` |
+| H3.16 | PASS | 60.807 | `run_H3.16_2026/sim.log` |
+| H3.17 | PASS | 65.611 | `run_H3.17_2026/sim.log` |
+| H3.18 | PASS | 1.986 | `run_H3.18_2026/sim.log` |
+| H3.19 | PASS | 19.819 | `run_H3.19_2026/sim.log` |
+| H3.20 | PASS | 15.373 | `run_H3.20_2026/sim.log` |
+| H3.21 | PASS | 13.633 | `run_H3.21_2026/sim.log` |
+| H3.22 | PASS | 10.555 | `run_H3.22_2026/sim.log` |
+| H3.23 | PASS | 3.244.012 | `run_H3.23_2026/sim.log` |
+| H3.24 | PASS | 3.241.579 | `run_H3.24_2026/sim.log` |
+| H3.25 | PASS | 3.147.250 | `run_H3.25_2026/sim.log` |
+| H3.26 | PASS | 3.286 | `run_H3.26_2026/sim.log` |
+| H3.27 | PASS | 33 | `run_H3.27_2026/sim.log` |
+| H3.28 | PASS | 3.302 | `run_H3.28_2026/sim.log` |
+| H3.29 | PASS | 32.798 | `run_H3.29_2026/sim.log` |
+| H3.30 | PASS | 6.562 | `run_H3.30_2026/sim.log` |
+| H4.01 | PASS | 22.069 | `run_H4.01_2026/sim.log` |
+| H4.02 | PASS | 22.261 | `run_H4.02_2026/sim.log` |
+| H4.03 | PASS | 22.480 | `run_H4.03_2026/sim.log` |
+| H4.04 | PASS | 21.967 | `run_H4.04_2026/sim.log` |
+| H4.05 | PASS | 22.240 | `run_H4.05_2026/sim.log` |
+| H4.06 | PASS | 22.375 | `run_H4.06_2026/sim.log` |
+| H4.07 | PASS | 21.778 | `run_H4.07_2026/sim.log` |
+| H4.08 | PASS | 22.111 | `run_H4.08_2026/sim.log` |
+| H4.09 | PASS | 22.255 | `run_H4.09_2026/sim.log` |
+| H4.10 | PASS | 21.397 | `run_H4.10_2026/sim.log` |
+| H4.11 | PASS | 21.745 | `run_H4.11_2026/sim.log` |
+| H4.12 | PASS | 21.985 | `run_H4.12_2026/sim.log` |
+| H4.13 | PASS | 20.962 | `run_H4.13_2026/sim.log` |
+| H4.14 | PASS | 21.232 | `run_H4.14_2026/sim.log` |
+| H4.15 | PASS | 21.490 | `run_H4.15_2026/sim.log` |
+| H4.16 | PASS | 20.488 | `run_H4.16_2026/sim.log` |
+| H4.17 | PASS | 20.296 | `run_H4.17_2026/sim.log` |
+| H4.18 | PASS | 20.743 | `run_H4.18_2026/sim.log` |
+| H4.19 | PASS | 19.240 | `run_H4.19_2026/sim.log` |
+| H4.20 | PASS | 19.072 | `run_H4.20_2026/sim.log` |
+| H4.21 | PASS | 18.871 | `run_H4.21_2026/sim.log` |
+| H4.22 | PASS | 252 | `run_H4.22_2026/sim.log` |
+| H4.23 | PASS | 180 | `run_H4.23_2026/sim.log` |
+| H4.24 | PASS | 360 | `run_H4.24_2026/sim.log` |
+| H4.25 | PASS | 216 | `run_H4.25_2026/sim.log` |
+| H4.26 | PASS | 272 | `run_H4.26_2026/sim.log` |
+| H4.27 | PASS | 108 | `run_H4.27_2026/sim.log` |
+| H4.28 | PASS | 50.363 | `run_H4.28_2026/sim.log` |
+| H4.29 | PASS | 180.129 | `run_H4.29_2026/sim.log` |
+| H4.30 | PASS | 87 | `run_H4.30_2026/sim.log` |
+| H4.31 | PASS | 134 | `run_H4.31_2026/sim.log` |
+| H4.32 | PASS | 57 | `run_H4.32_2026/sim.log` |
+| H4.33 | PASS | 312 | `run_H4.33_2026/sim.log` |
+| H4.34 | PASS | 68 | `run_H4.34_2026/sim.log` |
+| H4.35 | PASS | 39.271 | `run_H4.35_2026/sim.log` |
+| H4.36 | PASS | 3.569 | `run_H4.36_2026/sim.log` |
+| H5.01 | PASS | 99 | `run_H5.01_2026/sim.log` |
+| H5.02 | PASS | 44 | `run_H5.02_2026/sim.log` |
+| H5.03 | PASS | 85 | `run_H5.03_2026/sim.log` |
+| H5.04 | PASS | 105 | `run_H5.04_2026/sim.log` |
+| H5.05 | PASS | 26 | `run_H5.05_2026/sim.log` |
+| H5.06 | PASS | 30 | `run_H5.06_2026/sim.log` |
+| H5.07 | PASS | 620.812 | `run_H5.07_2026/sim.log` |
+| H5.08 | PASS | 46 | `run_H5.08_2026/sim.log` |
+| H6.01 | PASS | 42.835 | `run_H6.01_2026/sim.log` |
+| H6.02 | PASS | 34 | `run_H6.02_2026/sim.log` |
+| H6.03 | PASS | 42 | `run_H6.03_2026/sim.log` |
+| H6.04 | PASS | 42 | `run_H6.04_2026/sim.log` |
+| H6.05 | PASS | 42 | `run_H6.05_2026/sim.log` |
+| H6.06 | PASS | 42 | `run_H6.06_2026/sim.log` |
+| H6.07 | PASS | 3.342 | `run_H6.07_2026/sim.log` |
+| H6.08 | PASS | 3.320 | `run_H6.08_2026/sim.log` |
+| H7.01 | PASS | 194.813 | `run_H7.01_2026/sim.log` |
+| H7.02 | PASS | 221.522 | `run_H7.02_2026/sim.log` |
+| H7.03 | PASS | 215.810 | `run_H7.03_2026/sim.log` |
+| H7.04 | PASS | 190.088 | `run_H7.04_2026/sim.log` |
 
 ## Bộ `doi` (39 test D), gắn `doi_checker`
 

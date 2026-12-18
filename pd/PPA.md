@@ -2,8 +2,8 @@
 
 PPA (Power, Performance, Area) của wrapper Tiny Tapeout sau khi harden bằng LibreLane 3.0.17.
 Công nghệ sky130, thư viện `sky130_fd_sc_hd`, ô 1×1, clock mục tiêu 25 MHz (40 ns).
-Mọi số liệu lấy từ lần chạy ngày 15/12/2026 trên nhánh `opt/rtl-area-v2`: RTL tối ưu lần 2 (mọi flip-flop reset theo `presetn`) và `config/config.json` đã tối ưu (cây clock, hold margin, mật độ, synth), sau P&R và trích ký sinh (SPEF), trừ khi ghi khác.
-Cột "`main`" là RTL và config của `main` (commit `8ac26b7`). Mọi lần chạy dùng cùng flow và PDK (xem [local/README.md](local/README.md)); chạy lại `main` cho report trùng từng byte với bản đã lưu ở `main`.
+Mọi số liệu lấy từ lần chạy ngày 15/12/2026 trên nhánh `opt/rtl-area-v2` (nay đã gộp vào `main`): RTL tối ưu lần 2 (mọi flip-flop reset theo `presetn`) và `config/config.json` đã tối ưu (cây clock, hold margin, mật độ, synth), sau P&R và trích ký sinh (SPEF), trừ khi ghi khác.
+Cột "`main`" là RTL và config của `main` trước khi gộp (commit `8ac26b7`), không phải `main` hiện tại. Mọi lần chạy dùng cùng flow và PDK (xem [local/README.md](local/README.md)); chạy lại `main` cho report trùng từng byte với bản đã lưu ở `main`.
 
 ## Tóm tắt
 

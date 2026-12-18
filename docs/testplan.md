@@ -138,7 +138,7 @@ irq = (tx_done_ie & tx_done) | (rx_done_ie & rx_done) | (err_ie & (parity_err | 
 | ID | Spec | Mục kiểm | Kích thích | Tiêu chí đạt | Ưu tiên | Test hiện có | Trạng thái |
 |---|---|---|---|---|---|---|---|
 | RX-01 | 6.2 | 24 dạng khung × 7 tốc độ × δ ∈ {−2 %, 0, +2 %} | Bên ngoài phát chùm khung | RXDATA đúng, không có cờ lỗi | P1 | P4.1, D4.01–07 | Có |
-| RX-02 | 6.2 | Biên dung sai | δ = ±3 % với khung n = 12 (8E2), ±4 % với 8N1 | Nhận đúng (biên lý thuyết là 3,80 % và 4,61 %) | P3 | — | **Test `RX-02`** |
+| RX-02 | 6.2 | Biên dung sai | δ = ±3 % × 24 dạng khung, ở 9 600 và 115 200 baud | Nhận đúng (biên lý thuyết là 3,80 % và 4,61 %) | P3 | — | **Test `RX-02`** |
 | RX-03 | 6.2 | Lấy mẫu giữa bit, kiểm tra lại start bit ở tick 8 | Xung thấp 0,05; 0,20; 0,30; 0,39 bit | Không tạo khung, STAT = 0x1 | P1 | P4.2, D4.09 | Có |
 | RX-04 | 6.2 | Xung nhiễu ngắn **giữa** bit dữ liệu (xa điểm lấy mẫu) | Glitch ở 1/4 bit | Dữ liệu đúng | P2 | D0 lib (có tiện ích) | **Test `RX-04`** |
 | RX-05 | 6.2 | Lỗi parity chẵn và lẻ | Tiêm lỗi parity | `parity_err`=1, `rx_done`=1, dữ liệu vẫn vào RXDATA | P1 | P4.3, D4.10 | Có |
@@ -258,7 +258,7 @@ M1–M12 được chạy trên Questa 10.7c, rồi được dựng lại và ch�
 
 | # | Vấn đề | Hiện trạng |
 |---|---|---|
-| Q1 | E3 khi ghi TXDATA với `pstrb[0]` = 0 lúc `tx_done` = 0 | **Đã chốt** theo diễn giải SI-04 của khung giảng viên (`reg_model.sv`): E3 cho TXDATA chỉ khi `pstrb[0]` = 1. RTL đúng; câu "bất kể `pstrb`" trong `README.md` cần sửa |
+| Q1 | E3 khi ghi TXDATA với `pstrb[0]` = 0 lúc `tx_done` = 0 | **Đã chốt** theo diễn giải SI-04 của khung giảng viên (`reg_model.sv`): E3 cho TXDATA chỉ khi `pstrb[0]` = 1. RTL và `README.md` đều theo cách hiểu này |
 | Q2 | Hơn 56 sườn SCLK trong một lần `cs_n` = 0 | Đặc tả viết "khung cố định 56 bit … trong một lần `spi_cs_n` = 0". SPI-20 kiểm theo cách hiểu: bit thừa không tạo giao dịch thứ hai |
 | Q3 | Bật `rx_dis` khi đang thu | Đặc tả coi đó là E4 (ghi CFG lane 0 khi `rx_busy` = 1). Kiểm lại RX-15 theo đúng cách hiểu này |
 
@@ -288,13 +288,13 @@ Testbench SPI là hộp đen: chỉ chạm chân của `tt_um_hust_apb_uart`. Th
 Chạy (Questa 10.7c ở máy này cần `-novopt`, truyền qua `VSIM_SUPP`, không sửa `Makefile`):
 
 ```bash
-cp -r dv/tb dv/suites dv/files_*.f public-tests/
-cd public-tests
+cp -r dv/tb dv/suites dv/files_*.f apb-uart-sinh-vien/public-tests/
+cd apb-uart-sinh-vien/public-tests
 V='VSIM_SUPP=-novopt -suppress 2685,2718,12110'
 make regress SUITE=plan    FILES_F=files_plan.f "$V" SEEDS="1 7 2026"
-make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top "$V" SEEDS="1 7 2026"
+make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top RTL="$(echo ../../rtl/*.v)" "$V" SEEDS="1 7 2026"
 make regress SUITE=plan_p3 FILES_F=files_plan.f "$V"
-make sim TEST=SPI-07 FILES_F=files_spi.f TOP=tb_tt_top "$V"     # một test
+make sim TEST=SPI-07 FILES_F=files_spi.f TOP=tb_tt_top RTL="$(echo ../../rtl/*.v)" "$V"     # một test
 ```
 
 Trên Questa Starter 2025.2 (Windows) không cần `VSIM_SUPP`. Chạy từ PowerShell, mỗi lúc một vsim:

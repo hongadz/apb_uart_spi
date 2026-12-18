@@ -3,21 +3,21 @@
 File hướng dẫn `apb-uart-sinh-vien/HD-testplan-testbench.html` chia việc làm testbench thành 8 bước, mỗi bước có một "sản phẩm" cần nộp. File này ghi lại bước nào đã làm, sản phẩm nằm ở đâu và kết quả chạy ra sao.
 
 - Công cụ: Questa Altera Starter FPGA Edition-64 2025.2 (vsim 2025.05) trên Windows 11.
-- RTL: các tệp trong `rtl/` ở nhánh `example_test`.
+- RTL: các tệp trong `rtl/`, lần sửa cuối ở commit `6e83172`.
 - Ngày chạy: 16 và 17/12/2026.
 
 ## Tóm tắt
 
 | Bước | Việc | Sản phẩm | Trạng thái |
 |---|---|---|---|
-| 1 | Tách yêu cầu kiểm được từ đặc tả | [docs/bang_yeu_cau.md](docs/bang_yeu_cau.md) | **Xong**: 80 dòng cho các mục 2, 4, 5, 6, 7 |
-| 2 | Lập testplan | [docs/testplan.md](docs/testplan.md), cột Test của [docs/bang_yeu_cau.md](docs/bang_yeu_cau.md) | **Xong**: 80/80 yêu cầu trỏ tới test; cả 7 nhóm G1–G7 có test |
+| 1 | Tách yêu cầu kiểm được từ đặc tả | [docs/bang_yeu_cau.md](docs/bang_yeu_cau.md) | **Xong**: 81 dòng cho các mục 2, 4, 5, 6, 7 |
+| 2 | Lập testplan | [docs/testplan.md](docs/testplan.md), cột Test của [docs/bang_yeu_cau.md](docs/bang_yeu_cau.md) | **Xong**: 81/81 yêu cầu trỏ tới test; cả 7 nhóm G1–G7 có test |
 | 3 | Kiến trúc testbench | `dv/tb/` dùng khung `public-tests/tb/` của giảng viên | **Xong**: 20 test P chạy trên testbench của đội, PASS 20/20 |
 | 4 | Viết test | `dv/tb/doi/`, `dv/tb/plan/`, `dv/tb/spi/`, `dv/suites/*.txt` | **Xong**: 87 test; `make regress SUITE=doi` PASS 117/117 |
 | 5 | Assertion cấp cổng | [docs/assertions.md](docs/assertions.md), [dv/tb/doi/doi_checker.sv](dv/tb/doi/doi_checker.sv) | **Xong**: 9 assertion mới và 7 assertion SPI, mỗi cái ghi mục đặc tả |
-| 6 | Chạy mô phỏng và gỡ lỗi | [docs/ket_qua_mo_phong.md](docs/ket_qua_mo_phong.md) | **Xong**: bảng E5, 593 lần chạy, không lần nào FAIL |
-| 7 | Độ phủ mã và tự cài lỗi | [docs/do_phu_va_cai_loi.md](docs/do_phu_va_cai_loi.md) | **Xong**: độ phủ 100 %; 12 lỗi cài thử, bắt được cả 12 |
-| 8 | Chạy bộ kiểm mã hoá 108 test H | [docs/results/hidden_all_PH_s1-7.csv](docs/results/hidden_all_PH_s1-7.csv) | **Xong**: PASS 256/256 (seed 1 và 7). Tự kiểm trên module rỗng: 108/108 test H FAIL như mong đợi |
+| 6 | Chạy mô phỏng và gỡ lỗi | [docs/ket_qua_mo_phong.md](docs/ket_qua_mo_phong.md) | **Xong**: bảng E5, 721 lần chạy, không lần nào FAIL |
+| 7 | Độ phủ mã và tự cài lỗi | [docs/do_phu_va_cai_loi.md](docs/do_phu_va_cai_loi.md) | **Xong**: độ phủ 100 %; 24 lỗi cài thử (m1–m12, M1–M12), bắt được cả 24 |
+| 8 | Chạy bộ kiểm mã hoá 108 test H | [docs/results/hidden_all_PH_s1-7.csv](docs/results/hidden_all_PH_s1-7.csv), [docs/results/hidden_all_PH_s2026.csv](docs/results/hidden_all_PH_s2026.csv) | **Xong**: PASS 384/384 (seed 1, 7 và 2026). Tự kiểm trên module rỗng: 108/108 test H FAIL như mong đợi |
 
 ## Chi tiết từng bước
 
@@ -25,11 +25,11 @@ File hướng dẫn `apb-uart-sinh-vien/HD-testplan-testbench.html` chia việc 
 
 **Sản phẩm yêu cầu:** bảng yêu cầu cho các mục 2, 4, 5, 6, 7 của đặc tả, khoảng 60–90 dòng. Mỗi dòng gồm mục đặc tả, điều kiện ban đầu, kích thích, tín hiệu quan sát, giá trị kỳ vọng và thời điểm kiểm.
 
-**Đã làm:** [docs/bang_yeu_cau.md](docs/bang_yeu_cau.md) có 80 dòng:
+**Đã làm:** [docs/bang_yeu_cau.md](docs/bang_yeu_cau.md) có 81 dòng:
 
 | Nhóm | Thanh ghi và APB | Lỗi `pslverr` | Ngắt | Reset | Bộ phát | Bộ thu | Tích hợp |
 |---|---|---|---|---|---|---|---|
-| Số dòng | 16 | 13 | 6 | 7 | 16 | 19 | 3 |
+| Số dòng | 16 | 13 | 6 | 7 | 16 | 20 | 3 |
 
 Mọi cột quan sát chỉ dùng 16 cổng của DUT hoặc thanh ghi đọc qua APB, không dùng tên phân cấp bên trong DUT. File hướng dẫn nhắc rằng testbench dùng tên phân cấp sẽ không chạy được trên các bản lỗi của ban tổ chức. Ba câu hỏi về chỗ đặc tả chưa rõ nằm ở mục 8 của testplan.
 
@@ -38,8 +38,8 @@ Mọi cột quan sát chỉ dùng 16 cổng của DUT hoặc thanh ghi đọc qu
 **Sản phẩm yêu cầu:** mỗi dòng của bảng yêu cầu trỏ tới ít nhất một mã test; nhóm G nào chưa có test thì bổ sung.
 
 **Đã làm:**
-- [docs/testplan.md](docs/testplan.md) có 105 mục kiểm, gồm cả 25 mục cho cầu SPI. Mỗi mục có ưu tiên, cấu hình, kích thích, điểm kiểm và tiêu chí đạt.
-- Cột **Test** của bảng yêu cầu chính là bảng truy vết: cả 80/80 dòng đều có ít nhất một test hoặc assertion.
+- [docs/testplan.md](docs/testplan.md) có 106 mục kiểm, gồm cả 25 mục cho cầu SPI. Mỗi mục có ưu tiên, cấu hình, kích thích, điểm kiểm và tiêu chí đạt.
+- Cột **Test** của bảng yêu cầu chính là bảng truy vết: cả 81/81 dòng đều có ít nhất một test hoặc assertion.
 - Suite `doi` có test cho cả 7 nhóm: G1 4 test, G2 4, G3 10, G4 12, G5 2, G6 5, G7 2.
 
 ### Bước 3: kiến trúc testbench
@@ -88,7 +88,7 @@ Kiểm tra:
 
 **Sản phẩm yêu cầu:** bảng kết quả cho báo cáo mục E5, gồm mã test, seed, PASS/FAIL, đường dẫn `sim.log`, phiên bản Questa và ngày chạy.
 
-**Đã làm:** [docs/ket_qua_mo_phong.md](docs/ket_qua_mo_phong.md) có bảng theo từng test cho 6 bộ: `public`, `all` (P và H), `doi`, `plan`, `plan_p3`, `spi`. Tổng cộng 593 lần chạy, PASS 593, hơn 61 triệu phép kiểm, không lỗi nào. `summary.csv` của từng bộ được lưu trong [docs/results/](docs/results/).
+**Đã làm:** [docs/ket_qua_mo_phong.md](docs/ket_qua_mo_phong.md) có bảng theo từng test cho 6 bộ: `public`, `all` (P và H), `doi`, `plan`, `plan_p3`, `spi`. Tổng cộng 721 lần chạy, PASS 721, gần 75 triệu phép kiểm, không lỗi nào. `summary.csv` của từng bộ được lưu trong [docs/results/](docs/results/).
 
 Phần tự kiểm khung trên module rỗng (`make regress RTL=tb/stub/apb_uart.v`) đã chạy ngày 15/12. Mọi test đều FAIL, và assertion `ap_pready_const` báo lỗi như mong đợi.
 
@@ -107,7 +107,8 @@ Phần tự kiểm khung trên module rỗng (`make regress RTL=tb/stub/apb_uart
 
 **Đã làm:**
 - `make regress SUITE=all FILES_F=files_hidden.f SEEDS="1 7"` cho PASS 256/256 (128 test × 2 seed), mất 2 giờ 15 phút. Mọi nhóm G1–G7 đều đủ, nên điểm phần A ước tính 40/40 ở cả hai seed.
-- `summary.csv` lưu ở [docs/results/hidden_all_PH_s1-7.csv](docs/results/hidden_all_PH_s1-7.csv).
+- Chạy thêm seed 2026: PASS 128/128. Tính cả ba seed là PASS 384/384.
+- `summary.csv` lưu ở [docs/results/hidden_all_PH_s1-7.csv](docs/results/hidden_all_PH_s1-7.csv) và [docs/results/hidden_all_PH_s2026.csv](docs/results/hidden_all_PH_s2026.csv).
 - Gói mã hoá chạy được trên bản Starter 2025.2, dù file hướng dẫn mới thử nó trên Questa Sim-64 2025.1_2.
 
 ## Việc làm thêm ngoài 8 bước

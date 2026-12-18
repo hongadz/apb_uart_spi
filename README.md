@@ -1,6 +1,6 @@
 # APB UART với cầu SPI → APB
 
-Khối UART giao tiếp qua bus APB4, viết bằng Verilog theo đặc tả APB-UART 1.1 (ET4030). Kèm theo là một cầu SPI → APB để điều khiển UART từ bên ngoài chip, và một wrapper cho Tiny Tapeout.
+Khối UART giao tiếp qua bus APB4, viết bằng Verilog theo đặc tả APB-UART 1.2 (ET4030). Kèm theo là một cầu SPI → APB để điều khiển UART từ bên ngoài chip, và một wrapper cho Tiny Tapeout.
 
 ## Tính năng
 
@@ -54,9 +54,11 @@ Quy tắc viết RTL: không gán mặc định ở đầu khối `always`; mọ
 
 ```
 rtl/        mã RTL, mỗi module một file
-tb/         testbench
-sim/        Makefile và filelist.f cho mô phỏng
-docs/       tài liệu chi tiết (register map, giao thức SPI)
+tb/         4 testbench Verilog đơn giản ban đầu (APB, TX, RX, nối vòng tx → rx)
+sim/        filelist.f cho lint và biên dịch (Makefile còn trống)
+dv/         bộ test của đội (doi, plan, plan_p3, spi), assertion và lockstep
+apb-uart-sinh-vien/  hướng dẫn và khung testbench của giảng viên (public-tests/)
+docs/       tài liệu chi tiết (register map, giao thức SPI, giải thích code, testplan, kết quả mô phỏng)
 syn/        tổng hợp Yosys và STA trước layout cho apb_uart
 pd/         kết quả RTL → GDS của wrapper Tiny Tapeout (sky130, 1×1)
 ```
@@ -343,13 +345,13 @@ subst Q: /D
 
 ## Cách hiểu đặc tả ở các điểm chưa rõ
 
-- `rts_n = 1` trong reset, sau đó `rts_n = rx_dis | rx_done` (lấy từ thanh ghi, trễ 1 chu kỳ).
+- `rts_n = 1` trong reset (tới sườn lên `pclk` đầu tiên sau khi thả) và trong 2 chu kỳ của soft reset. Ngoài các khoảng đó `rts_n = rx_dis | rx_done`, tổ hợp, cùng chu kỳ với STAT.
 - Ghi CTRL có `soft_rst = 1` không bao giờ báo `pslverr` (bỏ qua E3), và `start_tx` bị bỏ qua.
-- E3 cho TXDATA: mọi lệnh ghi TXDATA khi `tx_done = 0` đều lỗi, bất kể `pstrb`.
+- E3 cho TXDATA: ghi TXDATA khi `tx_done = 0` chỉ lỗi nếu `pstrb[0] = 1`. Với `pstrb[0] = 0`, lệnh ghi không báo lỗi và không đổi TXDATA (SI-04 trong `reg_model.sv`).
 - `soft_rst` đưa **mọi** thanh ghi (kể cả TXDATA, RXDATA, các cờ STAT) về giá trị reset.
 - `start_tx` khi `CFG.tx_dis = 1` bị bỏ qua, `tx_done` giữ 1.
 - Đọc RXDATA cùng chu kỳ với lúc một ký tự mới hoàn tất: ký tự mới được nhận, không báo overrun.
-- Bộ thu lấy mẫu mọi stop bit (stop thứ nhất của khung 2 stop đếm đủ 16 tick) và về IDLE ngay sau khi lấy mẫu stop bit cuối, để không lỡ start bit của khung kế khi bên phát nhanh hơn (đặc tả 1.1 mục 6.2).
+- Bộ thu lấy mẫu mọi stop bit (stop thứ nhất của khung 2 stop đếm đủ 16 tick) và về IDLE ngay sau khi lấy mẫu stop bit cuối, để không lỡ start bit của khung kế khi bên phát nhanh hơn (đặc tả mục 6.2).
 
 ## License
 

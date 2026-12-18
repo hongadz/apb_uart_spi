@@ -1,8 +1,8 @@
 # Kết quả physical design (RTL → GDS) — `tt_um_hust_apb_uart`
 
 Kết quả harden wrapper Tiny Tapeout (`rtl/tt_um_hust_apb_uart.v` và các module con) trên sky130, ô **1×1**, clock **25 MHz** (40 ns).
-Flow chạy ngày 14/12/2026 với RTL của nhánh `opt/rtl-area-v2` (lần tối ưu diện tích thứ hai, mọi flip-flop reset theo `presetn`) và `config.json` đã tối ưu (cây clock, hold margin, mật độ, synth; xem mục Cấu hình đã chỉnh), bằng image Docker `ghcr.io/librelane/librelane:3.0.17`, PDK sky130 `8afc8346…` (bản LibreLane 3.0.17 ghim) và `config.json`/`info.yaml` trong `config/`, giống lệnh `./tt/tt_tool.py --harden` của template `ttsky-verilog-template`. Cách chạy lại trên Windows ở [local/README.md](local/README.md).
-RTL của `main` chạy lại bằng cùng cách cho ra report và netlist trùng từng byte với bản đã lưu ở `main`, nên số "trước" ở đây so sánh được trực tiếp.
+Flow chạy ngày 15/12/2026 với RTL của nhánh `opt/rtl-area-v2`, nay đã gộp vào `main` (lần tối ưu diện tích thứ hai, mọi flip-flop reset theo `presetn`) và `config.json` đã tối ưu (cây clock, hold margin, mật độ, synth; xem mục Cấu hình đã chỉnh), bằng image Docker `ghcr.io/librelane/librelane:3.0.17`, PDK sky130 `8afc8346…` (bản LibreLane 3.0.17 ghim) và `config.json`/`info.yaml` trong `config/`, giống lệnh `./tt/tt_tool.py --harden` của template `ttsky-verilog-template`. Cách chạy lại trên Windows ở [local/README.md](local/README.md).
+Trong tài liệu này, "`main`" ở các số so sánh là `main` trước khi gộp nhánh đó (commit `8ac26b7`), không phải `main` hiện tại. Bản đó chạy lại bằng cùng cách cho ra report và netlist trùng từng byte với bản đã lưu, nên số "trước" ở đây so sánh được trực tiếp.
 RTL dùng khi harden giống hệt `rtl/` của repo này (thêm `` `default_nettype none `` như trong `src/` của repo TT).
 
 ![Layout](out/layout.png)

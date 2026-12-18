@@ -18,16 +18,16 @@ Gồm ba suite: `doi` (39 test D), `plan` + `plan_p3` (test mang mã mục kiể
 
 ## Cách chạy
 
-Chép nội dung `dv/` đè lên thư mục `public-tests/` của giảng viên (chỉ có file mới, không có file nào bị ghi đè). Đặt `rtl/` cạnh `public-tests/`, rồi chạy:
+Chép nội dung `dv/` vào `apb-uart-sinh-vien/public-tests/` của giảng viên (chỉ có file mới, không có file nào bị ghi đè), rồi chạy. Makefile tự lấy RTL từ `rtl/` ở gốc repo nhưng bỏ `spi2apb*` và `tt_um_*`, nên suite `spi` phải truyền đủ 16 file qua `RTL`:
 
 ```bash
-cp -r dv/tb dv/suites dv/files_*.f public-tests/
-cd public-tests
+cp -r dv/tb dv/suites dv/files_*.f apb-uart-sinh-vien/public-tests/
+cd apb-uart-sinh-vien/public-tests
 make regress SUITE=doi FILES_F=files_doi.f SEEDS="1 7 2026"
 make sim TEST=D4.09 FILES_F=files_doi.f            # chạy một test
 make regress SUITE=plan    FILES_F=files_plan.f SEEDS="1 7 2026"
 make regress SUITE=plan_p3 FILES_F=files_plan.f
-make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top SEEDS="1 7 2026"
+make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top RTL="$(echo ../../rtl/*.v)" SEEDS="1 7 2026"
 ```
 
 Muốn gắn thêm 9 assertion của đội (`tb/doi/doi_checker.sv`) vào `tb_top`, chạy suite `doi`, `plan`, `plan_p3` với `TOP="tb_top doi_top"`. Module `doi_top` chỉ chứa lệnh `bind`; bỏ nó đi thì test vẫn chạy như cũ, chỉ thiếu các assertion đó.
@@ -60,7 +60,7 @@ Test cố ý dùng tốc độ riêng (ERR-07 9 600, ERR-12 2 400, SPI-06/22 2 4
 
 ## Lockstep với RTL tham chiếu
 
-`dv/lockstep/` so sánh từng chu kỳ RTL hiện tại với RTL ở một commit khác (mặc định `main`), dùng khi tối ưu RTL mà phải giữ nguyên hành vi ở chân.
+`dv/lockstep/` so sánh từng chu kỳ RTL hiện tại với RTL ở một commit khác (biến `REF`, mặc định `main`), dùng khi tối ưu RTL mà phải giữ nguyên hành vi ở chân. Khi đang ở `main` mà chưa sửa RTL thì phải đặt `REF` là một commit cũ hơn, nếu không script chỉ so RTL với chính nó.
 
 | File | Vai trò |
 |------|---------|
@@ -70,7 +70,8 @@ Test cố ý dùng tốc độ riêng (ERR-07 9 600, ERR-12 2 400, SPI-06/22 2 4
 | `run_lockstep.sh` | lấy RTL tham chiếu bằng `git show`, đổi tên module thành `*_ref`, biên dịch và chạy mọi seed |
 
 ```bash
-bash dv/lockstep/run_lockstep.sh                                  # REF=main, 6 seed × 2 triệu chu kỳ
+REF=fb65615 bash dv/lockstep/run_lockstep.sh                      # so với RTL trước khi giảm diện tích, 6 seed × 2 triệu chu kỳ
+bash dv/lockstep/run_lockstep.sh                                  # REF=main, dùng trên nhánh đang sửa RTL
 REF=d17206f CYCLES=500000 SEEDS="1 2" bash dv/lockstep/run_lockstep.sh
 ```
 
