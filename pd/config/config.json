@@ -38,16 +38,24 @@
   "CTS_ROOT_BUFFER": "sky130_fd_sc_hd__clkbuf_2",
   "CTS_CLK_BUFFERS": ["sky130_fd_sc_hd__clkbuf_4", "sky130_fd_sc_hd__clkbuf_2"],
 
-  "//": "Synthesis: ABC area script 2 gives slightly smaller logic than the default AREA 0.",
-  "SYNTH_STRATEGY": "AREA 2",
+  "//": "Synthesis cells: the PDK default no_synth.cells keeps every drive-strength-1 cell out of synthesis,",
+  "//": "so the netlist used only _2 cells. no_synth_area.cells is that list without the plain logic gates and",
+  "//": "flip-flops of size 1 (plus mux2i_1, maj3_1); clock, delay, latch, scan and tristate cells stay excluded.",
+  "//": "With AREA 0 this cut cell area 9373 -> 8224 um2 (with the fanout/slew settings below); all 9 corners still meet timing.",
+  "SYNTH_EXCLUDED_CELL_FILE": "dir::no_synth_area.cells",
+  "SYNTH_STRATEGY": "AREA 0",
+
+  "//": "Fanout limit 16 instead of 10: fewer fanout buffers and a smaller clock tree (Tiny Tapeout does not check fanout).",
+  "MAX_FANOUT_CONSTRAINT": 16,
 
   "//": "Max slew fix: OpenROAD picked weak delay cells (clkdlybuf4s*) as fanout buffers,",
   "//": "and post-GPL repair underestimated wire parasitics, leaving ~170 max slew violations",
   "//": "at the ss corner. Exclude delay cells and 1x buffers, and run design repair again after global routing.",
   "EXTRA_EXCLUDED_CELLS": ["sky130_fd_sc_hd__clkdlybuf4s*", "sky130_fd_sc_hd__dlygate4sd*", "sky130_fd_sc_hd__dlymetal6s*", "sky130_fd_sc_hd__buf_1", "sky130_fd_sc_hd__clkbuf_1"],
+  "//": "Slew margins 30 / 20 % (were 40 / 30): fewer repair buffers, still 0 max slew violations in all corners.",
   "RUN_POST_GRT_DESIGN_REPAIR": 1,
-  "DESIGN_REPAIR_MAX_SLEW_PCT": 40,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 20,
 
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 

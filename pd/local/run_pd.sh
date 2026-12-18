@@ -17,6 +17,9 @@ for f in $(git -C "$ROOT" ls-tree --name-only "$REF" rtl/ | grep '\.v$'); do
 done
 git -C "$ROOT" show "$REF:pd/config/config.json" > "$P/src/config.json"
 git -C "$ROOT" show "$REF:pd/config/info.yaml"   > "$P/info.yaml"
+for f in $(git -C "$ROOT" ls-tree --name-only "$REF" pd/config/ | grep '\.cells$'); do   # danh sách cell (dir::*.cells)
+    git -C "$ROOT" show "$REF:$f" > "$P/src/$(basename "$f")"
+done
 for f in tb.v test.py; do git -C "$ROOT" show "$REF:pd/test/$f" > "$P/test/$f"; done
 git clone -q --depth 1 https://github.com/TinyTapeout/tt-support-tools.git "$P/tt"
 cp "$ROOT/pd/local/"*.py "$P/"
