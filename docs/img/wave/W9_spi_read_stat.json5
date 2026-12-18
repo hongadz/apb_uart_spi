@@ -1,0 +1,18 @@
+{signal: [
+  ['spi',
+    {"name": "spi_sclk", "wave": "l....hlhlhlhlhlhlhl.h...................l...................h.lhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhlhl.......", "period": 0.25},
+    {"name": "spi_cs_n", "wave": "10......................................1"},
+    {"name": "spi_mosi", "wave": "x7........7........7...7...7...7...7...x.", "data": ["0x04", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00"]},
+    {"name": "spi_miso", "wave": "07...........7.....7...7...7...7...7....0", "data": ["0x00", "0x00", "0x00", "0x00", "0x00", "0x01", "0x00"]},
+    {"name": "fst", "wave": "7.......7..........7...............7...77", "data": ["F_CMD", "F_PAD", "F_DATA", "F_STAT", "F_DONE", "F_CMD"]},
+    {"name": "ast", "wave": "7.......777..............................", "data": ["A_IDLE", "A_SETUP", "A_ACCESS", "A_IDLE"]},
+  ],
+  ['apb',
+    {"name": "psel", "wave": "0.......1.0.............................."},
+    {"name": "penable", "wave": "0........10.............................."},
+    {"name": "pwrite", "wave": "0........................................"},
+    {"name": "paddr", "wave": "3.......3................................", "data": ["0x000", "0x010"]},
+    {"name": "prdata", "wave": "3........33..............................", "data": ["0x00000000", "0x00000001", "0x00000000"]},
+  ],
+],
+config: {hscale: 2}}

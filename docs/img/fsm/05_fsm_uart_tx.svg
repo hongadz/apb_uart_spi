@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="05_fsm_uart_tx-title 05_fsm_uart_tx-desc" id="d-05_fsm_uart_tx-root">
+  <title id="05_fsm_uart_tx-title">FSM uart_tx_ctrl</title>
+  <desc id="05_fsm_uart_tx-desc">Trạng thái và điều kiện chuyển của FSM uart_tx_ctrl, từ S_IDLE qua S_WAIT, S_START, S_DATA, S_PAR, S_STOP1, S_STOP2.</desc>
+  <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-05_fsm_uart_tx-root .diagram-container { width: 100%; overflow-x: auto; }
+      #d-05_fsm_uart_tx-root .name { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 20px; fill: #1a2744; }
+      #d-05_fsm_uart_tx-root .lbl { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 400; font-size: 13px; fill: #3d4f72; }
+      #d-05_fsm_uart_tx-root .ttl { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 28px; fill: #1a2744; }</style>
+    <marker id="d-05_fsm_uart_tx-05_fsm_uart_tx-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#3d4f72"/></marker>
+  </defs>
+  <style>
+    .name { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 20px; fill: #1a2744; }
+    .lbl  { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 400; font-size: 13px; fill: #3d4f72; }
+    .ttl  { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 28px; fill: #1a2744; }
+  </style>
+  <rect width="1280" height="720" fill="#f4f7fb"/>
+  <text x="40" y="68" class="ttl">FSM uart_tx_ctrl</text>
+  <!-- transitions (drawn before states) -->
+    <g data-from="S_IDLE" data-to="S_WAIT" data-kind="hop" data-label="start"><path d="M 188 356 L 188 332 Q 188 324 196 324 L 272 324 Q 280 324 280 332 L 280 356" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_WAIT" data-to="S_START" data-kind="hop" data-label="tick &amp; !cts_s"><path d="M 344 356 L 344 332 Q 344 324 352 324 L 428 324 Q 436 324 436 332 L 436 356" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_START" data-to="S_DATA" data-kind="hop" data-label="bit_end"><path d="M 512 356 L 512 332 Q 512 324 520 324 L 592 324 Q 600 324 600 332 L 600 356" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_DATA" data-to="S_PAR" data-kind="hop" data-label="bit_end &amp; last_bit &amp; parity_en"><path d="M 672 356 L 672 332 Q 672 324 680 324 L 836 324 Q 844 324 844 332 L 844 356" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_DATA" data-to="S_STOP1" data-kind="hop" data-label="bit_end &amp; last_bit &amp; !parity_en"><path d="M 624 356 L 624 284 Q 624 276 632 276 L 992 276 Q 1000 276 1000 284 L 1000 356" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_PAR" data-to="S_STOP1" data-kind="hop" data-label="bit_end"><path d="M 896 356 L 896 332 Q 896 324 904 324 L 968 324 Q 976 324 976 332 L 976 356" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_STOP1" data-to="S_STOP2" data-kind="hop" data-label="bit_end &amp; stop_bits"><path d="M 1060 356 L 1060 332 Q 1060 324 1068 324 L 1136 324 Q 1144 324 1144 332 L 1144 356" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_STOP1" data-to="S_IDLE" data-kind="return" data-label="bit_end &amp; !stop_bits"><path d="M 1018 404 L 1018 428 Q 1018 436 1010 436 L 180 436 Q 172 436 172 428 L 172 404" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="S_STOP2" data-to="S_IDLE" data-kind="return" data-label="bit_end"><path d="M 1182 404 L 1182 468 Q 1182 476 1174 476 L 148 476 Q 140 476 140 468 L 140 404" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <g data-from="ANY" data-to="S_IDLE" data-kind="force" data-label="srst"><path d="M 40 380 L 104 380" fill="none" stroke="#3d4f72" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#d-05_fsm_uart_tx-05_fsm_uart_tx-arrow)"/></g>
+  <!-- transition labels -->
+    <rect x="208" y="298" width="52" height="18" rx="2" fill="#f4f7fb"/><text x="234" y="311" class="lbl" text-anchor="middle">start</text>
+  <rect x="332" y="298" width="116" height="18" rx="2" fill="#f4f7fb"/><text x="390" y="311" class="lbl" text-anchor="middle">tick &amp; !cts_s</text>
+  <rect x="522" y="298" width="68" height="18" rx="2" fill="#f4f7fb"/><text x="556" y="311" class="lbl" text-anchor="middle">bit_end</text>
+  <rect x="632" y="298" width="252" height="18" rx="2" fill="#f4f7fb"/><text x="758" y="311" class="lbl" text-anchor="middle">bit_end &amp; last_bit &amp; parity_en</text>
+  <rect x="682" y="250" width="260" height="18" rx="2" fill="#f4f7fb"/><text x="812" y="263" class="lbl" text-anchor="middle">bit_end &amp; last_bit &amp; !parity_en</text>
+  <rect x="902" y="298" width="68" height="18" rx="2" fill="#f4f7fb"/><text x="936" y="311" class="lbl" text-anchor="middle">bit_end</text>
+  <rect x="1020" y="298" width="164" height="18" rx="2" fill="#f4f7fb"/><text x="1102" y="311" class="lbl" text-anchor="middle">bit_end &amp; stop_bits</text>
+  <rect x="509" y="444" width="172" height="18" rx="2" fill="#f4f7fb"/><text x="595" y="457" class="lbl" text-anchor="middle">bit_end &amp; !stop_bits</text>
+  <rect x="627" y="484" width="68" height="18" rx="2" fill="#f4f7fb"/><text x="661" y="497" class="lbl" text-anchor="middle">bit_end</text>
+  <rect x="50" y="354" width="44" height="18" rx="2" fill="#f4f7fb"/><text x="72" y="367" class="lbl" text-anchor="middle">srst</text>
+  <!-- states -->
+    <g data-node="S_IDLE">
+  <rect x="104" y="356" width="104" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="104" y="356" width="104" height="48" rx="8" fill="#efeae8" stroke="#b45309" stroke-width="1.5"/>
+  <rect x="108" y="360" width="96" height="40" rx="5" fill="none" stroke="#b45309" stroke-width="1.2"/>
+  <text x="156" y="387" class="name" text-anchor="middle">S_IDLE</text>
+  </g>
+  <g data-node="S_WAIT">
+  <rect x="260" y="356" width="104" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="260" y="356" width="104" height="48" rx="8" fill="#efeae8" stroke="#b45309" stroke-width="1.5"/>
+  <text x="312" y="387" class="name" text-anchor="middle">S_WAIT</text>
+  </g>
+  <g data-node="S_START">
+  <rect x="416" y="356" width="116" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="416" y="356" width="116" height="48" rx="8" fill="#efeae8" stroke="#b45309" stroke-width="1.5"/>
+  <text x="474" y="387" class="name" text-anchor="middle">S_START</text>
+  </g>
+  <g data-node="S_DATA">
+  <rect x="584" y="356" width="104" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="584" y="356" width="104" height="48" rx="8" fill="#efeae8" stroke="#b45309" stroke-width="1.5"/>
+  <text x="636" y="387" class="name" text-anchor="middle">S_DATA</text>
+  </g>
+  <g data-node="S_PAR">
+  <rect x="824" y="356" width="92" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="824" y="356" width="92" height="48" rx="8" fill="#efeae8" stroke="#b45309" stroke-width="1.5"/>
+  <text x="870" y="387" class="name" text-anchor="middle">S_PAR</text>
+  </g>
+  <g data-node="S_STOP1">
+  <rect x="960" y="356" width="116" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="960" y="356" width="116" height="48" rx="8" fill="#efeae8" stroke="#b45309" stroke-width="1.5"/>
+  <text x="1018" y="387" class="name" text-anchor="middle">S_STOP1</text>
+  </g>
+  <g data-node="S_STOP2">
+  <rect x="1124" y="356" width="116" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="1124" y="356" width="116" height="48" rx="8" fill="#efeae8" stroke="#b45309" stroke-width="1.5"/>
+  <text x="1182" y="387" class="name" text-anchor="middle">S_STOP2</text>
+  </g>
+</svg>

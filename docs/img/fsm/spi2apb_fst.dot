@@ -1,0 +1,23 @@
+// Nguồn: docs/diagrams/PLAN.md §1.3 (spi2apb_ctrl.v, thanh ghi fst). Mỗi hàng bảng = một cạnh.
+// class="hold": cạnh tự giữ (không vẽ trên slide). class="force": cạnh ép từ mọi state.
+// Hàng "mọi state (giữ) !sclk_rise" tách thành hold theo từng state đã gộp vào nhãn hold.
+// Hàng "mã 5-7 -> F_CMD (default)" không có node nguồn nên không đưa vào.
+digraph spi2apb_fst {
+  rankdir=LR;
+  node [shape=box, style=rounded, fontname="Helvetica"];
+  F_CMD [peripheries=2];
+  F_PAD; F_DATA; F_STAT; F_DONE;
+  ANY [shape=point, label=""];
+
+  F_CMD  -> F_PAD  [label="cnt_next == 8 & sclk_rise"];
+  F_CMD  -> F_CMD  [label="!sclk_rise | cnt_next != 8", class="hold"];
+  F_PAD  -> F_DATA [label="cnt_next == 16 & sclk_rise"];
+  F_PAD  -> F_PAD  [label="!sclk_rise | cnt_next != 16", class="hold"];
+  F_DATA -> F_STAT [label="cnt_next == 48 & sclk_rise"];
+  F_DATA -> F_DATA [label="!sclk_rise | cnt_next != 48", class="hold"];
+  F_STAT -> F_DONE [label="cnt_next == 56 & sclk_rise"];
+  F_STAT -> F_STAT [label="!sclk_rise | cnt_next != 56", class="hold"];
+  F_DONE -> F_DONE [label="1", class="hold"];
+
+  ANY -> F_CMD [label="cs_s", style=dashed, class="force"];
+}

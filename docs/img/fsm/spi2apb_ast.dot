@@ -1,0 +1,24 @@
+// Nguồn: docs/diagrams/PLAN.md §1.4 (spi2apb_ctrl.v, thanh ghi ast). Mỗi hàng bảng = một cạnh.
+// class="hold": cạnh tự giữ (không vẽ trên slide).
+// Cạnh ép "req_rd || req_wr -> A_SETUP" (từ mọi state) được thể hiện bằng:
+//   - A_IDLE -> A_SETUP (đường chính), và
+//   - 2 dây liên-FSM class="xfsm" từ state fst phát lệnh: F_CMD (req_rd), F_DATA (req_wr).
+// Hàng "mã 2'd3 -> A_IDLE (default)" không có node nguồn nên không đưa vào.
+// Không có cạnh ép theo cs_s cho ast.
+digraph spi2apb_ast {
+  rankdir=LR;
+  node [shape=box, style=rounded, fontname="Helvetica"];
+  A_IDLE [peripheries=2];
+  A_SETUP; A_ACCESS;
+  F_CMD  [style="rounded,dashed", class="ext"];
+  F_DATA [style="rounded,dashed", class="ext"];
+
+  A_IDLE   -> A_SETUP  [label="req_rd | req_wr"];
+  A_IDLE   -> A_IDLE   [label="!(req_rd | req_wr)", class="hold"];
+  A_SETUP  -> A_ACCESS [label="1"];
+  A_ACCESS -> A_IDLE   [label="pready"];
+  A_ACCESS -> A_ACCESS [label="!pready", class="hold"];
+
+  F_CMD  -> A_SETUP [label="req_rd", style=dashed, class="xfsm"];
+  F_DATA -> A_SETUP [label="req_wr", style=dashed, class="xfsm"];
+}

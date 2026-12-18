@@ -1,0 +1,29 @@
+// Nguồn: docs/diagrams/PLAN.md §1.1 (uart_tx_ctrl.v). Mỗi hàng bảng = một cạnh.
+// class="hold": cạnh tự giữ (không vẽ trên slide). class="force": cạnh ép từ mọi state.
+// Hàng "mã 3'd7 -> S_IDLE (default)" không có node nguồn nên không đưa vào.
+digraph uart_tx_ctrl {
+  rankdir=LR;
+  node [shape=box, style=rounded, fontname="Helvetica"];
+  S_IDLE [peripheries=2];
+  S_WAIT; S_START; S_DATA; S_PAR; S_STOP1; S_STOP2;
+  ANY [shape=point, label=""];
+
+  S_IDLE  -> S_WAIT  [label="start"];
+  S_IDLE  -> S_IDLE  [label="!start", class="hold"];
+  S_WAIT  -> S_START [label="tick & !cts_s"];
+  S_WAIT  -> S_WAIT  [label="else", class="hold"];
+  S_START -> S_DATA  [label="bit_end"];
+  S_START -> S_START [label="!bit_end", class="hold"];
+  S_DATA  -> S_PAR   [label="bit_end & last_bit & parity_en"];
+  S_DATA  -> S_STOP1 [label="bit_end & last_bit & !parity_en"];
+  S_DATA  -> S_DATA  [label="!(bit_end & last_bit)", class="hold"];
+  S_PAR   -> S_STOP1 [label="bit_end"];
+  S_PAR   -> S_PAR   [label="!bit_end", class="hold"];
+  S_STOP1 -> S_STOP2 [label="bit_end & stop_bits"];
+  S_STOP1 -> S_IDLE  [label="bit_end & !stop_bits"];
+  S_STOP1 -> S_STOP1 [label="!bit_end", class="hold"];
+  S_STOP2 -> S_IDLE  [label="bit_end"];
+  S_STOP2 -> S_STOP2 [label="!bit_end", class="hold"];
+
+  ANY -> S_IDLE [label="srst", style=dashed, class="force"];
+}

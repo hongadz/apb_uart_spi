@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="07_fsm_spi2apb-title 07_fsm_spi2apb-desc" id="d-07_fsm_spi2apb-root">
+  <title id="07_fsm_spi2apb-title">FSM spi2apb_ctrl</title>
+  <desc id="07_fsm_spi2apb-desc">Hai FSM của spi2apb_ctrl: FSM khung SPI (F_CMD đến F_DONE) ở trên và FSM APB master (A_IDLE, A_SETUP, A_ACCESS) ở dưới, nối bằng req_rd và req_wr.</desc>
+  <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-07_fsm_spi2apb-root .diagram-container { width: 100%; overflow-x: auto; }
+      #d-07_fsm_spi2apb-root .name { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 20px; fill: #1a2744; }
+      #d-07_fsm_spi2apb-root .lbl { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 400; font-size: 13px; fill: #3d4f72; }
+      #d-07_fsm_spi2apb-root .ttl { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 28px; fill: #1a2744; }</style>
+    <marker id="d-07_fsm_spi2apb-07_fsm_spi2apb-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#3d4f72"/></marker>
+  </defs>
+  <style>
+    .name { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 20px; fill: #1a2744; }
+    .lbl  { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 400; font-size: 13px; fill: #3d4f72; }
+    .ttl  { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 28px; fill: #1a2744; }
+  </style>
+  <rect width="1280" height="720" fill="#f4f7fb"/>
+  <text x="40" y="68" class="ttl">FSM spi2apb_ctrl</text>
+  <!-- transitions (drawn before states) -->
+    <g data-from="F_CMD" data-to="F_PAD" data-kind="hop" data-label="cnt_next == 8 &amp; sclk_rise"><path d="M 176 236 L 176 212 Q 176 204 184 204 L 368 204 Q 376 204 376 212 L 376 236" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="F_PAD" data-to="F_DATA" data-kind="hop" data-label="cnt_next == 16 &amp; sclk_rise"><path d="M 428 236 L 428 212 Q 428 204 436 204 L 620 204 Q 628 204 628 212 L 628 236" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="F_DATA" data-to="F_STAT" data-kind="hop" data-label="cnt_next == 48 &amp; sclk_rise"><path d="M 692 236 L 692 212 Q 692 204 700 204 L 884 204 Q 892 204 892 212 L 892 236" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="F_STAT" data-to="F_DONE" data-kind="hop" data-label="cnt_next == 56 &amp; sclk_rise"><path d="M 956 236 L 956 212 Q 956 204 964 204 L 1148 204 Q 1156 204 1156 212 L 1156 236" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="ANY" data-to="F_CMD" data-kind="force" data-label="cs_s"><path d="M 40 260 L 104 260" fill="none" stroke="#3d4f72" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="A_IDLE" data-to="A_SETUP" data-kind="hop" data-label="req_rd | req_wr"><path d="M 256 440 L 256 416 Q 256 408 264 408 L 360 408 Q 368 408 368 416 L 368 440" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="A_SETUP" data-to="A_ACCESS" data-kind="hop" data-label="1"><path d="M 444 440 L 444 416 Q 444 408 452 408 L 548 408 Q 556 408 556 416 L 556 440" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="A_ACCESS" data-to="A_IDLE" data-kind="return" data-label="pready"><path d="M 600 488 L 600 512 Q 600 520 592 520 L 232 520 Q 224 520 224 512 L 224 488" fill="none" stroke="#3d4f72" stroke-width="1.5" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="F_CMD" data-to="A_SETUP" data-kind="wire" data-label="req_rd"><path d="M 150 284 L 150 344 Q 150 352 158 352 L 384 352 Q 392 352 392 360 L 392 440" fill="none" stroke="#3d4f72" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <g data-from="F_DATA" data-to="A_SETUP" data-kind="wire" data-label="req_wr"><path d="M 660 284 L 660 344 Q 660 352 652 352 L 428 352 Q 420 352 420 360 L 420 440" fill="none" stroke="#3d4f72" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#d-07_fsm_spi2apb-07_fsm_spi2apb-arrow)"/></g>
+  <!-- transition labels -->
+    <rect x="170" y="178" width="212" height="18" rx="2" fill="#f4f7fb"/><text x="276" y="191" class="lbl" text-anchor="middle">cnt_next == 8 &amp; sclk_rise</text>
+  <rect x="418" y="178" width="220" height="18" rx="2" fill="#f4f7fb"/><text x="528" y="191" class="lbl" text-anchor="middle">cnt_next == 16 &amp; sclk_rise</text>
+  <rect x="682" y="178" width="220" height="18" rx="2" fill="#f4f7fb"/><text x="792" y="191" class="lbl" text-anchor="middle">cnt_next == 48 &amp; sclk_rise</text>
+  <rect x="946" y="178" width="220" height="18" rx="2" fill="#f4f7fb"/><text x="1056" y="191" class="lbl" text-anchor="middle">cnt_next == 56 &amp; sclk_rise</text>
+  <rect x="50" y="234" width="44" height="18" rx="2" fill="#f4f7fb"/><text x="72" y="247" class="lbl" text-anchor="middle">cs_s</text>
+  <rect x="246" y="382" width="132" height="18" rx="2" fill="#f4f7fb"/><text x="312" y="395" class="lbl" text-anchor="middle">req_rd | req_wr</text>
+  <rect x="490" y="382" width="20" height="18" rx="2" fill="#f4f7fb"/><text x="500" y="395" class="lbl" text-anchor="middle">1</text>
+  <rect x="382" y="528" width="60" height="18" rx="2" fill="#f4f7fb"/><text x="412" y="541" class="lbl" text-anchor="middle">pready</text>
+  <rect x="158" y="309" width="60" height="18" rx="2" fill="#f4f7fb"/><text x="188" y="322" class="lbl" text-anchor="middle">req_rd</text>
+  <rect x="668" y="309" width="60" height="18" rx="2" fill="#f4f7fb"/><text x="698" y="322" class="lbl" text-anchor="middle">req_wr</text>
+  <!-- states -->
+    <g data-node="F_CMD">
+  <rect x="104" y="236" width="92" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="104" y="236" width="92" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="108" y="240" width="84" height="40" rx="5" fill="none" stroke="#0f766e" stroke-width="1.2"/>
+  <text x="150" y="267" class="name" text-anchor="middle">F_CMD</text>
+  </g>
+  <g data-node="F_PAD">
+  <rect x="356" y="236" width="92" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="356" y="236" width="92" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="402" y="267" class="name" text-anchor="middle">F_PAD</text>
+  </g>
+  <g data-node="F_DATA">
+  <rect x="608" y="236" width="104" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="608" y="236" width="104" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="660" y="267" class="name" text-anchor="middle">F_DATA</text>
+  </g>
+  <g data-node="F_STAT">
+  <rect x="872" y="236" width="104" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="872" y="236" width="104" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="924" y="267" class="name" text-anchor="middle">F_STAT</text>
+  </g>
+  <g data-node="F_DONE">
+  <rect x="1136" y="236" width="104" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="1136" y="236" width="104" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="1188" y="267" class="name" text-anchor="middle">F_DONE</text>
+  </g>
+  <g data-node="A_IDLE">
+  <rect x="172" y="440" width="104" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="172" y="440" width="104" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="176" y="444" width="96" height="40" rx="5" fill="none" stroke="#0f766e" stroke-width="1.2"/>
+  <text x="224" y="471" class="name" text-anchor="middle">A_IDLE</text>
+  </g>
+  <g data-node="A_SETUP">
+  <rect x="348" y="440" width="116" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="348" y="440" width="116" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="406" y="471" class="name" text-anchor="middle">A_SETUP</text>
+  </g>
+  <g data-node="A_ACCESS">
+  <rect x="536" y="440" width="128" height="48" rx="8" fill="#f4f7fb"/>
+  <rect x="536" y="440" width="128" height="48" rx="8" fill="#e2edf0" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="600" y="471" class="name" text-anchor="middle">A_ACCESS</text>
+  </g>
+</svg>
