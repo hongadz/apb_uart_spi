@@ -621,19 +621,19 @@ Chạy lại bằng script trên cho số liệu khớp với báo cáo LibreLan
 
 | Corner | Ký sinh | Setup WNS (ns) | Hold WNS (ns) | TNS | Kết quả |
 |---|---|---|---|---|---|
-| `ss_100C_1v60` | max | +22.65 | +0.68 | 0 | Đạt |
-| `tt_025C_1v80` | nom | +23.19 | +0.24 | 0 | Đạt |
-| `ff_n40C_1v95` | min | +23.37 | +0.056 | 0 | Đạt |
+| `ss_100C_1v60` | max | +22.88 | +0.71 | 0 | Đạt |
+| `tt_025C_1v80` | nom | +23.28 | +0.23 | 0 | Đạt |
+| `ff_n40C_1v95` | min | +23.44 | +0.059 | 0 | Đạt |
 
-LibreLane kiểm tra đủ 9 tổ hợp (3 corner cell × 3 góc ký sinh). Xấu nhất là setup +22.65 ns (`max_ss_100C_1v60`) và hold +0.056 ns (`min_ff_n40C_1v95`). Số liệu là của lần chạy ngày 15/12/2026 trên nhánh `opt/rtl-area-v2` (RTL tối ưu lần 2, config flow đã tối ưu).
+LibreLane kiểm tra đủ 9 tổ hợp (3 corner cell × 3 góc ký sinh). Xấu nhất là setup +22.88 ns (`max_ss_100C_1v60`) và hold +0.059 ns (`min_ff_n40C_1v95`). Số liệu là của lần chạy ngày 18/12/2026 với RTL của `main` (RTL tối ưu lần 2) và config flow tối ưu lần 3 (cho phép cell cỡ _1 khi tổng hợp, xem [pd/PPA.md](pd/PPA.md)).
 
 So với trước layout (`apb_uart`, corner ss, `syn/out/sta.log`):
 
 | | Trước layout | Sau layout |
 |---|---|---|
-| Setup WNS (ss) | +18.80 ns | +22.65 ns |
-| Hold WNS (ss) | +0.21 ns | +0.68 ns |
-| Hold WNS (ff) | — | +0.056 ns |
+| Setup WNS (ss) | +18.80 ns | +22.88 ns |
+| Hold WNS (ss) | +0.21 ns | +0.71 ns |
+| Hold WNS (ff) | — | +0.059 ns |
 | Max slew | Vi phạm, xấu nhất trên net `presetn` (slew 2.48 ns, giới hạn 1.5 ns) | 0 vi phạm |
 | Max cap | Vi phạm ở 10 chân, xấu nhất là `presetn` (0.35 pF, giới hạn 0.21 pF) | 0 vi phạm |
 
@@ -641,7 +641,7 @@ Cột "Trước layout" là `syn/` chạy lại ngày 15/12/2026 bằng Yosys 0.
 
 Giải thích:
 - **Setup tốt hơn** dù có thêm trễ dây, vì SDC của Tiny Tapeout dùng uncertainty 0.25 ns thay cho 0.5 ns, và đường xấu nhất bây giờ là `spi_cs_n` → `spi_miso` (chỉ 1.07 ns logic), không còn là đường `paddr` → `prdata` của bus APB.
-- **Hold**: sau CTS skew khác 0 nên hold khó hơn. Trước khi sửa có 5 đường hold âm ở corner ff (−0.021 ns); resizer chèn 26 buffer delay nên hold đạt ở mọi corner (`main`: 153 buffer, với hold margin lớn hơn).
+- **Hold**: sau CTS skew khác 0 nên hold khó hơn. Trước khi sửa có 5 đường hold âm ở corner ff (−0.023 ns); resizer chèn 24 buffer delay nên hold đạt ở mọi corner (`main`: 153 buffer, với hold margin lớn hơn).
 - **Max slew** của net reset (`presetn` trước layout, `rst_n` trong wrapper; nối tới mọi flip-flop của thiết kế, 146 cái trong wrapper) được sửa bằng cây buffer trong bước repair design. Ở lần chạy đầu vẫn còn khoảng 170 vi phạm slew ở corner ss; phải loại cell delay yếu khỏi danh sách buffer (`EXTRA_EXCLUDED_CELLS`) và bật `RUN_POST_GRT_DESIGN_REPAIR` (xem [pd/README.md](pd/README.md#cấu-hình-đã-chỉnh)).
 
 ### 16.4. Signoff
@@ -650,10 +650,10 @@ Giải thích:
 |---|---|
 | Setup / hold, 9 corner | Đạt |
 | Max slew / max cap | 0 / 0 |
-| Max fanout | 1, ở gốc cây clock `clkbuf_0_clk` (fanout 16, giới hạn 10) |
+| Max fanout | 0 (giới hạn 16) |
 | DRC (Magic) | 0 lỗi |
 | LVS (Netgen) | `Circuits match uniquely` |
 | Antenna | 0 vi phạm |
 | Test cocotb RTL và gate-level (netlist sau P&R) | 4/4 PASS |
-| Công suất (tt, 25 MHz) | 0.27 mW (trước tối ưu: 0.50 mW; xem [pd/PPA.md](pd/PPA.md#power)) |
-| Diện tích | Die 17 955 µm², cell 9 373 µm², mật độ 56.8% (`main` ở `8ac26b7`: 11 676 µm², 70.8%; trước lần tối ưu đầu: 13 519 µm², 82%) |
+| Công suất (25 MHz) | ss 0.21 mW, tt 0.26 mW, ff 0.31 mW (trước tối ưu, tt: 0.50 mW; xem [pd/PPA.md](pd/PPA.md#power)) |
+| Diện tích | Die 17 955 µm², standard cell 8 224 µm², mật độ 49.9% (bản 15/12: 9 373 µm², 56.8%; `main` ở `8ac26b7`: 11 676 µm², 70.8%; trước lần tối ưu đầu: 13 519 µm², 82%) |

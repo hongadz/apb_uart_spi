@@ -1,0 +1,27 @@
+# Kiểm tra tương đương hình thức: RTL (gold) ↔ netlist sau P&R (gate) của tt_um_hust_apb_uart, bằng Yosys.
+# Ghép trạng thái theo tên (flip-flop trong netlist giữ tên tín hiệu RTL, vd. u_uart.u_baud.rem[11]); cell sky130 lấy
+# chức năng từ liberty. Đạt khi mọi $equiv được chứng minh (equiv_status -assert trả mã lỗi nếu còn điểm chưa chứng minh).
+# Chạy trong Git Bash ở gốc repo:
+#   MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/rtl:/rtl" -v "$(pwd -W)/syn/lib:/lib" -v "$(pwd -W)/pd/out/nl:/nl" \
+#       -v "$(pwd -W)/pd/local:/s" ghcr.io/librelane/librelane:3.0.17 yosys -l /tmp/lec.log /s/lec.ys | grep -E "Of those|ERROR"
+read_verilog -sv /rtl/sync2.v /rtl/uart_baud_gen.v /rtl/uart_tx_ctrl.v /rtl/uart_tx_dp.v /rtl/uart_tx.v /rtl/uart_rx_ctrl.v /rtl/uart_rx_dp.v /rtl/uart_rx.v /rtl/apb_slave.v /rtl/uart_regs.v /rtl/apb_uart_core.v /rtl/apb_uart.v /rtl/spi2apb_ctrl.v /rtl/spi2apb_dp.v /rtl/spi2apb.v /rtl/tt_um_hust_apb_uart.v
+hierarchy -top tt_um_hust_apb_uart
+proc; flatten; opt_clean; async2sync; opt; splitnets; opt_clean
+rename tt_um_hust_apb_uart gold
+design -stash gold
+
+read_liberty -ignore_miss_func /lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+read_verilog /nl/tt_um_hust_apb_uart.nl.v
+hierarchy -top tt_um_hust_apb_uart
+flatten; opt_clean; async2sync; opt
+rename tt_um_hust_apb_uart gate
+design -stash gate
+
+design -copy-from gold -as gold gold
+design -copy-from gate -as gate gate
+equiv_make gold gate equiv
+hierarchy -top equiv
+async2sync
+equiv_simple -seq 5
+equiv_induct -seq 5
+equiv_status -assert

@@ -1,0 +1,38 @@
+# chu kỳ signoff 40.0000 ns; Pmin làm tròn lên 0.01 ns
+corner             path  Pmin_ns   Fmax_MHz     slack@Pmin  slack@Pmin-0.01      mpw
+# RESULT corner=nom_tt_025C_1v80 period=40.0000 r2r=36.4059 all=23.2781 hold=0.2308 in2reg=31.3117 reg2out=29.8042 in2out=23.2781 mpw_viol=0
+# R2RPATH corner=nom_tt_025C_1v80 from=_1135_/Q to=_1164_/D
+nom_tt_025C_1v80   r2r      3.60      277.8         0.0059          -0.0041        0
+nom_tt_025C_1v80   all     16.73       59.8         0.0081          -0.0019        0
+# RESULT corner=nom_ss_100C_1v60 period=40.0000 r2r=32.9468 all=22.8911 hold=0.6986 in2reg=31.0813 reg2out=27.9014 in2out=22.8911 mpw_viol=0
+# R2RPATH corner=nom_ss_100C_1v60 from=_1148_/Q to=_1164_/D
+nom_ss_100C_1v60   r2r      7.06      141.6         0.0068          -0.0032        0
+nom_ss_100C_1v60   all     17.11       58.4         0.0011          -0.0089        0
+# RESULT corner=nom_ff_n40C_1v95 period=40.0000 r2r=37.6266 all=23.4308 hold=0.0621 in2reg=31.4480 reg2out=30.4905 in2out=23.4308 mpw_viol=0
+# R2RPATH corner=nom_ff_n40C_1v95 from=_1135_/Q to=_1164_/D
+nom_ff_n40C_1v95   r2r      2.38      420.2         0.0066          -0.0034        0
+nom_ff_n40C_1v95   all     16.57       60.4         0.0008          -0.0092        0
+# RESULT corner=min_tt_025C_1v80 period=40.0000 r2r=36.4603 all=23.2870 hold=0.2272 in2reg=31.3237 reg2out=29.8524 in2out=23.2870 mpw_viol=0
+# R2RPATH corner=min_tt_025C_1v80 from=_1135_/Q to=_1164_/D
+min_tt_025C_1v80   r2r      3.54      282.5         0.0003          -0.0097        0
+min_tt_025C_1v80   all     16.72       59.8         0.0070          -0.0030        0
+# RESULT corner=min_ss_100C_1v60 period=40.0000 r2r=33.0020 all=22.9040 hold=0.6913 in2reg=31.1059 reg2out=27.9884 in2out=22.9040 mpw_viol=0
+# R2RPATH corner=min_ss_100C_1v60 from=_1148_/Q to=_1164_/D
+min_ss_100C_1v60   r2r      7.00      142.9         0.0020          -0.0080        0
+min_ss_100C_1v60   all     17.10       58.5         0.0040          -0.0060        0
+# RESULT corner=min_ff_n40C_1v95 period=40.0000 r2r=37.6621 all=23.4370 hold=0.0593 in2reg=31.4564 reg2out=30.5214 in2out=23.4370 mpw_viol=0
+# R2RPATH corner=min_ff_n40C_1v95 from=_1135_/Q to=_1164_/D
+min_ff_n40C_1v95   r2r      2.34      427.4         0.0021          -0.0079        0
+min_ff_n40C_1v95   all     16.57       60.4         0.0070          -0.0030        0
+# RESULT corner=max_tt_025C_1v80 period=40.0000 r2r=36.3504 all=23.2707 hold=0.2349 in2reg=31.3037 reg2out=29.7532 in2out=23.2707 mpw_viol=0
+# R2RPATH corner=max_tt_025C_1v80 from=_1135_/Q to=_1164_/D
+max_tt_025C_1v80   r2r      3.65      274.0         0.0004          -0.0096        0
+max_tt_025C_1v80   all     16.73       59.8         0.0007          -0.0093        0
+# RESULT corner=max_ss_100C_1v60 period=40.0000 r2r=32.8661 all=22.8789 hold=0.7067 in2reg=31.0616 reg2out=27.8115 in2out=22.8789 mpw_viol=0
+# R2RPATH corner=max_ss_100C_1v60 from=_1148_/Q to=_1164_/D
+max_ss_100C_1v60   r2r      7.14      140.1         0.0061          -0.0039        0
+max_ss_100C_1v60   all     17.13       58.4         0.0089          -0.0011        0
+# RESULT corner=max_ff_n40C_1v95 period=40.0000 r2r=37.5905 all=23.4256 hold=0.0642 in2reg=31.4424 reg2out=30.4568 in2out=23.4256 mpw_viol=0
+# R2RPATH corner=max_ff_n40C_1v95 from=_1135_/Q to=_1164_/D
+max_ff_n40C_1v95   r2r      2.41      414.9         0.0005          -0.0095        0
+max_ff_n40C_1v95   all     16.58       60.3         0.0056          -0.0044        0

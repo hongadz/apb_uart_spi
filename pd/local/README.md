@@ -11,6 +11,8 @@ Chạy lại `main` bằng cách này cho ra report và netlist trùng từng by
 | `run_cocotb.py` | chạy `pd/test` bằng `cocotb_tools.runner` + Icarus (image LibreLane không có `make`) |
 | `render.py` | vẽ `layout.png` từ GDS bằng KLayout |
 | `gl_questa.sh` | trên Windows: suite `spi` của đội (25 test × 3 seed) và lockstep netlist so với RTL tham chiếu, bằng Questa (cell model `FUNCTIONAL`, không timing) |
+| `fmax.sh`, `fmax_sta.tcl` | đo tần số tối đa của layout bằng OpenSTA trong Docker (9 corner, chỉ đổi chu kỳ clock), ghi `pd/reports/fmax.rpt` |
+| `lec.ys` | kiểm tra tương đương hình thức RTL ↔ netlist sau P&R bằng Yosys trong Docker |
 | `gl_sdf.sh` | như trên nhưng có timing: netlist + SDF từng corner (mặc định ss, tt, ff), kiểm setup/hold mọi flip-flop trừ tầng đầu `sync2` |
 
 ## Cài một lần
@@ -73,10 +75,20 @@ Kết quả ở `pd/local/out/proj/runs/wokwi/` (thư mục `final/` có `metric
 | `out/lib/<corner>/*.lib` | `56-openroad-stapostpnr/<corner>/` |
 | `out/sdc/*.sdc` | `19-openroad-tapendcapinsertion/` |
 | `reports/sta_postpnr_summary.rpt` | `56-openroad-stapostpnr/summary.rpt` |
+| `reports/power_nom_ss.rpt`, `power_nom_ff.rpt` | `56-openroad-stapostpnr/{nom_ss_100C_1v60, nom_ff_n40C_1v95}/power.rpt` |
+| `reports/fmax.rpt` | `bash pd/local/fmax.sh > pd/reports/fmax.rpt` |
 | `reports/setup_max_ss.rpt`, `hold_min_ff.rpt`, `checks_max_ss.rpt`, `power_nom_tt.rpt` | `56-openroad-stapostpnr/{max_ss_100C_1v60/max.rpt, min_ff_n40C_1v95/min.rpt, max_ss_100C_1v60/checks.rpt, nom_tt_025C_1v80/power.rpt}` |
 | `reports/sta_prepnr_summary.rpt` | `12-openroad-staprepnr/summary.rpt` |
 | `reports/yosys_stat.rpt` | `06-yosys-synthesis/reports/stat.rpt` |
 | `reports/drc.magic.rpt`, `lvs.netgen.rpt`, `manufacturability.rpt` | `63-magic-drc/reports/`, `67-netgen-lvs/reports/`, `73-misc-reportmanufacturability/` |
+
+Tần số tối đa và tương đương hình thức (sau `run_pd.sh`; dùng image LibreLane, không cần cài gì thêm):
+
+```bash
+bash pd/local/fmax.sh > pd/reports/fmax.rpt          # khoảng 4 phút
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/rtl:/rtl" -v "$(pwd -W)/syn/lib:/lib" -v "$(pwd -W)/pd/out/nl:/nl" \
+    -v "$(pwd -W)/pd/local:/s" ghcr.io/librelane/librelane:3.0.17 yosys -l /tmp/lec.log /s/lec.ys | grep -E "Of those|ERROR"
+```
 
 Mô phỏng gate-level bằng Questa (cần thư mục `public-tests/` của giảng viên đã chép `dv/` đè lên, xem `dv/README.md`):
 
