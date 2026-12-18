@@ -30,6 +30,8 @@ make regress SUITE=plan_p3 FILES_F=files_plan.f
 make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top SEEDS="1 7 2026"
 ```
 
+Muốn gắn thêm 9 assertion của đội (`tb/doi/doi_checker.sv`) vào `tb_top`, chạy suite `doi`, `plan`, `plan_p3` với `TOP="tb_top doi_top"`. Module `doi_top` chỉ chứa lệnh `bind`; bỏ nó đi thì test vẫn chạy như cũ, chỉ thiếu các assertion đó.
+
 Với Questa 10.7c trên máy của đội, vopt bị lỗi back-end (vopt-1981/2064, cả với P1.1 của giảng viên). Khi đó thêm vào cuối lệnh `make`: `'VSIM_SUPP=-novopt -suppress 2685,2718,12110'`. Makefile không cần sửa.
 
 Các test `plan` và `spi` chạy ở tốc độ "danh định" (mặc định 115 200 baud) đổi được tốc độ khi chạy bằng plusarg `+BAUD_IDX=<0..9>` (chỉ số vào `BAUD_RATE` của `tb_pkg`: 7 = 230 400, 8 = 460 800, 9 = 921 600), gắn vào `VSIM_SUPP`:
@@ -45,6 +47,7 @@ Test cố ý dùng tốc độ riêng (ERR-07 9 600, ERR-12 2 400, SPI-06/22 2 4
 | `tb/tests_pkg_doi.sv` | bản sao `tb/tests_pkg.sv`, thêm các dòng include `doi/*.sv` và mã D* vào `run_test()`; giữ nguyên 20 test P |
 | `tb/doi/t_d0_lib.sv` | tiện ích riêng: chờ chu kỳ, lái rx, khung có xung nhiễu giữa bit, đếm sườn xuống trên tx |
 | `tb/doi/t_d1.sv` … `t_d7.sv` | thân test của từng nhóm |
+| `tb/doi/doi_checker.sv` | 9 assertion của đội ở chân APB/UART (E1, E2, E5, bit rfu, irq khi IER = 0, chân khi reset, …), mỗi cái ghi mục đặc tả; module `doi_top` gắn nó vào `tb_top` bằng `bind`. Danh sách ở `docs/assertions.md` |
 | `files_doi.f` | như `files.f` nhưng trỏ tới `tests_pkg_doi.sv` |
 | `suites/doi.txt` | 39 mã test |
 | `tb/tests_pkg_plan.sv`, `tb/plan/t_plan.sv` | suite `plan`: bản sao `tests_pkg_doi.sv` thêm 21 test mang mã mục kiểm (REG-04, ERR-03, …, SYS-03) |
@@ -87,7 +90,23 @@ Questa Sim-64 10.7c (chạy với `-novopt`), RTL ở commit `1a6fea6`:
 | spi (25 test) | 1, 7, 2026 | 75/75 PASS | 9 892 |
 | plan + plan_p3 + spi, `+BAUD_IDX` = 7, 8, 9 (230 400 / 460 800 / 921 600) | 1 | 3 × 46/46 PASS | |
 
-Bộ test của giảng viên còn 108 test H (mã hoá) chưa có kết quả ghi lại ở đây.
+Questa Altera Starter FPGA Edition-64 2025.2 trên Windows, RTL hiện tại, ngày 16–17/12/2026 (chi tiết từng test ở `docs/ket_qua_mo_phong.md`):
+
+| Suite | Seed | Kết quả | Số lần kiểm |
+|-------|------|---------|-------------|
+| public (20 test P) | 1, 7, 2026 | 60/60 PASS | 1 697 109 |
+| all = P + 108 test H mã hoá | 1, 7 | 256/256 PASS | 26 335 688 |
+| doi (39 test), có `doi_checker` | 1, 7, 2026 | 117/117 PASS | 5 716 677 |
+| doi (39 test), `COV=1` | 1, 7, 2026 | 117/117 PASS, độ phủ 100 % statement/branch/FSM | 5 716 677 |
+| plan (21 test), có `doi_checker` | 1, 7, 2026 | 63/63 PASS | 27 145 758 |
+| plan_p3 (2 test), có `doi_checker` | 1 | 2/2 PASS | 201 426 |
+| spi (25 test) | 1, 7, 2026 | 75/75 PASS | 9 864 |
+| lockstep `tb_ls_core` + `tb_ls_tt`, REF = `fb65615` | 1, 2, 3, 7, 42, 2026 | 12/12 PASS, 0 sai khác, 0 chu kỳ có X | 2 triệu chu kỳ mỗi lần |
+| M1–M12 (12 bản RTL cài lỗi, dựng lại), test đích | 1 | 22/22 test đích FAIL đúng chỗ | |
+| plan + plan_p3 + spi (48 test), `+BAUD_IDX` = 7, 8, 9 (230 400 / 460 800 / 921 600); plan, plan_p3 có `doi_checker` | 1 | 3 × 48/48 PASS | 27 201 671 |
+| all (20 test P + 108 test H mã hoá) | 2026 | 128/128 PASS | 13 204 207 |
+
+Lockstep lấy REF = `fb65615`, tức RTL ngay trước hai lần refactor giảm diện tích (`fd3d8a2`, `e841cc1`) và lần cho mọi flip-flop reset theo `presetn` (`6e83172`). Không lấy `main` vì RTL ở `main` giống hệt RTL hiện tại. Bản Starter chỉ lấy được license khi `SALT_LICENSE_FILE` có trong môi trường, nên script được gọi từ PowerShell: `$env:REF="fb65615"; & "C:\Program Files\Git\bin\bash.exe" dv/lockstep/run_lockstep.sh`. Toàn bộ mất 169 s, log ở `docs/results/lockstep_fb65615.txt`.
 
 D1.03 phát hiện lỗi bộ đồng bộ `rx` reset về 1, khiến bộ thu nhận khung rác khi presetn thả ra giữa khung. Lỗi này đã được sửa trong `rtl/apb_uart_core.v`.
 

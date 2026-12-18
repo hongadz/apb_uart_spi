@@ -16,6 +16,8 @@ work/
 transcript
 vsim.wlf
 modelsim.ini
+apb-uart-sinh-vien/public-tests/run_*/
+apb-uart-sinh-vien/public-tests/*.log
 
 # cocotb
 sim_build/

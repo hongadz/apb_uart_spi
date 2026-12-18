@@ -16,7 +16,7 @@ Số mục đặc tả ghi trong cột **Spec** theo cách đánh số của đ�
 | Mã mục kiểm (cũng là tên test) | `REG-xx` thanh ghi và APB, `ERR-xx` lỗi `pslverr`, `IRQ-xx` ngắt, `RST-xx` reset, `TX-xx` bộ phát, `RX-xx` bộ thu, `SPI-xx` cầu SPI, `SYS-xx` tích hợp |
 | Ưu tiên | **P1**: bắt buộc, ảnh hưởng điểm test ẩn H. **P2**: nên có, tăng độ phủ. **P3**: cộng điểm hoặc tình huống góc |
 | Trạng thái | **Có**: test hiện có đã kiểm đủ. **Một phần**: có test nhưng thiếu ý. **Thiếu**: chưa có test. **Test `X`**: mục từng Thiếu hoặc Một phần, nay có test mới tên X (xem mục 9) |
-| Test hiện có | `Px.y`: bộ công khai `public-tests/tb/tests`. `Dx.yy`: bộ của đội `dv/tb/doi`. `S.*`: `public-tests/tb/tests/t_spec.sv` |
+| Test hiện có | `Px.y`: bộ công khai `public-tests/tb/tests`. `Dx.yy`: bộ của đội `dv/tb/doi` |
 | Môi trường | Khung SV của `public-tests/` (ApbMaster, RegModel, UartExtTx/Rx, Scoreboard, tb_checker). Phần SPI cần một top mới nối `tt_um_hust_apb_uart` (mục 5.1) |
 | Clock | `pclk` 25 MHz (40 ns) |
 | Seed hồi quy | 1, 7, 2026 |
@@ -38,7 +38,7 @@ Tốc độ baud dùng trong test:
 | REG-01 | 2 | Đầu ra trong và sau reset | Giữ `presetn` = 0 trong 5 chu kỳ rồi thả | `tx`=1, `rts_n`=1, `irq`=0, `pslverr`=0, `pready`=1 | P1 | P1.1 | Có |
 | REG-02 | 4 | Giá trị reset của 7 thanh ghi | Đọc 0x00–0x18 ngay sau reset | TXDATA=0, RXDATA=0, CFG=0, CTRL=0, STAT=0x1, BAUD=0x900D, IER=0 | P1 | P1.2, D1.01 | Có |
 | REG-03 | 5.1 | `pready` luôn bằng 1, không có wait state | Mọi giao dịch | Assertion `ap_pready_const` | P1 | checker | Có |
-| REG-04 | 5.1 | `prdata` và `pslverr` chỉ có nghĩa ở pha truy cập; thanh ghi đổi ở sườn kết thúc pha truy cập | Kéo dài pha setup (`setup_cycles` > 0); xen chu kỳ idle | Không thanh ghi nào đổi trong pha setup; `pslverr` = 0 ngoài pha truy cập | P1 | S.apb (idle_mode 0–2) | **Test `REG-04`** |
+| REG-04 | 5.1 | `prdata` và `pslverr` chỉ có nghĩa ở pha truy cập; thanh ghi đổi ở sườn kết thúc pha truy cập | Kéo dài pha setup (`setup_cycles` > 0); xen chu kỳ idle | Không thanh ghi nào đổi trong pha setup; `pslverr` = 0 ngoài pha truy cập | P1 | D1.01 (chỉ xen idle ngẫu nhiên, `idle_mode` = 2) | **Test `REG-04`** |
 | REG-05 | 5.1 | Giao dịch liên tiếp không chèn idle | Ghi rồi đọc lại liền nhau ở mọi thanh ghi | Đọc thấy giá trị vừa ghi | P1 | D1.01 | Có |
 | REG-06 | 5.1 | `psel` = 0 thì không có tác dụng | Lái `penable`, `pwrite`, `paddr`, `pwdata` trong khi `psel` = 0 | Không thanh ghi nào đổi; RXDATA không bị xoá cờ | P2 | — | **Test `REG-06`** |
 
@@ -155,6 +155,7 @@ irq = (tx_done_ie & tx_done) | (rx_done_ie & rx_done) | (err_ie & (parity_err | 
 | RX-16 | 6.2 | Đường `rx` giữ 0 (break) | Giữ 0 trong 3 độ dài khung | Đúng một khung có `frame_err`; không bắt khung giả khi `rx` lên lại | P1 | D4.12 | Có |
 | RX-17 | 6.2 | `rx` = 0 ngay khi thả reset | Thả `presetn` khi `rx` đang 0 | Không nhận khung rác | P1 | D1.03 | Có |
 | RX-18 | 6.4 | `rts_n` | Rảnh → nhận khung → đọc RXDATA; `rx_dis` | `rts_n` = `rx_dis` \| `rx_done` | P1 | P5.2, D5.02 | Có |
+| RX-19 | 4.3, 6.2 | 3 tốc độ cộng điểm ở bộ thu | 24 dạng khung × 230 400, 460 800, 921 600 baud × δ ∈ {−2 %, 0, +2 %}, mỗi dạng 2 khung liền nhau | RXDATA đúng, không có cờ lỗi | P3 | — | **Test `RX-19`** |
 | RX-20 | 6.2, 4.3 | Khung liền nhau không nghỉ ở tốc độ cao | 100 khung liền × 5N1, 8N1, 8O1, 8E2 × 115 200 … 921 600 baud × δ ∈ {−2 %, 0, +2 %} | Đủ khung, dữ liệu đúng, không cờ lỗi (độ lệch không tích luỹ qua các khung) | P2 | — | **Test `RX-20`** |
 
 ---
@@ -171,7 +172,7 @@ irq = (tx_done_ie & tx_done) | (rx_done_ie & rx_done) | (err_ie & (parity_err | 
 
 ## 5. Cầu SPI → APB (`spi2apb` trong `tt_um_hust_apb_uart`)
 
-Phần này hiện **chưa có trong hồi quy của repo**. Chỉ có `Long/tb/tb_spi_spec.sv` nằm ngoài repo, chạy bằng script riêng. Mọi mục SPI dưới đây là việc cần làm.
+Mọi mục SPI dưới đây đã có test trong suite `spi` (`dv/tb/spi/`, top `tb_tt_top`). Lần chạy ngày 17/12/2026 trên Questa Starter 2025.2 PASS 75/75 (25 test × seed 1, 7, 2026). Môi trường ở mục 5.1 là thiết kế ban đầu. Bản đã làm được mô tả trong `dv/README.md`.
 
 ### 5.1 Môi trường cần thêm
 
@@ -226,6 +227,8 @@ Phần này hiện **chưa có trong hồi quy của repo**. Chỉ có `Long/tb/
 | Covergroup chức năng | Dạng khung × tốc độ (24 × 10); dạng khung × δ (24 × 3); mã lỗi E1–E5 × thanh ghi; nguồn irq × IER; `pstrb` × thanh ghi | `coverage.sv` |
 | Covergroup SPI (mới) | rw × a[3:0] (32); `cmd_err`; điểm huỷ khung ∈ {<8, 8–47, ≥48}; `pslverr` × E-code | thêm vào `coverage.sv` |
 
+Kết quả đo trên Questa Starter 2025.2 (17/12/2026) nằm trong [do_phu_va_cai_loi.md](do_phu_va_cai_loi.md) mục 1. Covergroup chức năng không đo được trên bản Starter vì thiếu license `svverification`.
+
 ---
 
 ## 7. Độ nhạy của testbench (cài lỗi vào RTL)
@@ -249,6 +252,8 @@ Mọi test mới PASS trên RTL hiện tại. Để chắc rằng test không "d
 
 Ghi chú: ban đầu SPI-20 chỉ gửi 64 sườn nên không bắt được M9, vì bộ đếm bit 6 bit chưa tràn. SPI-20 đã được tăng lên 136 sườn.
 
+M1–M12 được chạy trên Questa 10.7c, rồi được dựng lại và chạy lại trên Questa Starter 2025.2 ngày 17/12/2026: cả 22 lần chạy test đích ở bảng trên đều FAIL đúng chỗ. Trên bản Starter còn có thêm 12 lỗi m1–m12: m1–m9 và m12 chạy cả bộ `doi` lên từng bản lỗi, m10–m11 dùng để kiểm assertion của đội. Bảng và test đầu tiên bắt được mỗi lỗi nằm trong [do_phu_va_cai_loi.md](do_phu_va_cai_loi.md) mục 2.
+
 ## 8. Câu hỏi cần chốt với đặc tả
 
 | # | Vấn đề | Hiện trạng |
@@ -267,7 +272,7 @@ Mỗi mục **Thiếu** hoặc **Một phần** có một test cùng tên với 
 |---|---|---|---|
 | `public` | `tb_top` | `files.f` | 20 test P của giảng viên |
 | `doi` | `tb_top` | `files_doi.f` | 39 test D |
-| `plan` | `tb_top` | `files_plan.f` | REG-04, REG-06, REG-19, ERR-03, ERR-07, ERR-10, ERR-12, IRQ-05, IRQ-06, RST-05, RST-06, RST-07, TX-05, TX-06, TX-10, TX-12, RX-04, RX-09, SYS-03 |
+| `plan` | `tb_top` | `files_plan.f` | REG-04, REG-06, REG-19, ERR-03, ERR-07, ERR-10, ERR-12, IRQ-05, IRQ-06, RST-05, RST-06, RST-07, TX-05, TX-06, TX-10, TX-12, TX-20, RX-04, RX-09, RX-20, SYS-03 |
 | `plan_p3` | `tb_top` | `files_plan.f` | RX-02 (±3 %, ngoài yêu cầu ±2 %), RX-19 (RX ở 3 tốc độ cộng điểm) |
 | `spi` | `tb_tt_top` | `files_spi.f` | SPI-01 … SPI-25 |
 
@@ -291,3 +296,13 @@ make regress SUITE=spi     FILES_F=files_spi.f TOP=tb_tt_top "$V" SEEDS="1 7 202
 make regress SUITE=plan_p3 FILES_F=files_plan.f "$V"
 make sim TEST=SPI-07 FILES_F=files_spi.f TOP=tb_tt_top "$V"     # một test
 ```
+
+Trên Questa Starter 2025.2 (Windows) không cần `VSIM_SUPP`. Chạy từ PowerShell, mỗi lúc một vsim:
+
+```powershell
+make regress SUITE=doi     FILES_F=files_doi.f  "TOP=tb_top doi_top" "SEEDS=1 7 2026"
+make regress SUITE=plan    FILES_F=files_plan.f "TOP=tb_top doi_top" "SEEDS=1 7 2026"
+make regress SUITE=plan_p3 FILES_F=files_plan.f "TOP=tb_top doi_top"
+```
+
+`doi_top` gắn `doi_checker` (9 assertion của đội, xem [assertions.md](assertions.md)) vào `tb_top` bằng `bind`. Bỏ `doi_top` thì test vẫn chạy, chỉ thiếu các assertion đó. Suite `spi` cần cả 16 tệp RTL, kể cả `spi2apb*` và `tt_um_*`, truyền qua biến `RTL`. Kết quả từng test ở [ket_qua_mo_phong.md](ket_qua_mo_phong.md).
